@@ -1,0 +1,4 @@
+# Netlify publica solo la carpeta «web». No hay que compilar nada.
+[build]
+  publish = "web"
+  command = ""

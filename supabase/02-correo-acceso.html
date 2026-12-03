@@ -1,0 +1,17 @@
+<!-- Plantilla del correo de acceso (Supabase → Authentication → Emails → Templates).
+     Se pega igual en «Magic link or OTP» y en «Confirm sign up».
+     Asunto: Tu acceso a Puma's Band · Gestión -->
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;background:#f3f3f1;padding:24px">
+  <div style="background:#4a1518;border-bottom:3px solid #d9a845;color:#ffffff;padding:16px 20px;border-radius:12px 12px 0 0;font-size:20px;font-weight:bold;letter-spacing:1px">
+    PUMA'S <span style="color:#d9a845">BAND</span> · Gestión
+  </div>
+  <div style="background:#ffffff;padding:24px 20px;border-radius:0 0 12px 12px;color:#1f1b1a;font-size:16px;line-height:1.5">
+    <p style="margin:0 0 16px">Hola, pulsa el botón para entrar en la app del grupo:</p>
+    <p style="text-align:center;margin:0 0 24px">
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#d33a3c;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:12px">Entrar en la app</a>
+    </p>
+    <p style="margin:0 0 8px">Si el botón no te funciona, escribe este código en la app:</p>
+    <p style="text-align:center;font-size:32px;font-weight:bold;letter-spacing:8px;margin:0 0 24px;color:#4a1518">{{ .Token }}</p>
+    <p style="margin:0;color:#696969;font-size:14px">El código caduca en 1 hora. Si no has pedido entrar, no hagas nada.</p>
+  </div>
+</div>
