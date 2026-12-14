@@ -2,3 +2,9 @@
 [build]
   publish = "web"
   command = ""
+
+# El service worker (copia sin conexión) se revisa siempre, para que las actualizaciones lleguen enseguida.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puma's Band · Gestión</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-03-publica"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-14-sinconexion"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <style>
 @font-face{font-family:'Monument Extended';src:url(monument.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* Medalla sobria: cabecera granate con el puma, fondo claro neutro, rojo del logo para actuar,
@@ -143,6 +143,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.fb textarea:disabled{background:var(--bg);color:var(--mut);opacity:1}
 #dlgDoc{width:min(780px,calc(100% - 20px))}.drow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.dbtns,.dacts{display:flex;gap:8px;flex-wrap:wrap}.dacts{margin-top:12px}.dacts .btn,.dbtns .btn{min-height:40px}.dfila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 90px;gap:8px 10px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px;background:var(--bg)}.dfila .dfw{grid-column:1/-1}.dfila label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}#ddB label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}@media(max-width:600px){.dfila{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dfila label:nth-child(3){grid-column:1/-1}}
 #dlgFirma{width:min(640px,calc(100% - 16px))}.fsob{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--wine);color:#fff;border-radius:12px;padding:12px 14px}.fsob .muted{color:#ecd3d3}.fnom{font:400 clamp(17px,3vw,21px)/1.2 var(--fd)}.fimp{display:flex;flex-direction:column;align-items:flex-end}.fimp b{font:400 24px/1.2 var(--fd);color:var(--gold)}.fpad{position:relative;height:min(240px,40vh);border:2px dashed var(--mut);border-radius:14px;background:#fff;touch-action:none}.fpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}.fph{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;font-size:22px;pointer-events:none}.fph[hidden]{display:none}
+#offBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#4a1518;color:#fff;border-top:3px solid #d4a63a;padding:12px 16px;font-size:15px;line-height:1.35;text-align:center}#offBar[hidden]{display:none}body.conBarra{padding-bottom:96px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -910,7 +911,7 @@ const SB_URL='https://divfflrxfqahttemfsfp.supabase.co',SB_KEY='sb_publishable_s
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 const COLS=['actos','musicos','movs','inv','config'];
 const cache={},listeners={};
-function emit(c){const docs=Object.values(cache[c]||{}).map(r=>({id:r.id,data:()=>r.data||{}}));for(const f of listeners[c]||[])f({docs,metadata:{fromCache:false}})}
+function emit(c){copiaGuardar();const docs=Object.values(cache[c]||{}).map(r=>({id:r.id,data:()=>r.data||{}}));for(const f of listeners[c]||[])f({docs,metadata:{fromCache:false}})}
 function sbErr(error){const e=new Error(error?.message||'error');e.code=(error?.code==='42501'||/row-level security|permission/i.test(error?.message||''))?'permission_denied':(error?.code||'error');return e}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function ref(c,id){return {id,
@@ -959,17 +960,43 @@ $('#lgF2').addEventListener('submit',async e=>{e.preventDefault();const b=e.targ
  if(error){b.disabled=false;b.textContent='Entrar';lgMsg('Ese código no vale o ha caducado. Pide otro.');return}
  location.replace(location.origin+'/')});
 $('#lgBack').onclick=()=>{$('#lgF2').hidden=true;$('#lgF1').hidden=false;lgMsg('');$('#lgTxt').textContent='Escribe tu correo y te mandamos un código para entrar.'};
-$('#salir').onclick=async()=>{await sb.auth.signOut();location.replace(location.origin+'/')};
+$('#salir').onclick=async()=>{try{localStorage.removeItem('pumasCopia')}catch(e){}await sb.auth.signOut();location.replace(location.origin+'/')};
+
+
+/* ---- copia sin conexión: la última copia de los datos queda guardada en este móvil ---- */
+const COPIA='pumasCopia';let sinRed=false,yoGuardado=null,copiaT=0;
+function copiaGuardar(){if(sinRed||!loaded||!yoGuardado)return;clearTimeout(copiaT);copiaT=setTimeout(()=>{
+ try{const data={};for(const c of COLS)data[c]=Object.values(cache[c]||{});localStorage.setItem(COPIA,JSON.stringify({t:Date.now(),yo:yoGuardado,data}))}catch(e){}},1500)}
+function copiaLeer(){try{return JSON.parse(localStorage.getItem(COPIA)||'null')}catch(e){return null}}
+const horaCopia=t=>new Date(t).toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function barraRed(txt){let b=$('#offBar');if(!b){b=document.createElement('div');b.id='offBar';document.body.appendChild(b)}
+ b.hidden=!txt;b.innerHTML=txt||'';document.body.classList.toggle('conBarra',!!txt)}
+function modoSinConexion(cp){
+ sinRed=true;arrancado=true;loaded=1;
+ for(const c of COLS){cache[c]={};for(const r of cp.data[c]||[])cache[c][r.id]=r;S[c]=(cp.data[c]||[]).map(r=>({...(r.data||{}),id:r.id}))}
+ for(const k in Z)Z[k]=false;
+ $('#whoName').textContent=cp.yo?.nombre||'';$('#role').textContent='Sin conexión';$('#salir').hidden=true;
+ sesion=true;$('#nav').hidden=false;$('#v-login').hidden=true;
+ barraRed(`<b>Sin conexión.</b> Estás viendo la copia guardada en este móvil el ${esc(horaCopia(cp.t))}. Puedes consultarlo todo, pero no cambiar nada. Cuando vuelva internet, la app se pondrá al día sola.`);
+ route();render()}
+const conTiempo=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('sin respuesta')),ms))]);
+window.addEventListener('online',()=>{if(sinRed)location.reload();else barraRed('')});
+window.addEventListener('offline',()=>{if(!sinRed&&sesion)barraRed('<b>Se ha ido internet.</b> Puedes seguir consultando, pero lo que cambies ahora no se guardará. Espera a tener cobertura para guardar.')});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(127\.0\.0\.1|localhost)$/.test(location.hostname)))window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 
 /* ---- arranque ---- */
 let arrancado=false;
 async function arrancar(){
  if(arrancado)return;
- const {data:{session}}=await sb.auth.getSession();
+ const cp=copiaLeer();
+ if(!navigator.onLine&&cp){modoSinConexion(cp);return}
+ let session=null;try{session=(await conTiempo(sb.auth.getSession(),8000)).data.session}catch(e){if(cp){modoSinConexion(cp);return}}
  if(!session){verLogin();return}
  arrancado=true;$('#salir').hidden=false;
  if(/access_token|error_description/.test(location.hash))history.replaceState(null,'',location.pathname);
- const {data:yo,error:ey}=await sb.rpc('yo');
+ let yo=null,ey=null;try{({data:yo,error:ey}=await conTiempo(sb.rpc('yo'),10000))}catch(e){ey=e}
+ if(ey&&cp&&(!navigator.onLine||/fetch|network|sin respuesta|load failed/i.test(ey.message||''))){arrancado=false;modoSinConexion(cp);return}
+ if(yo)yoGuardado={nombre:yo.nombre||'',zonas:yo.zonas||[]};
  if(ey||!yo){$('#role').textContent='Sin acceso';verLogin();$('#lgF1').hidden=true;$('#lgF2').hidden=true;$('#salir').hidden=false;
   $('#lgTxt').innerHTML=ey?'No se pudo comprobar tu acceso. Revisa la conexión y recarga la página.':`Has entrado como <b>${esc(session.user.email)}</b>, pero ese correo no está en la lista del equipo. Habla con Alejandro Gandía. Para probar con otro correo, pulsa «Salir» arriba.`;return}
  const zs=yo.zonas||[];Z.adm=zs.includes('admin');Z.cua=Z.adm||zs.includes('cuadrantes');Z.tes=Z.adm||zs.includes('tesoreria');Z.inv=Z.adm||zs.includes('inventario');Z.san=zs.includes('sanciones');
@@ -979,7 +1006,7 @@ async function arrancar(){
  let got=0;
  for(const c of COLS)db.collection(c).onSnapshot(s=>{
    S[c]=s.docs.map(d=>({...d.data(),id:d.id}));
-   if(!(got&(1<<COLS.indexOf(c)))){got|=1<<COLS.indexOf(c);if(got===31){loaded=1;clearTimeout(timer);note('');checkImport();gStart()}}
+   if(!(got&(1<<COLS.indexOf(c)))){got|=1<<COLS.indexOf(c);if(got===31){loaded=1;clearTimeout(timer);note('');copiaGuardar();checkImport();gStart()}}
    if(!open)render();else if(c==='actos'||c==='config')rDocs();
   },e=>{clearTimeout(timer);loaded=1;note('No se pudieron cargar los datos ('+(e?.message||e?.code||'error')+'). Recarga la página.');render()});
  // cambios en directo: lo que guarda otro aparece sin recargar

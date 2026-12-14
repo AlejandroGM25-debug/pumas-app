@@ -1,0 +1,131 @@
+// @ts-nocheck
+// PUMA'S BAND · Gestión — Edge Function «copia»: prepara la copia de seguridad para Google Drive.
+// La llama cada hora el script de Google (Apps Script) de la cuenta pumasbandinfo.
+// Solo responde si trae la cabecera x-copia con el secreto COPIA_SECRET. Solo lee: no cambia nada.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const CUENTAS = ['Efectivo', 'Cajamar', 'Cooperativa'];
+const num = (v) => Number(v) || 0;
+const limpio = (s) => String(s || '').replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+
+function claveSecreta() {
+  try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); if (k.default) return k.default; } catch (_) { /* nada */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+}
+async function todo(db, t) {
+  const out = [];
+  for (let f = 0; ; f += 1000) {
+    const { data, error } = await db.from(t).select('id,data').range(f, f + 999);
+    if (error) throw new Error(t + ': ' + error.message);
+    out.push(...data.map((r) => ({ ...(r.data || {}), id: r.id })));
+    if (data.length < 1000) break;
+  }
+  return out;
+}
+
+Deno.serve(async (req) => {
+  try {
+    const sec = Deno.env.get('COPIA_SECRET');
+    if (!sec || req.headers.get('x-copia') !== sec) return new Response(JSON.stringify({ error: 'no autorizado' }), { status: 401 });
+    const db = createClient(Deno.env.get('SUPABASE_URL'), claveSecreta(), { auth: { persistSession: false } });
+    const [actos, musicos, movs, inv, config] = await Promise.all(['actos', 'musicos', 'movs', 'inv', 'config'].map((t) => todo(db, t)));
+
+    const M = Object.fromEntries(musicos.map((m) => [m.id, m.nombre || m.id]));
+    const I = Object.fromEntries(inv.map((i) => [i.id, i.nombre || i.id]));
+    const quien = (x) => M[x] || x || '';
+    const multaDe = (aid, mid) => movs.filter((m) => m.tipo === 'Multa' && num(m.importe) > 0 && m.acto === aid && m.musico === mid).reduce((s, m) => s + num(m.importe), 0);
+    const estDe = (a, mid) => a.estPago?.[mid] || (a.pagadoMus === 'Sí' ? 'Pagado' : 'No pagado');
+    const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+    const ord = [...actos].sort((a, b) => String(b.fecha || '').localeCompare(a.fecha || '') || String(a.hora || '').localeCompare(b.hora || ''));
+    const nombreActo = (a) => `${a.fecha || 'sin fecha'} · ${a.titulo || 'Acto'}${a.pueblo ? ' · ' + a.pueblo : ''}`;
+    const carpetaActo = (a) => `${String(a.fecha || '').slice(0, 4) || 'Sin fecha'}/${limpio(`${a.fecha || ''} ${a.pueblo || ''} - ${a.titulo || 'Acto'}`)}`;
+
+    // ---- 1 · Actos y cuadrantes
+    const hActos = [['Fecha', 'Hora', 'Llegada', 'Acto', 'Pueblo', 'Lugar / punto de encuentro', 'Tipo', 'Estado', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
+    const hMus = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Instrumento', 'Cobra (€)', 'Multa (€)', 'Sobre (€)', 'Estado del pago', 'Firma']];
+    for (const a of ord) {
+      const coches = (a.coches || []).filter((c) => c.conductor || c.salida || c.lleva).map((c) => `${quien(c.conductor) || '?'}${c.salida ? ' (sale de ' + c.salida + ')' : ''}${c.lleva ? ' lleva a ' + c.lleva : ''}`).join(' | ');
+      const mat = (a.material || []).map((m) => `${I[m.inv] || m.inv}${m.quien ? ' → ' + quien(m.quien) : ''}`).join(' | ');
+      hActos.push([a.fecha || '', a.hora || '', a.llegada || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.tipo || '', a.estado || '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
+      for (const mid of a.musicos || []) {
+        const cobra = num(a.pagos?.[mid]), mu = multaDe(a.id, mid), f = a.firmas?.[mid];
+        hMus.push([a.fecha || '', a.titulo || '', a.pueblo || '', quien(mid), a.inst?.[mid] || '', cobra, mu || '', cobra - mu, estDe(a, mid), f ? (f.sin ? 'Pagado sin firma' : 'Firmado') : '']);
+      }
+    }
+
+    // ---- 2 · Tesorería
+    const c = config.find((x) => x.id === 'saldos');
+    const hSal = [['Cuenta', 'Saldo (€)']];
+    if (c) {
+      const F = c.fecha || '', b = {}; for (const k of CUENTAS) b[k] = num(c[k]); let sobres = 0;
+      for (const a of actos) {
+        if (!a.fecha || a.fecha < F || a.estado === 'Cancelado') continue;
+        if (a.estado === 'Cobrado' && b[a.cobro] !== undefined) b[a.cobro] += num(a.importe);
+        if (a.estPago) {
+          for (const mid of a.musicos || []) { const neto = num(a.pagos?.[mid]) - multaDe(a.id, mid), e = a.estPago[mid]; if (e === 'Pagado') b.Efectivo -= neto; else if (e === 'Sobre hecho') sobres += neto; }
+          if ((a.musicos || []).length && (a.musicos || []).every((mid) => a.estPago[mid] === 'Pagado')) b.Efectivo -= num(a.gasolina);
+        }
+      }
+      for (const m of movs) {
+        if (!m.fecha || m.fecha < F) continue; const cu = b[m.cuenta] !== undefined ? m.cuenta : 'Efectivo', v = num(m.importe);
+        if (m.tipo === 'Gasto' || m.tipo === 'Pago a músico') b[cu] -= v; else if (m.tipo === 'Ingreso extra') b[cu] += v; else if (m.tipo === 'Traspaso' && b[m.destino] !== undefined) { b[cu] -= v; b[m.destino] += v; }
+      }
+      for (const k of CUENTAS) hSal.push([k === 'Efectivo' ? 'Efectivo' : 'Cuenta ' + k, Math.round(b[k] * 100) / 100]);
+      hSal.push(['Total', Math.round(CUENTAS.reduce((s, k) => s + b[k], 0) * 100) / 100]);
+      if (sobres) hSal.push(['(en sobres hechos sin entregar)', Math.round(sobres * 100) / 100]);
+      hSal.push(['Calculado desde los saldos del', F]);
+    } else hSal.push(['Todavía no se han puesto saldos en la app', '']);
+    const hCob = [['Fecha', 'Acto', 'Pueblo', 'Cliente', 'Importe (€)']];
+    const hPag = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Sobre (€)', 'Estado']];
+    for (const a of ord) {
+      if (!a.fecha || a.fecha > hoy || a.estado === 'Cancelado') continue;
+      if (a.estado !== 'Cobrado' && num(a.importe) > 0) hCob.push([a.fecha, a.titulo || '', a.pueblo || '', a.cliente || '', num(a.importe)]);
+      for (const mid of a.musicos || []) { const e = estDe(a, mid); if (e !== 'Pagado') hPag.push([a.fecha, a.titulo || '', a.pueblo || '', quien(mid), num(a.pagos?.[mid]) - multaDe(a.id, mid), e]); }
+    }
+    const hMov = [['Fecha', 'Tipo', 'Concepto', 'Proveedor / músico', 'Cuenta', 'Importe (€)', 'Categoría', 'Acto', 'Notas']];
+    const AI = Object.fromEntries(actos.map((a) => [a.id, nombreActo(a)]));
+    for (const m of [...movs].sort((a, b) => String(b.fecha || '').localeCompare(a.fecha || ''))) {
+      const neg = m.tipo === 'Gasto' || m.tipo === 'Pago a músico';
+      hMov.push([m.fecha || '', m.tipo || '', m.concepto || '', m.proveedor || quien(m.musico), m.tipo === 'Traspaso' ? `${m.cuenta || ''} → ${m.destino || ''}` : m.tipo === 'Multa' ? '' : m.cuenta || '', (neg ? -1 : 1) * num(m.importe), m.categoria || '', AI[m.acto] || '', m.notas || '']);
+    }
+    const hFir = [['Fecha del acto', 'Acto', 'Músico', 'Sobre (€)', 'Entregado el', 'Entregado por', 'Firma']];
+    for (const a of ord) for (const [mid, f] of Object.entries(a.firmas || {})) {
+      hFir.push([a.fecha || '', a.titulo || '', quien(mid), num(f.importe), f.fecha ? new Date(f.fecha).toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }) : '', f.por || '', f.sin ? 'Pagado sin firma' : 'Firmado (imagen en la carpeta del acto)']);
+    }
+
+    // ---- 3 · Inventario y 4 · Músicos
+    const hInv = [['Artículo', 'Categoría', 'Cantidad', 'Estado', 'Prestado a', 'Hay que comprar', 'Notas']];
+    for (const i of [...inv].sort((a, b) => String(a.categoria || '').localeCompare(b.categoria || '') || String(a.nombre || '').localeCompare(b.nombre || ''))) hInv.push([i.nombre || '', i.categoria || '', i.cantidad ?? '', i.estado || '', i.prestadoA || i.quien || '', i.comprar || '', i.notas || '']);
+    const hMu = [['Nombre', 'Instrumento', 'Teléfono', 'Estado', 'Actos este año', 'Notas']];
+    const anio = hoy.slice(0, 4);
+    for (const m of [...musicos].sort((a, b) => String(a.nombre || '').localeCompare(b.nombre || ''))) hMu.push([m.nombre || '', m.instrumento || '', m.telefono || '', m.activo || '', actos.filter((a) => String(a.fecha || '').startsWith(anio) && a.estado !== 'Cancelado' && (a.musicos || []).includes(m.id)).length, m.notas || '']);
+
+    // ---- Archivos: documentos de cada acto, firmas y tickets (con enlace temporal de 1 hora)
+    const pedir = [];
+    for (const a of actos) {
+      for (const d of a.docs || []) if (d.path) pedir.push({ bucket: 'documentos', path: d.path, carpeta: 'Documentos de los actos/' + carpetaActo(a), nombre: limpio(d.nombre || d.path.split('/').pop()).replace(/(\.pdf)?$/i, '') + (/\.[a-z0-9]{2,4}$/i.test(d.path) ? d.path.slice(d.path.lastIndexOf('.')) : '.pdf'), version: d.fecha || '' });
+      for (const [mid, f] of Object.entries(a.firmas || {})) if (f.path) pedir.push({ bucket: 'documentos', path: f.path, carpeta: 'Documentos de los actos/' + carpetaActo(a) + '/Firmas de los sobres', nombre: limpio(`Firma ${quien(mid)} - ${num(f.importe)} euros`) + '.png', version: f.fecha || '' });
+    }
+    for (const m of movs) if (String(m.ticket || '').startsWith('tk/')) pedir.push({ bucket: 'tickets', path: m.ticket, carpeta: 'Tickets de Tesorería/' + (String(m.fecha || '').slice(0, 4) || 'Sin fecha'), nombre: limpio(`${m.fecha || ''} ${m.concepto || 'ticket'} ${num(m.importe)} euros`) + m.ticket.slice(m.ticket.lastIndexOf('.')), version: '' });
+    const archivos = [];
+    for (const bucket of ['documentos', 'tickets']) {
+      const lista = pedir.filter((p) => p.bucket === bucket); if (!lista.length) continue;
+      const { data, error } = await db.storage.from(bucket).createSignedUrls(lista.map((p) => p.path), 3600);
+      if (error) throw new Error('archivos: ' + error.message);
+      data.forEach((r, i) => { if (r.signedUrl) archivos.push({ clave: bucket + '/' + lista[i].path + '@' + lista[i].version, carpeta: lista[i].carpeta, nombre: lista[i].nombre, url: r.signedUrl }); });
+    }
+
+    return new Response(JSON.stringify({
+      generado: new Date().toISOString(),
+      libros: {
+        '1 Actos y cuadrantes': { 'Actos': hActos, 'Músicos por acto': hMus },
+        '2 Tesorería': { 'Saldos': hSal, 'Pendiente de cobrar': hCob, 'Pendiente de pagar': hPag, 'Movimientos': hMov, 'Entregas de sobres': hFir },
+        '3 Inventario': { 'Inventario': hInv },
+        '4 Músicos': { 'Músicos': hMu },
+      },
+      archivos,
+    }), { headers: { 'Content-Type': 'application/json' } });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e?.message || e) }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+  }
+});
