@@ -16,7 +16,7 @@
  * COPIA_SECRET y ejecuta una vez la función «instalar».
  */
 
-const URL_COPIA = 'https://divfflrxfqahttemfsfp.supabase.co/functions/v1/copia';
+const URL_COPIA = 'https://divfflrxfqahttemfsfp.supabase.co/functions/v1/smooth-handler'; // en Supabase la función se llama «copia», pero su dirección es smooth-handler;
 const CLAVE_PUBLICA = 'sb_publishable_sB8ZagqKo4UePZRxpiLYzQ_ZwDoOjen';
 const NOMBRE_CARPETA = "PUMA'S BAND · Copia de la app";
 const GRANATE = '#4a1518';
