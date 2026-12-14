@@ -142,6 +142,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:pop .16s ease-out}@keyframes pop{from{transform:translateY(10px);opacity:0}}}
 nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.fb textarea:disabled{background:var(--bg);color:var(--mut);opacity:1}
 #dlgDoc{width:min(780px,calc(100% - 20px))}.drow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.dbtns,.dacts{display:flex;gap:8px;flex-wrap:wrap}.dacts{margin-top:12px}.dacts .btn,.dbtns .btn{min-height:40px}.dfila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 90px;gap:8px 10px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px;background:var(--bg)}.dfila .dfw{grid-column:1/-1}.dfila label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}#ddB label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}@media(max-width:600px){.dfila{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dfila label:nth-child(3){grid-column:1/-1}}
+#dlgFirma{width:min(640px,calc(100% - 16px))}.fsob{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--wine);color:#fff;border-radius:12px;padding:12px 14px}.fsob .muted{color:#ecd3d3}.fnom{font:400 clamp(17px,3vw,21px)/1.2 var(--fd)}.fimp{display:flex;flex-direction:column;align-items:flex-end}.fimp b{font:400 24px/1.2 var(--fd);color:var(--gold)}.fpad{position:relative;height:min(240px,40vh);border:2px dashed var(--mut);border-radius:14px;background:#fff;touch-action:none}.fpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}.fph{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;font-size:22px;pointer-events:none}.fph[hidden]{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -223,6 +224,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
  </section>
 </main>
 <dialog id="dlgDoc"><div class="dh"><h3 id="ddT"></h3><button type="button" class="x" data-dclose aria-label="Cerrar">×</button></div><div class="fb" id="ddB"></div><div class="df" id="ddF"></div></dialog>
+<dialog id="dlgFirma"><div class="dh"><h3 id="dfT"></h3><button type="button" class="x" data-fcerrar aria-label="Cerrar">×</button></div><div style="padding:16px 20px" id="dfB"></div><div class="df" id="dfF"></div></dialog>
 <dialog id="dlg"><form id="frm" method="dialog"><div class="dh"><h3 id="dT"></h3><button type="button" class="x" id="dX" aria-label="Cerrar">×</button></div><div class="fb" id="fb"></div><div class="df" id="df"></div></form></dialog>
 <script>
 {
@@ -387,14 +389,14 @@ function openForm(col,id,preset,tab){
   const fro=k=>k==='estado'?!(eCua||eTes):TESF.has(k)?!eTes:!eCua;
   const fh=k=>{const f=sc.f.find(x=>x[0]===k);return field(f,o[k]??(f[2]==='select'?f[4][0]:''),fro(k))};
   cc=(o.coches||[]).map(c=>({...c}));mt=(o.material||[]).map(m=>({...m}));
-  boteAuto=false;cq=(o.musicos||[]).map(mid=>{const sm=id?S.movs.filter(m=>m.tipo==='Multa'&&m.acto===id&&m.musico===mid):[],mu=sm.reduce((s,m)=>s+num(m.importe),0),ks=sm.map(tarjeta);const tj=ks.includes('ro')?'ro':ks.includes('am')?'am':sm.length?'ot':'';return {id:mid,inst:o.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cobra:o.pagos?.[mid]??'',multa:mu||'',tj,motivo:tj==='ot'?String(sm[0].concepto||'').split(' · ')[0]:'',est:estDe(o,mid)}});
+  boteAuto=false;cq=(o.musicos||[]).map(mid=>{const sm=id?S.movs.filter(m=>m.tipo==='Multa'&&m.acto===id&&m.musico===mid):[],mu=sm.reduce((s,m)=>s+num(m.importe),0),ks=sm.map(tarjeta);const tj=ks.includes('ro')?'ro':ks.includes('am')?'am':sm.length?'ot':'';return {id:mid,inst:o.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cobra:o.pagos?.[mid]??'',multa:mu||'',tj,motivo:tj==='ot'?String(sm[0].concepto||'').split(' · ')[0]:'',est:estDe(o,mid),firma:o.firmas?.[mid]||null}});
   const tabs=[['datos','Datos'],['musicos','Músicos y pagos'],['ropa','Ropa y material'],['coches','Coches'],['docs','Documentos']];
   h=`<div class="tabs full" role="tablist">${tabs.map(([k,l],i)=>`<button type="button" role="tab" class="tab" data-tab="${k}" aria-selected="${i===0}">${l}<span class="tc" id="tc-${k}"></span></button>`).join('')}</div>`;
   const nx=(k,l)=>editor?`<div class="full nxt"><button type="button" class="btn" data-tab="${k}">Siguiente: ${l} →</button></div>`:'';
   h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar','tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
   h+=`<div class="tabp" data-p="musicos" hidden><div class="money full" id="cqTot"></div>${['importe','cobro','gasolina'].map(fh).join('')}<div id="boteWrap">${fh('bote')}</div>
-   <div class="full"><div class="bar2"><h3>Cuadrante · <span id="cnt"></span></h3>${eTes?'<span class="bulk small">Marcar a todos: <button type="button" class="chip2" data-bulk="Sobre hecho">Sobre hecho</button> <button type="button" class="chip2" data-bulk="Pagado">Pagado</button></span>':''}</div>
-   <p class="small muted" style="margin:2px 0 8px">Toca el estado de cada músico para cambiarlo: <b class="ep ep-0">No pagado</b> → <b class="ep ep-1">Sobre hecho</b> → <b class="ep ep-2">Pagado</b></p><div id="cq"></div>
+   <div class="full"><div class="bar2"><h3>Cuadrante · <span id="cnt"></span></h3>${eTes?'<span class="bulk small">Marcar a todos: <button type="button" class="chip2" data-bulk="Sobre hecho">Sobre hecho</button> <button type="button" class="chip2" data-entregar>Entregar sobres ✍</button></span>':''}</div>
+   <p class="small muted" style="margin:2px 0 8px">Toca el estado de cada músico para cambiarlo: <b class="ep ep-0">No pagado</b> → <b class="ep ep-1">Sobre hecho</b> → <b class="ep ep-2">Pagado</b></p><div id="cq"></div><div class="small" style="margin-top:6px"><button type="button" class="lnk" data-hojafirmas>Hoja de firmas de los sobres (PDF)</button></div>
    ${eCua?`<div class="addm"><input id="addName" list="mlist" placeholder="Añadir músico (escribe el nombre)" autocomplete="off"><datalist id="mlist">${S.musicos.map(m=>`<option value="${esc(m.nombre)}">`).join('')}</datalist><button type="button" class="btn" id="addMus">Añadir</button></div>`:''}</div>${nx('ropa','Ropa y material')}</div>`;
   h+=`<div class="tabp" data-p="ropa" hidden>${['uniforme','indicaciones'].map(fh).join('')}<div class="full"><h3>Material y ropa del almacén · <span id="mtn"></span></h3><p class="small muted" style="margin:4px 0 0">Quién se lleva cada cosa en este acto. Si algo se daña, se sabe quién lo llevaba.</p><div id="mt"></div>${eCua?'<button type="button" class="btn" id="addMt" style="margin-top:10px">+ Añadir material o ropa</button>':''}</div>${nx('coches','Coches')}</div>`;
   h+=`<div class="tabp" data-p="coches" hidden><div class="full"><h3>Coches · <span id="ccn"></span></h3><p class="small muted" style="margin:4px 0 0">La gasolina de cada coche se suma sola en «Músicos y pagos».</p><div id="cc"></div>${eCua?'<button type="button" class="btn" id="addCar" style="margin-top:10px">+ Añadir coche</button>':''}</div></div>`;
@@ -467,7 +469,7 @@ function sanPanel(r,i){const k=prevCards(r.id),amA=k?5:0,a=num(String(r.multa).r
   <div class="sant">Otras sanciones</div><div class="sanb">${OTRAS.map(([m,v])=>b('ot',v,`${esc(m)} <small>${v} €</small>`,m)).join('')}</div>
   <div class="sanf"><label class="mini" style="flex-direction:row!important;align-items:center;gap:8px">Importe<input data-cq="${i}" data-f="multa" value="${esc(r.multa)}" inputmode="decimal" placeholder="0" style="width:80px"> €</label>${r.tj||a?`<button type="button" class="btn ghost" data-san="${i}|none|0|">Quitar sanción</button>`:''}<button type="button" class="btn pri" data-sanopen="${i}">Hecho</button></div></div>`}
 function rCq(){const ro=eCua?'':' disabled',rt=eTes?'':' disabled';$('#tc-musicos').textContent=cq.length?' '+cq.length:'';
- $('#cq').innerHTML=cq.length?cq.map((r,i)=>{const e=r.est||'No pagado',ei=EST_PAGO.indexOf(e);return `<div class="cqr"><span class="nm">${esc(r.id?mname(r.id):r.newName+' (nuevo)')}<input data-cq="${i}" data-f="inst" value="${esc(r.inst)}" placeholder="Instrumento" aria-label="Instrumento"${ro}></span><label class="mini">Cobra<input data-cq="${i}" data-f="cobra" value="${esc(r.cobra)}" inputmode="decimal" placeholder="€"${ro}></label>${sanChip(r,i)}<button type="button" class="ep chip ep-${ei}" data-cyc="${i}"${rt} title="Toca para cambiar">${e}</button>${eCua?`<button type="button" class="x2" data-rm="${i}" aria-label="Quitar">×</button>`:'<span></span>'}</div>${r.sOpen&&eSan?sanPanel(r,i):''}`}).join(''):'<p class="muted small">Sin músicos todavía. Añádelos abajo.</p>';cqTot()}
+ $('#cq').innerHTML=cq.length?cq.map((r,i)=>{const e=r.est||'No pagado',ei=EST_PAGO.indexOf(e);return `<div class="cqr"><span class="nm">${esc(r.id?mname(r.id):r.newName+' (nuevo)')}<input data-cq="${i}" data-f="inst" value="${esc(r.inst)}" placeholder="Instrumento" aria-label="Instrumento"${ro}></span><label class="mini">Cobra<input data-cq="${i}" data-f="cobra" value="${esc(r.cobra)}" inputmode="decimal" placeholder="€"${ro}></label>${sanChip(r,i)}<button type="button" class="ep chip ep-${ei}" data-cyc="${i}"${r.firma?'':rt} title="${r.firma?'Ver la firma':'Toca para cambiar'}">${e}${r.firma&&!r.firma.sin?' ✍':''}</button>${eCua?`<button type="button" class="x2" data-rm="${i}" aria-label="Quitar">×</button>`:'<span></span>'}</div>${r.sOpen&&eSan?sanPanel(r,i):''}`}).join(''):'<p class="muted small">Sin músicos todavía. Añádelos abajo.</p>';cqTot()}
 function addMus(){const inp=$('#addName'),n=inp.value.trim();if(!n)return;
  const m=S.musicos.find(x=>String(x.nombre).toLowerCase()===n.toLowerCase());
  if(m&&cq.some(r=>r.id===m.id)){inp.value='';return}
@@ -556,7 +558,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.sanopen){const i=+t.dataset.sanopen;cq.forEach((r,j)=>{if(j!==i)r.sOpen=false});cq[i].sOpen=!cq[i].sOpen;rCq();return}
  if(t.dataset.san){const [i,k,v,m]=t.dataset.san.split('|'),r=cq[+i];if(k==='none'){r.tj='';r.multa='';r.motivo=''}else{r.tj=k;r.multa=+v||'';r.motivo=k==='ot'?m:''}r.mDirty=true;boteAuto=true;rCq();return}
  if(t.dataset.tab){showTab(t.dataset.tab);const fb=$('#fb');if(fb)fb.scrollTop=0;return}
- if(t.dataset.cyc){const r=cq[+t.dataset.cyc];r.est=EST_PAGO[(EST_PAGO.indexOf(r.est||'No pagado')+1)%3];rCq();return}
+ if(t.dataset.cyc){const i=+t.dataset.cyc,r=cq[i];if(r.est==='Pagado'&&r.firma){verFirma(i);return}const nx=EST_PAGO[(EST_PAGO.indexOf(r.est||'No pagado')+1)%3];if(nx==='Pagado'&&eTes){iniciarEntregas(i);return}r.est=nx;rCq();return}
  if(t.dataset.bulk){for(const r of cq)r.est=t.dataset.bulk;rCq();return}
  if(t.dataset.addmulta){cq[+t.dataset.addmulta].showMulta=true;rCq();$(`input[data-cq="${t.dataset.addmulta}"][data-f=multa]`)?.focus();return}
  if(t.dataset.rm){boteAuto=true;cq.splice(+t.dataset.rm,1);rCq();return}
@@ -825,6 +827,83 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dnew],[dat
  if(d.drowdel!==undefined){ed.datos.filas.splice(+d.drowdel,1);rEditor();return}
  if(d.dadd!==undefined){const a=S.actos.find(x=>x.id===ed.actoId)||{};ed.datos.filas.push({...filaDe(a),fecha:''});rEditor();return}
  if(d.agrsave!==undefined){(async()=>{t.disabled=true;try{const {sello,...r}=ed.datos;await db.doc('config/agrupacion').set({...r,sello,upd:Date.now()});$('#dlgDoc').close();ed=null;note('Datos de la agrupación guardados.');rDocs()}catch(err){t.disabled=false;note('No se pudo guardar ('+(err?.message||'error')+').')}})();return}});
+
+/* ---------- entrega de sobres con firma ---------- */
+let fq=[],fi=-1,fTrazo=false,fHay=false,fModo='';
+const netoDe=r=>num(String(r.cobra??'').replace(',','.'))-num(String(r.multa??'').replace(',','.'));
+const nombreMus=r=>r.id?mname(r.id):(r.newName||'');
+const hora=iso=>{const d=new Date(iso);return d.toLocaleString('es-ES',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+async function urlFirma(path){const {data}=await sb.storage.from('documentos').createSignedUrl(path,3600);return data?.signedUrl||''}
+function iniciarEntregas(desde){if(!open?.id){note('Guarda primero el acto para poder entregar los sobres.');return}
+ const idx=desde!=null?[desde]:cq.map((r,i)=>i).filter(i=>cq[i].est!=='Pagado');
+ if(!idx.length){note('Todos los músicos de este acto ya están pagados.');return}
+ if(idx.some(i=>!cq[i].id)){note('Hay músicos nuevos sin guardar: pulsa «Guardar» en el acto y vuelve a entrar.');return}
+ fq=idx;fi=0;fModo=desde!=null?'uno':'ronda';pintarFirma();if(!$('#dlgFirma').open)$('#dlgFirma').showModal()}
+function pintarFirma(){const r=cq[fq[fi]],a=S.actos.find(x=>x.id===open.id)||{};fHay=false;
+ $('#dfT').textContent=fModo==='ronda'?`Entrega de sobres · ${fi+1} de ${fq.length}`:'Entrega de sobre';
+ $('#dfB').innerHTML=`<div class="fsob"><div><div class="fnom">${esc(nombreMus(r))}</div><div class="small muted">${esc(actoLbl(a))}${r.inst?' · '+esc(r.inst):''}</div></div><div class="fimp"><span class="small">Sobre</span><b>${eur(netoDe(r))}</b>${num(String(r.multa||'').replace(',','.'))?`<span class="small">(${eur(num(String(r.cobra).replace(',','.')))} − ${eur(num(String(r.multa).replace(',','.')))} de multa)</span>`:''}</div></div>
+  <p class="small" style="margin:10px 0 6px">${esc(nombreMus(r))}, firma aquí con el dedo para confirmar que has recibido el sobre:</p>
+  <div class="fpad"><canvas id="fCanvas"></canvas><span class="fph" id="fPh">Firma aquí</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button type="button" class="lnk" data-fclear>Borrar y repetir la firma</button><label class="small" style="margin-left:auto;display:flex;gap:6px;align-items:center">Entregado por<input id="fPor" value="${esc($('#whoName').textContent||'')}" style="width:190px;min-height:38px"></label></div>`;
+ $('#dfF').innerHTML=`<button type="button" class="btn ghost" data-fsin title="Por ejemplo, si se le pagó por transferencia">Pagado sin firma</button>${fModo==='ronda'?'<button type="button" class="btn ghost" data-fskip>Saltar</button>':''}<button type="button" class="btn ghost" data-fcerrar>Cerrar</button><button type="button" class="btn pri" data-fok disabled>Confirmar entrega</button>`;
+ requestAnimationFrame(prepararPad)}
+function prepararPad(){const c=$('#fCanvas');if(!c)return;const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);
+ const x=c.getContext('2d');x.scale(k,k);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
+ let ult=null;const pt=e=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);fTrazo=true;ult=pt(e);x.beginPath();x.arc(ult[0],ult[1],1.2,0,7);x.fillStyle='#111';x.fill()};
+ c.onpointermove=e=>{if(!fTrazo)return;e.preventDefault();const p=pt(e);x.beginPath();x.moveTo(ult[0],ult[1]);x.lineTo(p[0],p[1]);x.stroke();ult=p;
+  if(!fHay){fHay=true;$('#fPh').hidden=true;$('[data-fok]').disabled=false}};
+ c.onpointerup=c.onpointercancel=()=>{fTrazo=false}}
+function firmaPng(){const c=$('#fCanvas'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+ for(let y=0;y<c.height;y+=2)for(let X=0;X<c.width;X+=2)if(d[(y*c.width+X)*4+3]>20){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;const m=12;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(c.width-1,x1+m);y1=Math.min(c.height-1,y1+m);
+ const w=x1-x0+1,h=y1-y0+1,s=Math.min(1,600/w),o=document.createElement('canvas');o.width=Math.round(w*s);o.height=Math.round(h*s);o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);
+ return new Promise(res=>o.toBlob(res,'image/png'))}
+async function guardarEntrega(firma,i){const r=cq[i],a=S.actos.find(x=>x.id===open.id);if(!a)throw new Error('acto no encontrado');
+ const {id,...rest}=a,estPago={...(rest.estPago||{})},firmas={...(rest.firmas||{})};
+ if(firma){estPago[r.id]='Pagado';firmas[r.id]=firma}else{estPago[r.id]='Sobre hecho';delete firmas[r.id]}
+ const ms=rest.musicos||[];await db.collection('actos').doc(id).set({...rest,estPago,firmas,pagadoMus:ms.length&&ms.every(m=>estPago[m]==='Pagado')?'Sí':'No',upd:Date.now()});
+ r.est=estPago[r.id];r.firma=firma||null}
+async function confirmarEntrega(btn,sinFirma){const i=fq[fi],r=cq[i];btn.disabled=true;const txt=btn.textContent;btn.textContent='Guardando…';
+ try{const base={fecha:new Date().toISOString(),por:($('#fPor')?.value||'').trim(),importe:netoDe(r)};let firma;
+  if(sinFirma)firma={...base,sin:true};
+  else{const png=await firmaPng();if(!png){btn.disabled=false;btn.textContent=txt;note('Falta la firma.');return}
+   const path=`firmas/${open.id}/${r.id}-${Date.now()}.png`;const {error}=await sb.storage.from('documentos').upload(path,png,{contentType:'image/png'});if(error)throw error;firma={...base,path}}
+  await guardarEntrega(firma,i);rCq();siguienteFirma()}
+ catch(e){btn.disabled=false;btn.textContent=txt;note('No se pudo guardar la entrega ('+(e?.message||'error')+').')}}
+function siguienteFirma(){fi++;if(fi<fq.length)pintarFirma();else{$('#dlgFirma').close();fq=[];if(fModo==='ronda')note('Entrega de sobres terminada.')}}
+async function verFirma(i){const r=cq[i],f=r.firma;if(!f)return;fq=[i];fi=0;fModo='ver';
+ $('#dfT').textContent='Sobre entregado';
+ $('#dfB').innerHTML=`<div class="fsob"><div><div class="fnom">${esc(nombreMus(r))}</div><div class="small muted">${esc(hora(f.fecha))}${f.por?' · entregado por '+esc(f.por):''}</div></div><div class="fimp"><span class="small">Sobre</span><b>${eur(f.importe)}</b></div></div>
+  <div class="fpad" style="display:grid;place-items:center">${f.sin?'<span class="muted">Pagado sin firma</span>':'<span class="muted small" id="fImg">Cargando firma…</span>'}</div>`;
+ $('#dfF').innerHTML=`${eTes?'<button type="button" class="btn ghost del" data-fanular style="margin-right:auto;color:var(--red)">Anular entrega</button>':''}<button type="button" class="btn pri" data-fcerrar>Cerrar</button>`;
+ if(!$('#dlgFirma').open)$('#dlgFirma').showModal();
+ if(f.path){const u=await urlFirma(f.path),el=$('#fImg');if(el)el.outerHTML=u?`<img src="${esc(u)}" alt="Firma de ${esc(nombreMus(r))}" style="max-width:100%;max-height:200px">`:'<span class="muted">No se pudo cargar la firma</span>'}}
+let fArm=0;
+async function anularEntrega(btn){if(!fArm){fArm=1;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{fArm=0;if(btn.isConnected)btn.textContent='Anular entrega'},4000);return}
+ fArm=0;const i=fq[0],path=cq[i].firma?.path;btn.disabled=true;
+ try{await guardarEntrega(null,i);if(path)sb.storage.from('documentos').remove([path]).catch(()=>{});rCq();$('#dlgFirma').close();note('Entrega anulada: el músico vuelve a «Sobre hecho».')}
+ catch(e){btn.disabled=false;note('No se pudo anular ('+(e?.message||'error')+').')}}
+async function hojaFirmas(btn){const a=S.actos.find(x=>x.id===open?.id);if(!a)return;const w=window.open('','_blank');btn.disabled=true;const txt=btn.textContent;btn.textContent='Preparando…';
+ try{const pm=await cargarPdfmake();const filas=[];
+  for(const r of cq){const f=r.firma;let img=null;if(f?.path){try{img=await imgData(await urlFirma(f.path))}catch(e){}}
+   filas.push([{text:nombreMus(r),bold:true},r.inst||'',{text:eur(f?f.importe:netoDe(r)),alignment:'right'},img?{image:img,fit:[150,46]}:{text:f?.sin?'Pagado sin firma':(r.est==='Pagado'?'Pagado':'Pendiente'),italics:true,color:'#666'},f?hora(f.fecha):'',f?.por||''])}
+  const def={pageSize:'A4',pageOrientation:'landscape',pageMargins:[36,40,36,40],defaultStyle:{fontSize:10},
+   content:[{text:'ENTREGA DE SOBRES',bold:true,fontSize:14},{text:`${actoLbl(a)}${a.pueblo?' · '+a.pueblo:''}`,margin:[0,2,0,12]},
+    {table:{headerRows:1,widths:['*',80,60,160,110,100],body:[['Músico','Instrumento','Importe','Firma','Fecha y hora','Entregado por'].map(t=>({text:t,bold:true,fillColor:'#a4c2f4'})),...filas]},layout:{hLineWidth:()=>.6,vLineWidth:()=>.6,paddingTop:()=>6,paddingBottom:()=>6}},
+    {text:`Total entregado: ${eur(cq.filter(r=>r.firma).reduce((s,r)=>s+num(r.firma.importe),0))}`,bold:true,alignment:'right',margin:[0,10,0,0]}]};
+  const blob=await new Promise(res=>pm.createPdf(def).getBlob(res)),u=URL.createObjectURL(blob);if(w)w.location.href=u;else location.href=u}
+ catch(e){w&&w.close();note('No se pudo preparar la hoja de firmas ('+(e?.message||'error')+').')}
+ finally{btn.disabled=false;btn.textContent=txt}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-entregar],[data-hojafirmas],[data-fclear],[data-fsin],[data-fskip],[data-fcerrar],[data-fok],[data-fanular]');if(!t)return;const d=t.dataset;
+ if(d.entregar!==undefined){iniciarEntregas();return}
+ if(d.hojafirmas!==undefined){hojaFirmas(t);return}
+ if(d.fclear!==undefined){pintarFirma();return}
+ if(d.fsin!==undefined){confirmarEntrega(t,true);return}
+ if(d.fskip!==undefined){siguienteFirma();return}
+ if(d.fcerrar!==undefined){$('#dlgFirma').close();fq=[];return}
+ if(d.fok!==undefined){confirmarEntrega(t,false);return}
+ if(d.fanular!==undefined){anularEntrega(t);return}});
 
 /* ---------- datos: Supabase (base de datos, inicio de sesión y fotos) ---------- */
 const SB_URL='https://divfflrxfqahttemfsfp.supabase.co',SB_KEY='sb_publishable_sB8ZagqKo4UePZRxpiLYzQ_ZwDoOjen';
