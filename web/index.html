@@ -141,6 +141,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.row{grid-template-columns:90px minmax(0,1fr) 72px}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:pop .16s ease-out}@keyframes pop{from{transform:translateY(10px);opacity:0}}}
 nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.fb textarea:disabled{background:var(--bg);color:var(--mut);opacity:1}
+#dlgDoc{width:min(780px,calc(100% - 20px))}.drow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.dbtns,.dacts{display:flex;gap:8px;flex-wrap:wrap}.dacts{margin-top:12px}.dacts .btn,.dbtns .btn{min-height:40px}.dfila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 90px;gap:8px 10px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px;background:var(--bg)}.dfila .dfw{grid-column:1/-1}.dfila label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}#ddB label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}@media(max-width:600px){.dfila{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dfila label:nth-child(3){grid-column:1/-1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -221,6 +222,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   <div class="tblcard scroll"><table class="stack"><thead><tr><th>Artículo</th><th>Categoría</th><th class="num">Cant.</th><th>Estado</th><th>Dónde / quién</th><th>Notas</th></tr></thead><tbody id="iBody"></tbody></table></div>
  </section>
 </main>
+<dialog id="dlgDoc"><div class="dh"><h3 id="ddT"></h3><button type="button" class="x" data-dclose aria-label="Cerrar">×</button></div><div class="fb" id="ddB"></div><div class="df" id="ddF"></div></dialog>
 <dialog id="dlg"><form id="frm" method="dialog"><div class="dh"><h3 id="dT"></h3><button type="button" class="x" id="dX" aria-label="Cerrar">×</button></div><div class="fb" id="fb"></div><div class="df" id="df"></div></form></dialog>
 <script>
 {
@@ -287,7 +289,7 @@ function cuaCard(a){const d=pd(a.fecha),n=(a.musicos||[]).length,ins={};for(cons
   const cars=(a.coches||[]).filter(c=>c.conductor).length,fut=a.fecha>=TODAY;
   const row=(l,v,w)=>`<div class="kv"><span>${l}</span>${v?`<b>${v}</b>`:`<b class="${fut?'warn':'muted'}">${w}</b>`}</div>`;
   return `<article class="cqc"><button type="button" class="pa" style="border:0;padding:0" data-open="actos:${esc(a.id)}"><span class="d">${d.getDate()}<small>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</small></span><span><span class="t">${esc(a.titulo||a.pueblo||'Acto')}</span><br><span class="small muted">${esc([a.pueblo,a.llegada?'llegada '+a.llegada:a.hora].filter(Boolean).join(' · '))}</span><br><span class="badge st-${esc(a.estado||'Pendiente')}">${esc(a.estado||'Pendiente')}</span></span></button>
-  ${row('Músicos',n?n+' · '+esc(Object.entries(ins).map(([i,c])=>c+' '+i).join(', ')):'','Sin músicos todavía')}${row('Uniforme',esc([a.uniforme,a.indicaciones].filter(Boolean).join('. ')),'Falta decidir')}${row('Coches',cars?cars+' coche'+(cars===1?'':'s'):'','Sin coches')}
+  ${row('Músicos',n?n+' · '+esc(Object.entries(ins).map(([i,c])=>c+' '+i).join(', ')):'','Sin músicos todavía')}${row('Uniforme',esc([a.uniforme,a.indicaciones].filter(Boolean).join('. ')),'Falta decidir')}${row('Coches',cars?cars+' coche'+(cars===1?'':'s'):'','Sin coches')}${(a.docs||[]).some(d=>d.num)?`<div class="kv"><span>Docs</span><b>${esc((a.docs||[]).filter(d=>d.num&&d.tipo!=='firmado').map(d=>(d.tipo==='presupuesto'?'Ppto. ':'')+d.num+((a.docs||[]).some(x=>x.tipo==='firmado'&&x.num===d.num)?' ✓ firmado':'')).join(' · '))}</b></div>`:''}
   <div class="acts"><button type="button" class="btn${editor?' pri':''}" data-open="actos:${esc(a.id)}:musicos">${editor?'Editar cuadrante':'Ver cuadrante'}</button><button type="button" class="btn" data-wacard="${esc(a.id)}">Copiar WhatsApp</button></div></article>`}
 function cuaGroups(L){const by={};for(const a of L){const k=pueKey(a.pueblo);if(!k){(by['#'+a.id]=[]).push(a);continue}(by[k]??=[]).push(a)}
  const items=[];for(const [k,arr] of Object.entries(by)){arr.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));let g=null;
@@ -386,7 +388,7 @@ function openForm(col,id,preset,tab){
   const fh=k=>{const f=sc.f.find(x=>x[0]===k);return field(f,o[k]??(f[2]==='select'?f[4][0]:''),fro(k))};
   cc=(o.coches||[]).map(c=>({...c}));mt=(o.material||[]).map(m=>({...m}));
   boteAuto=false;cq=(o.musicos||[]).map(mid=>{const sm=id?S.movs.filter(m=>m.tipo==='Multa'&&m.acto===id&&m.musico===mid):[],mu=sm.reduce((s,m)=>s+num(m.importe),0),ks=sm.map(tarjeta);const tj=ks.includes('ro')?'ro':ks.includes('am')?'am':sm.length?'ot':'';return {id:mid,inst:o.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cobra:o.pagos?.[mid]??'',multa:mu||'',tj,motivo:tj==='ot'?String(sm[0].concepto||'').split(' · ')[0]:'',est:estDe(o,mid)}});
-  const tabs=[['datos','Datos'],['musicos','Músicos y pagos'],['ropa','Ropa y material'],['coches','Coches']];
+  const tabs=[['datos','Datos'],['musicos','Músicos y pagos'],['ropa','Ropa y material'],['coches','Coches'],['docs','Documentos']];
   h=`<div class="tabs full" role="tablist">${tabs.map(([k,l],i)=>`<button type="button" role="tab" class="tab" data-tab="${k}" aria-selected="${i===0}">${l}<span class="tc" id="tc-${k}"></span></button>`).join('')}</div>`;
   const nx=(k,l)=>editor?`<div class="full nxt"><button type="button" class="btn" data-tab="${k}">Siguiente: ${l} →</button></div>`:'';
   h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar','tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
@@ -396,13 +398,14 @@ function openForm(col,id,preset,tab){
    ${eCua?`<div class="addm"><input id="addName" list="mlist" placeholder="Añadir músico (escribe el nombre)" autocomplete="off"><datalist id="mlist">${S.musicos.map(m=>`<option value="${esc(m.nombre)}">`).join('')}</datalist><button type="button" class="btn" id="addMus">Añadir</button></div>`:''}</div>${nx('ropa','Ropa y material')}</div>`;
   h+=`<div class="tabp" data-p="ropa" hidden>${['uniforme','indicaciones'].map(fh).join('')}<div class="full"><h3>Material y ropa del almacén · <span id="mtn"></span></h3><p class="small muted" style="margin:4px 0 0">Quién se lleva cada cosa en este acto. Si algo se daña, se sabe quién lo llevaba.</p><div id="mt"></div>${eCua?'<button type="button" class="btn" id="addMt" style="margin-top:10px">+ Añadir material o ropa</button>':''}</div>${nx('coches','Coches')}</div>`;
   h+=`<div class="tabp" data-p="coches" hidden><div class="full"><h3>Coches · <span id="ccn"></span></h3><p class="small muted" style="margin:4px 0 0">La gasolina de cada coche se suma sola en «Músicos y pagos».</p><div id="cc"></div>${eCua?'<button type="button" class="btn" id="addCar" style="margin-top:10px">+ Añadir coche</button>':''}</div></div>`;
+  h+=`<div class="tabp" data-p="docs" hidden><div class="full" id="docsBox"></div></div>`;
  }
  if(col==='inv'&&id){const hist=S.actos.filter(a=>(a.material||[]).some(m=>m.inv===id)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   h+=`<div class="sub"><h3>Quién lo ha llevado</h3>${hist.length?`<div class="small" style="margin-top:6px">${hist.slice(0,12).map(a=>`<div>${esc(actoLbl(a))} · <b>${esc(a.material.filter(m=>m.inv===id).map(m=>m.quien||'¿?').join(', '))}</b></div>`).join('')}</div>`:'<p class="small muted" style="margin:6px 0 0">Todavía no se ha apuntado en ningún acto.</p>'}</div>`}
  if(col==='musicos'&&id){const hist=S.actos.filter(a=>(a.musicos||[]).includes(id)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   h+=`<div class="sub"><h3>Actuaciones</h3><p class="small" style="margin:6px 0">${hist.length} acto${hist.length===1?'':'s'} registrados · ${eur(hist.reduce((s,a)=>s+num(a.pagos?.[id]),0))} cobrados en total</p><div class="small">${hist.slice(0,10).map(a=>`<div>${esc(actoLbl(a))}${a.inst?.[id]?' · '+esc(a.inst[id]):''}${a.pagos?.[id]!=null?' · '+eur(a.pagos[id]):''}</div>`).join('')}${hist.length>10?'<div class="muted">…</div>':''}</div></div>`;
   if(Z.adm)h+=`<div class="sub"><h3>Fusionar duplicado</h3><p class="small muted" style="margin:6px 0">Si esta persona aparece con otro nombre, elige el registro bueno: sus actos, pagos, multas y material pasan a ese nombre y este se borra.</p><div class="addm"><select id="mergeTo"><option value="">Elegir músico…</option>${S.musicos.filter(m=>m.id!==id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select><button type="button" class="btn" id="mergeBtn">Fusionar</button></div></div>`}
- $('#fb').innerHTML=h;if(col==='actos'){rMt();rCc();rCq();showTab(open.tab||'datos')}
+ $('#fb').innerHTML=h;if(col==='actos'){rMt();rCc();rCq();rDocs();showTab(open.tab||'datos')}
  const wa=col==='actos'?'<button type="button" class="btn" id="wa">Copiar para WhatsApp</button>':'';
  $('#df').innerHTML=editor?`${id&&(col!=='actos'||eCua)?'<button type="button" class="btn ghost del" id="del">Borrar</button>':''}${wa}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn pri" id="save">Guardar</button>`:wa+'<button type="button" class="btn" id="cancel">Cerrar</button>';
  $('#dlg').showModal();
@@ -588,6 +591,241 @@ $('#mFilt').innerHTML+=TIPOS_MOV.map(t=>`<option>${t}</option>`).join('');$('#ic
 addEventListener('hashchange',route);
 route();
 
+/* ---------- documentos: presupuestos y contratos ---------- */
+const DOC_T={presupuesto:'Presupuesto',contrato:'Contrato',firmado:'Contrato firmado',otro:'Documento'};
+const DIAS_S=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const FRANJAS=['','mañana','tarde','noche','mañana y tarde','tarde y noche','todo el día'];
+const p3=n=>String(n).padStart(3,'0');
+const fLarga=s=>{if(!s)return '';const d=pd(s);return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`};
+const listaFechas=fs=>{const t=fs.map(fLarga);return t.length<2?t[0]||'':t.slice(0,-1).join(', ')+' y '+t[t.length-1]};
+const eurDoc=n=>{const v=num(n);return (Number.isInteger(v)?String(v):v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}))+'€'};
+const agr=()=>S.config.find(c=>c.id==='agrupacion')||{};
+const puedeDocs=()=>Z.cua||Z.tes;
+const franjaDe=h=>{if(!h)return '';const x=+String(h).slice(0,2);return x<14?'mañana':x<21?'tarde':'noche'};
+const filaDe=a=>({fecha:a.fecha||'',franja:franjaDe(a.hora),evento:`${a.titulo||'Actuación'}${a.pueblo?` (${a.pueblo})`:''}.\nGrupo de Puma’s Band.`,musicos:(a.musicos||[]).length?String(a.musicos.length):'',duracion:a.hora?`(desde las ${a.hora}h)`:''});
+const limpioNombre=s=>String(s||'').normalize('NFD').replace(/([nN])̃/g,'$1').replace(/[̀-ͯ]/g,'').replace(//g,'̃').normalize('NFC').replace(/[()"“”«»'’/\\:*?<>|#%&{}$!@+=`^~[\]]/g,' ').replace(/\s+/g,' ').trim().toUpperCase();
+let ed=null,dArm=null;
+
+function docRow(d){const nm=esc(d.nombre||'');
+ return `<div class="drow"><div style="min-width:0"><b>${esc(DOC_T[d.tipo]||'Documento')}${d.num?' · '+esc(d.num):''}</b><br><span class="small muted" style="word-break:break-word">${nm}${d.fecha?' · '+esc(d.fecha.split('-').reverse().join('/')):''}${d.por?' · '+esc(d.por):''}</span></div>
+ <div class="dbtns"><button type="button" class="btn" data-dver="${esc(d.id)}">Ver</button><button type="button" class="btn" data-ddes="${esc(d.id)}">Descargar</button>${puedeDocs()&&(d.tipo==='presupuesto'||d.tipo==='contrato')?`<button type="button" class="btn" data-dedit="${esc(d.id)}">Editar</button>`:''}${puedeDocs()?`<button type="button" class="btn ghost" data-ddel="${esc(d.id)}" style="color:var(--red)">Borrar</button>`:''}</div></div>`}
+function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')return;
+ const a=open.id&&S.actos.find(x=>x.id===open.id);
+ if(!a){box.innerHTML='<h3>Presupuestos y contratos</h3><p class="muted">Guarda primero el acto para poder crear sus documentos.</p>';return}
+ const ord={presupuesto:0,contrato:1,firmado:2,otro:3},ds=[...(a.docs||[])].sort((x,y)=>(ord[x.tipo]??9)-(ord[y.tipo]??9)||String(y.fecha||'').localeCompare(x.fecha||''));
+ const tc=$('#tc-docs');if(tc)tc.textContent=ds.length?' '+ds.length:'';
+ const g=agr(),falta=!g.cif||!g.presidente||!g.nifPresidente;
+ box.innerHTML=`<h3>Presupuestos y contratos</h3>
+  ${falta&&puedeDocs()?`<p class="note" style="margin:8px 0">Para los contratos faltan los datos de la agrupación (CIF y presidente). ${Z.adm?'<button type="button" class="btn" data-agr style="margin-left:6px">Completar datos</button>':'Avisa a Alejandro Gandía.'}</p>`:''}
+  ${ds.length?`<div class="dl">${ds.map(docRow).join('')}</div>`:'<p class="muted small" style="margin:6px 0">Este acto todavía no tiene documentos.</p>'}
+  ${puedeDocs()?`<div class="dacts"><button type="button" class="btn pri" data-dnew="presupuesto">+ Presupuesto</button><button type="button" class="btn pri" data-dnew="contrato">+ Contrato</button>
+   <label class="btn" style="display:inline-flex;align-items:center">Adjuntar contrato firmado<input type="file" hidden data-dup="firmado" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label>
+   <label class="btn" style="display:inline-flex;align-items:center">Adjuntar otro documento<input type="file" hidden data-dup="otro" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label></div>
+   <p class="small muted" style="margin:8px 0 0">El número se asigna al guardar y nunca se repite. Con «Editar» se corrige un documento sin cambiar su número.</p>`:''}
+  ${Z.adm&&!falta?'<p style="margin:6px 0 0"><button type="button" class="lnk" data-agr>Datos de la agrupación para los documentos</button></p>':''}`}
+
+/* ---- abrir y descargar ---- */
+async function abrirDoc(d,descargar){const w=descargar?null:window.open('','_blank');
+ const {data,error}=await sb.storage.from('documentos').createSignedUrl(d.path,3600,descargar?{download:d.nombre||true}:undefined);
+ if(error||!data?.signedUrl){w&&w.close();note('No se pudo abrir el documento ('+(error?.message||'error')+').');return}
+ if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}
+const docDe=id=>{const a=S.actos.find(x=>x.id===open?.id);return {a,d:(a?.docs||[]).find(x=>x.id===id)}};
+async function guardarDocs(a,docs){const {id,...r}=a;await db.collection('actos').doc(id).set({...r,docs,upd:Date.now()})}
+
+/* ---- adjuntar contrato firmado u otro documento ---- */
+async function adjuntar(inp){const f=inp.files?.[0],tipo=inp.dataset.dup;inp.value='';if(!f)return;const {a}=docDe('');if(!a)return;
+ if(f.size>20*1024*1024){note('El archivo es demasiado grande (máximo 20 MB).');return}
+ const ext=((f.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,''))||'pdf',path=`actos/${a.id}/${tipo}-${newId()}.${ext}`;
+ const ctos=(a.docs||[]).filter(x=>x.tipo==='contrato').sort((x,y)=>String(y.num).localeCompare(x.num));
+ const nombre=tipo==='firmado'?(ctos[0]?ctos[0].nombre.replace(/\.pdf$/i,'')+'_FIRMADO.'+ext:`${yr(a.fecha)}.CTO_FIRMADO_PUMAS BAND - ${limpioNombre(a.titulo)}.${ext}`):(f.name||('documento.'+ext));
+ note('Subiendo '+(tipo==='firmado'?'el contrato firmado':'el documento')+'…');
+ const {error}=await sb.storage.from('documentos').upload(path,f,{contentType:f.type||'application/pdf'});
+ if(error){note('No se pudo subir ('+error.message+').');return}
+ const fresh=S.actos.find(x=>x.id===a.id)||a;
+ try{await guardarDocs(fresh,[...(fresh.docs||[]),{id:newId(),tipo,num:tipo==='firmado'&&ctos[0]?ctos[0].num:'',nombre,path,fecha:TODAY,por:$('#whoName').textContent||''}]);note('Guardado en el acto.')}
+ catch(e){note('No se pudo guardar ('+(e?.message||'error')+').')}
+ rDocs()}
+
+async function borrarDoc(btn,id){if(dArm!==id){dArm=id;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(dArm===id){dArm=null;if(btn.isConnected)btn.textContent='Borrar'}},4000);return}
+ dArm=null;const {a,d}=docDe(id);if(!a||!d)return;btn.disabled=true;
+ await sb.storage.from('documentos').remove([d.path]).catch(()=>{});
+ const fresh=S.actos.find(x=>x.id===a.id)||a;
+ try{await guardarDocs(fresh,(fresh.docs||[]).filter(x=>x.id!==id));note('Documento borrado.')}catch(e){note('No se pudo borrar ('+(e?.message||'error')+').')}
+ rDocs()}
+
+/* ---- editor de presupuesto / contrato ---- */
+function datosNuevos(tipo,a){const g=agr();
+ const base={fecha:TODAY,lugar:g.localidad||'Monforte del Cid',filas:[filaDe(a)],total:num(a.importe)||''};
+ if(tipo==='presupuesto')return {...base,t1:(a.titulo||'').toUpperCase(),t2:a.lugar?`en ${a.lugar}`:'',t3:a.pueblo?`(${a.pueblo})`:''};
+ const pp=(a.docs||[]).filter(x=>x.tipo==='presupuesto').sort((x,y)=>String(y.fecha).localeCompare(x.fecha))[0]?.datos;
+ const c={...base,entidad:a.cliente||'',cif:'',trat:'D.',rep:'',nif:'',cargo:'presidente'};
+ if(pp){c.filas=JSON.parse(JSON.stringify(pp.filas||c.filas));c.total=pp.total||c.total}
+ const prev=clienteConocido(c.entidad);if(prev)Object.assign(c,prev);
+ return c}
+function clientesConocidos(){const m=new Map();
+ for(const a of [...S.actos].sort((x,y)=>String(x.fecha).localeCompare(y.fecha)))for(const d of a.docs||[])if(d.tipo==='contrato'&&(d.datos?.entidad||d.datos?.rep))m.set(String(d.datos.tipoCli==='persona'?d.datos.rep:d.datos.entidad).trim().toLowerCase(),{tipoCli:d.datos.tipoCli||'entidad',entidad:d.datos.entidad||'',cif:d.datos.cif||'',trat:d.datos.trat||'D.',rep:d.datos.rep||'',nif:d.datos.nif||'',cargo:d.datos.cargo||'presidente'});
+ return m}
+const clienteConocido=n=>n?clientesConocidos().get(String(n).trim().toLowerCase())||null:null;
+
+function abrirEditor(tipo,docId){const {a,d}=docDe(docId||'');if(!a)return;
+ ed=d?{tipo:d.tipo,actoId:a.id,docId:d.id,n:d.n,anio:d.anio,num:d.num,path:d.path,datos:JSON.parse(JSON.stringify(d.datos||datosNuevos(d.tipo,a)))}:{tipo,actoId:a.id,datos:datosNuevos(tipo,a)};
+ rEditor();$('#dlgDoc').showModal();if(!ed.docId)verNumero()}
+async function verNumero(){const anio=+String(ed.datos.fecha||TODAY).slice(0,4),serie=ed.tipo==='presupuesto'?'PPTO':'CTO';
+ try{const {data}=await sb.from('contadores').select('ultimo').eq('serie',serie).eq('anio',anio).maybeSingle();const n=(data?.ultimo||0)+1;const el=$('#ddNum');if(el&&ed&&!ed.docId)el.textContent=(ed.tipo==='presupuesto'?`${n}/${anio}`:`C-${p3(n)}/${anio}`)+' (se asigna al guardar)'}catch(e){}}
+function rEditor(){const D=ed.datos,es=ed.tipo==='presupuesto',a=S.actos.find(x=>x.id===ed.actoId)||{};
+ $('#ddT').textContent=(ed.docId?'Editar ':'Nuevo ')+(es?'presupuesto':'contrato')+' · '+(a.titulo||'');
+ const I=(k,l,t='text',x='')=>`<label${x}>${l}<input data-k="${k}" type="${t}" value="${esc(D[k]??'')}"${t==='number'?' step="0.01" inputmode="decimal"':''}></label>`;
+ const cerca=S.actos.filter(x=>x.id!==a.id&&x.fecha&&pueKey(x.pueblo)===pueKey(a.pueblo)&&Math.abs(pd(x.fecha)-pd(a.fecha))<=15*864e5).sort((x,y)=>x.fecha.localeCompare(y.fecha));
+ let h=`<div class="full small" style="background:var(--goldsoft);border-radius:10px;padding:8px 12px">Número: <b id="ddNum">${ed.docId?esc(ed.num):'…'}</b></div>`;
+ h+=I('fecha','Fecha del documento','date')+I('lugar','Firmado en');
+ if(es)h+=`<div class="sub"><h3 style="margin:0">Recuadro del título</h3></div>${I('t1','Línea 1 (negrita, p. ej. MAÑANA NAVIDEÑA)','text',' class="full"')}${I('t2','Línea 2 (p. ej. en el B. de San Ramón)')}${I('t3','Línea 3 (p. ej. (Monforte del Cid))')}`;
+ else{const opts=[...clientesConocidos().values()].map(c=>`<option value="${esc(c.entidad)}">`).join('');
+  h+=`<div class="sub"><h3 style="margin:0">Contratante (el cliente)</h3><p class="small muted" style="margin:2px 0 0">Si el cliente ya tuvo contrato, al escribir su nombre se rellenan sus datos.</p></div>
+   <label class="full">Tipo de cliente<select data-k="tipoCli"><option value="entidad"${D.tipoCli!=='persona'?' selected':''}>Entidad, asociación o ayuntamiento</option><option value="persona"${D.tipoCli==='persona'?' selected':''}>Persona particular (boda, cumpleaños…)</option></select></label>
+   ${D.tipoCli==='persona'?'':`<label class="full">Entidad *<input data-k="entidad" list="ddClientes" value="${esc(D.entidad)}" placeholder="Asociación Cultural Comparsa…"><datalist id="ddClientes">${opts}</datalist></label>
+   ${I('cif','C.I.F. de la entidad')}<label>Cargo del representante<input data-k="cargo" value="${esc(D.cargo)}" list="ddCargos"><datalist id="ddCargos"><option value="presidente"><option value="presidenta"><option value="alcalde"><option value="alcaldesa"><option value="concejal de fiestas"><option value="concejala de fiestas"></datalist></label>`}
+   <label>Tratamiento<select data-k="trat">${['D.','Dña.'].map(o=>`<option${o===D.trat?' selected':''}>${o}</option>`).join('')}</select></label>${I('rep',D.tipoCli==='persona'?'Nombre y apellidos *':'Nombre del representante *')}${I('nif',D.tipoCli==='persona'?'N.I.F.':'N.I.F. del representante')}`}
+ h+=`<div class="sub"><h3 style="margin:0">Actuaciones</h3><p class="small muted" style="margin:2px 0 0">Para poner algo en negrita, escríbelo entre dos asteriscos: **Batería**.</p></div>`;
+ D.filas.forEach((f,i)=>{h+=`<div class="dfila full"><label>Fecha<input type="date" data-fi="${i}" data-fk="fecha" value="${esc(f.fecha)}"></label><label>Franja<select data-fi="${i}" data-fk="franja">${FRANJAS.map(o=>`<option value="${o}"${o===f.franja?' selected':''}>${o||'—'}</option>`).join('')}</select></label><label>Músicos<input data-fi="${i}" data-fk="musicos" inputmode="numeric" value="${esc(f.musicos)}"></label>
+  <label class="dfw">Evento/s<textarea data-fi="${i}" data-fk="evento" rows="3">${esc(f.evento)}</textarea></label><label class="dfw">Duración<textarea data-fi="${i}" data-fk="duracion" rows="2" placeholder="2h 30min aprox. (de 11:30h a 14:00h)">${esc(f.duracion)}</textarea></label>
+  ${D.filas.length>1?`<button type="button" class="lnk" data-drowdel="${i}" style="color:var(--red)">Quitar esta actuación</button>`:''}</div>`});
+ h+=`<div class="full dacts" style="margin-top:4px"><button type="button" class="btn" data-dadd>+ Añadir actuación</button>${cerca.length?`<select data-dcopy style="width:auto;max-width:100%"><option value="">Copiar otro acto de ${esc(a.pueblo||'este pueblo')}…</option>${cerca.map(x=>`<option value="${esc(x.id)}">${esc(actoLbl(x))}</option>`).join('')}</select>`:''}</div>`;
+ h+=`<div class="sub"></div>${I('total','Precio total (€) *','number')}`;
+ $('#ddB').innerHTML=h;
+ $('#ddF').innerHTML=`<button type="button" class="btn ghost" data-dclose>Cancelar</button><button type="button" class="btn" data-dprev>Vista previa</button><button type="button" class="btn pri" data-dsave>${ed.docId?'Guardar cambios':'Guardar en el acto'}</button>`}
+function faltaEnDoc(){const D=ed.datos;if(!D.fecha)return 'Pon la fecha del documento.';if(!D.filas.length||D.filas.some(f=>!f.fecha))return 'Cada actuación necesita su fecha.';if(!(num(D.total)>0))return 'Pon el precio total.';
+ if(ed.tipo==='contrato'){if(D.tipoCli!=='persona'&&!String(D.entidad||'').trim())return 'Pon el nombre de la entidad que contrata.';if(!String(D.rep||'').trim())return 'Pon el nombre del representante del cliente.';const g=agr();if(!g.cif||!g.presidente||!g.nifPresidente)return 'Faltan los datos de la agrupación (CIF y presidente).'}
+ return ''}
+const nombreDoc=(tipo,anio,n,D,a)=>tipo==='presupuesto'
+ ?`${anio}.PPTO.${p3(n)}_PUMAS BAND - ${limpioNombre([D.t1,String(D.t2||'').replace(/^en (el |la |los |las )?/i,''),a.pueblo].filter(Boolean).join(' '))}.pdf`
+ :`${anio}.CTO.${p3(n)}_PUMAS BAND - ${limpioNombre([D.tipoCli==='persona'?D.rep:D.entidad,a.titulo].filter(Boolean).join(' '))}.pdf`;
+
+/* ---- PDF (pdfmake, se carga solo al usarlo) ---- */
+let pmP=null;
+function cargarPdfmake(){return pmP??=new Promise((res,rej)=>{const s1=document.createElement('script');s1.src='https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js';
+ s1.onload=()=>{const s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/vfs_fonts.js';s2.onload=()=>res(window.pdfMake);s2.onerror=()=>rej(new Error('no se pudo cargar el generador de PDF'));document.head.appendChild(s2)};
+ s1.onerror=()=>rej(new Error('no se pudo cargar el generador de PDF'));document.head.appendChild(s1)}).catch(e=>{pmP=null;throw e})}
+const imgCache={};
+async function imgData(url){if(imgCache[url])return imgCache[url];const b=await (await fetch(url)).blob();return imgCache[url]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}
+function rico(t){const s=String(t||''),out=[],re=/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g;let i=0,m;
+ while((m=re.exec(s))){if(m.index>i)out.push({text:s.slice(i,m.index)});const v=m[0];out.push(v.startsWith('**')?{text:v.slice(2,-2),bold:true}:{text:v.slice(1,-1),italics:true});i=m.index+v.length}
+ if(i<s.length)out.push({text:s.slice(i)});return out.length?out:[{text:''}]}
+const caja=w=>({hLineWidth:()=>w,vLineWidth:()=>w,hLineColor:()=>'#000',vLineColor:()=>'#000'});
+function tablaFilas(filas,hMus,fechaNegrita){const H=t=>({text:t,bold:true,alignment:'center',fillColor:'#a4c2f4',margin:[2,6,2,6]}),C={alignment:'center',margin:[3,8,3,8]};
+ const body=[[H('FECHA'),H('EVENTO/S'),H(hMus),H('DURACIÓN\nEVENTO/S')]];
+ for(const f of filas)body.push([{...C,text:[{text:fLarga(f.fecha),bold:true},f.franja?{text:` (${f.franja})`,bold:!!fechaNegrita}:'']},{...C,text:rico(f.evento)},{...C,text:String(f.musicos||''),bold:true},{...C,text:rico(f.duracion)}]);
+ return {table:{headerRows:1,dontBreakRows:true,widths:[82,'*',60,88],body},layout:caja(1)}}
+function defPresupuesto(D,numero,logo,g){const em=g.email||'pumasbandinfo@gmail.com',tel=g.telefonos||'643 05 79 00 / 655 03 66 79',ig=g.instagram||'@pumasband',d0=pd(D.fecha);
+ return {pageSize:'A4',pageMargins:[60,46,60,84],info:{title:'Presupuesto '+numero},defaultStyle:{fontSize:10.5,lineHeight:1.15},
+  footer:()=>({stack:['AGRUPACIÓN MUSICAL “LA MONFORTINA” MONFORTE DEL CID (ALICANTE)',`TELF(S).: ${tel}`,`E-MAIL: ${em.toUpperCase()}`],alignment:'center',italics:true,fontSize:10,margin:[0,14,0,0]}),
+  content:[
+   {text:'PRESUPUESTO DE PRESTACIÓN DE SERVICIOS MUSICALES DE PUMA’S BAND',bold:true,alignment:'center',margin:[0,0,0,14]},
+   {columns:[{image:logo,width:128},{width:'*',stack:[
+     {text:'AGRUPACIÓN MUSICAL “LA MONFORTINA” (PUMA’S BAND) -\nMONFORTE DEL CID',bold:true,alignment:'right'},
+     {text:[{text:'E-mail: ',bold:true},{text:em,bold:true,color:'#1155cc',decoration:'underline',link:'mailto:'+em}],alignment:'right'},
+     {text:'Instagram: '+ig,bold:true,alignment:'right'},{text:'Telf(s): '+tel,bold:true,alignment:'right'},
+     {margin:[0,24,0,0],columns:[{width:'*',text:''},{width:155,table:{widths:['*'],body:[[{text:`PRESUPUESTO\nNº ${numero}`,bold:true,alignment:'center',fillColor:'#a2c4c9',fontSize:11,margin:[4,9,4,9]}]]},layout:caja(2)}]}]}]},
+   {margin:[0,26,0,0],columns:[{width:205,table:{widths:['*'],body:[[{stack:[D.t1?{text:D.t1,bold:true,decoration:'underline'}:'',D.t2?{text:D.t2,bold:true,italics:true,decoration:'underline'}:'',D.t3?{text:D.t3,bold:true,italics:true}:''],alignment:'center',fillColor:'#ffe599',margin:[4,6,4,6]}]]},layout:caja(1.5)},{width:'*',text:''}]},
+   {margin:[0,16,0,0],columns:[{width:190,table:{widths:['*'],body:[[{text:`En ${D.lugar||'Monforte del Cid'}, a ${DIAS_S[d0.getDay()]}\n${fLarga(D.fecha)}.`,margin:[4,3,4,3]}]]},layout:caja(1)},{width:'*',text:''}]},
+   {margin:[0,24,0,0],...tablaFilas(D.filas,'NÚMERO\nMÚSICOS',false)},
+   {margin:[0,26,0,0],columns:[{width:'*',text:''},{width:155,table:{widths:['*'],body:[[{text:'PRECIO TOTAL',bold:true,alignment:'center',fillColor:'#a4c2f4',margin:[4,5,4,5]}],[{text:eurDoc(D.total),bold:true,decoration:'underline',alignment:'center',margin:[4,5,4,5]}]]},layout:caja(1)}]},
+   {text:[{text:'NOTA: ',bold:true},'Este presupuesto solamente tiene validez para los presentes actos y está sujeto a modificaciones.'],alignment:'center',fontSize:9,margin:[0,26,0,0]},
+   {text:[{text:'Presupuesto exento de IVA',bold:true},'.'],alignment:'center',fontSize:9,margin:[0,20,0,0]},
+   {text:'(Ley 37/1992, de 28 de diciembre, del impuesto sobre el valor añadido. Artículo 20.14.C.)',italics:true,alignment:'center',fontSize:9}]}}
+function defContrato(D,numero,g){const tel=g.telefonosContrato||'643057900/ 655036679',fs=[...new Set(D.filas.map(f=>f.fecha).filter(Boolean))].sort(),varias=fs.length>1;
+ const P=(t,o={})=>({text:t,alignment:'justify',margin:[0,0,0,11],...o}),H=t=>({text:t,bold:true,decoration:'underline',alignment:'center',fontSize:12,margin:[0,4,0,12]}),B=t=>({text:t,bold:true});
+ const pres=g.presidente||'',cif=g.cif||'',nifp=g.nifPresidente||'';
+ return {pageSize:'A4',pageMargins:[60,72,60,72],info:{title:'Contrato '+numero},defaultStyle:{fontSize:10.5,lineHeight:1.2},
+  header:()=>({text:'CONTRATO DE PRESTACIÓN DE SERVICIOS MUSICALES\nAGRUPACIÓN MUSICAL LA MONFORTINA',bold:true,alignment:'center',fontSize:10,margin:[0,32,0,0]}),
+  footer:()=>({text:`AGRUPACIÓN MUSICAL LA MONFORTINA - MONFORTE DEL CID (ALICANTE)\nTELF.: ${tel}`,italics:true,alignment:'center',fontSize:10,margin:[0,22,0,0]}),
+  content:[
+   {text:`Contrato Nº ${numero}`,alignment:'right',bold:true,fontSize:9.5,margin:[0,0,0,10]},
+   P(`En ${D.lugar||'Monforte del Cid'}, a ${fLarga(D.fecha)}.`,{alignment:'left',margin:[0,4,0,14]}),
+   H('REUNIDOS'),
+   P([{text:'DE UNA PARTE:',bold:true,decoration:'underline'},` La Agrupación Musical La Monfortina, con C.I.F.: ${cif}, y en su nombre y representación, su presidente, D. ${pres} con N.I.F.: ${nifp}. En adelante el Contratista;`]),
+   D.tipoCli==='persona'?P([{text:'Y DE OTRA PARTE:',bold:true,decoration:'underline'},` ${D.trat||'D.'} ${String(D.rep).trim()}${D.nif?`, con N.I.F.: ${D.nif}`:''}. En adelante el Contratante.`]):P([{text:'Y DE OTRA PARTE:',bold:true,decoration:'underline'},` ${String(D.entidad).trim()}${D.cif?`, con C.I.F.: ${D.cif}`:''}; y en su nombre y representación, su ${D.cargo||'presidente'}, ${D.trat||'D.'} ${String(D.rep).trim()}${D.nif?`, con N.I.F.: ${D.nif}`:''}. En adelante el Contratante.`]),
+   H('MANIFIESTAN'),
+   P([B('1º'),' Que la Agrupación Musical La Monfortina, es un grupo de músicos con todos sus miembros debidamente uniformados en consonancia con el acto, meteorología y estación del año.']),
+   P([B('2º'),` Que el Contratante, manifiesta su intención de proceder a la adquisición de los servicios de la agrupación descrita anteriormente para ${varias?'los días':'el día'} `,B(listaFechas(fs)),', por el precio y condiciones que más adelante se dirán.']),
+   P([B('3º'),' Los intervinientes manifiestan expresamente reconocimiento mutuo y recíproco, en cuanto a tener capacidad legal, para el otorgamiento del presente documento de adquisición de servicios, de acuerdo a las siguientes:']),
+   H('CLÁUSULAS'),
+   P([B('PRIMERA:'),` La Agrupación Musical La Monfortina, se compromete a actuar en ${varias?'las siguientes fechas':'la siguiente fecha'}, contando con la cantidad de músicos descrita a continuación:`],{alignment:'left'}),
+   {...tablaFilas(D.filas,'Nº\nMÚSICOS',true),margin:[0,0,0,12]},
+   P([B('SEGUNDA:'),' El Contratante, se compromete a hacer efectiva la cantidad descrita a continuación por la actuación objeto del presente contrato (',B('con una suma total de '),{text:eurDoc(D.total),bold:true,fontSize:13,decoration:'underline'},'), cuyo pago se efectuará una vez finalizada cada actuación, mediante efectivo metálico, transferencia bancaria o en cheques al portador de máximo 950 € de importe cada uno.']),
+   P([B('TERCERA:'),' Ante las inclemencias del tiempo, si se convocase alguna reunión para acordar la suspensión o continuidad del acto, se convocará a los responsables de la Agrupación Musical La Monfortina. Si se acordara un aplazamiento, la agrupación esperará un máximo de 90 minutos para retomar la actuación, si las condiciones lo permiten, pasados los cuales, los responsables de ambas partes acordarán la suspensión. En caso de suspensión del acto por fuerza mayor (climatología, suspensiones gubernativas, etc) se abonará: 50% si la Agrupación estuviese desplazándose o ya en el lugar indicado y el acto no hubiese comenzado; y 100% del precio indicado una vez ya comenzada la actuación de la Agrupación Musical La Monfortina.'],{margin:[0,0,0,0]}),
+   P('En todo caso, el Contratante será responsable de cualquier daño ocasionado a la Agrupación, tanto personal, como material, por cualquier causa motivada por el Contratante y ajena a la Agrupación Musical La Monfortina durante el transcurso de su actuación, incluidos los daños ocasionados por la lluvia.'),
+   P([B('CUARTA:'),' La Agrupación Musical La Monfortina se compromete a estar presente al inicio de los actos con un mínimo de quince minutos de antelación respecto al horario acordado.']),
+   P([B('QUINTA:'),' El programa a interpretar será del repertorio de la Agrupación Musical La Monfortina, excepto acuerdo en contrario, que de ser así, se deberá facilitar por parte del Contratante las partituras y guión de la obra a interpretar para poder llevar a cabo los ensayos oportunos.']),
+   P([B('SEXTA:'),' Será a cargo del Contratante los gastos por derecho de autor.']),
+   P([B('SÉPTIMA:'),' En caso de que el pago no se realice dentro de los 30 días naturales posteriores a la finalización de la actuación objeto del presente contrato, la cantidad se incrementará en un 20%.']),
+   P([B('OCTAVA:'),' Todo lo no mencionado expresamente en este documento queda sujeto a las disposiciones legales en vigor, así como el incumplimiento de cualquiera de las cláusulas establecidas en este contrato por cualquiera de las partes, supondrá la completa invalidez de dicho compromiso de prestación de servicios, sin perjuicio de las reclamaciones oportunas que se pudiera establecer en términos legales.']),
+   {unbreakable:true,stack:[
+    P('Leído y ratificado por las partes intervinientes, firman por duplicado ejemplar y a un solo efecto, en el lugar y fecha indicados en el encabezamiento de este documento.',{leadingIndent:36,margin:[0,4,0,22]}),
+    {columns:[{width:'*',stack:[{text:'A.M. LA MONFORTINA',bold:true,decoration:'underline',alignment:'center'},{text:pres.toUpperCase(),bold:true,alignment:'center'},g.sello?{image:g.sello,width:115,alignment:'center',margin:[0,10,0,0]}:{text:' ',margin:[0,60,0,0]}]},
+     {width:'*',stack:[{text:'CONTRATANTE',bold:true,decoration:'underline',alignment:'center'},{text:String(D.rep||'').trim().toUpperCase(),bold:true,alignment:'center'}]}]}]}]}}
+async function pdfBlob(tipo,D,numero,borrador){const pm=await cargarPdfmake(),g=agr();
+ const def=tipo==='presupuesto'?defPresupuesto(D,numero,await imgData('logo-doc.jpg'),g):defContrato(D,numero,g);
+ if(borrador)def.watermark={text:'BORRADOR',opacity:0.1,bold:true};
+ return await new Promise((res,rej)=>{try{pm.createPdf(def).getBlob(res)}catch(e){rej(e)}})}
+
+async function vistaPrevia(btn){const f=faltaEnDoc();if(f&&!/agrupación/.test(f)){note(f);return}
+ const w=window.open('','_blank');btn.disabled=true;btn.textContent='Preparando…';
+ try{const anio=+String(ed.datos.fecha).slice(0,4);const numero=ed.docId?ed.num:(ed.tipo==='presupuesto'?`…/${anio}`:`C-…/${anio}`);
+  const u=URL.createObjectURL(await pdfBlob(ed.tipo,ed.datos,numero,!ed.docId));if(w)w.location.href=u;else location.href=u}
+ catch(e){w&&w.close();note('No se pudo preparar la vista previa ('+(e?.message||'error')+').')}
+ finally{btn.disabled=false;btn.textContent='Vista previa'}}
+async function guardarDoc(btn){const f=faltaEnDoc();if(f){note(f);return}
+ const a=S.actos.find(x=>x.id===ed.actoId);if(!a)return;btn.disabled=true;btn.textContent='Guardando…';
+ try{const serie=ed.tipo==='presupuesto'?'PPTO':'CTO';let anio=ed.anio,n=ed.n;
+  await cargarPdfmake();
+  if(!ed.docId){anio=+String(ed.datos.fecha).slice(0,4);const {data,error}=await sb.rpc('siguiente_numero',{p_serie:serie,p_anio:anio});if(error)throw error;n=data}
+  const numero=ed.tipo==='presupuesto'?`${n}/${anio}`:`C-${p3(n)}/${anio}`,nombre=nombreDoc(ed.tipo,anio,n,ed.datos,a);
+  const path=ed.path||`actos/${a.id}/${serie.toLowerCase()}-${anio}-${p3(n)}.pdf`;
+  const blob=await pdfBlob(ed.tipo,ed.datos,numero,false);
+  const {error:eu}=await sb.storage.from('documentos').upload(path,blob,{contentType:'application/pdf',upsert:true});if(eu)throw eu;
+  const fresh=S.actos.find(x=>x.id===a.id)||a,docs=[...(fresh.docs||[])],entry={id:ed.docId||newId(),tipo:ed.tipo,num:numero,n,anio,nombre,path,fecha:TODAY,por:$('#whoName').textContent||'',datos:ed.datos};
+  const i=docs.findIndex(x=>x.id===entry.id);if(i>=0)docs[i]=entry;else docs.push(entry);
+  await guardarDocs(fresh,docs);$('#dlgDoc').close();ed=null;note(`${DOC_T[entry.tipo]} ${numero} guardado en el acto.`);rDocs()}
+ catch(e){btn.disabled=false;btn.textContent='Guardar en el acto';note('No se pudo guardar el documento ('+(e?.message||'error')+').')}}
+
+/* ---- datos de la agrupación (solo administración) ---- */
+function abrirAgr(){const g=agr();ed={tipo:'agr',datos:{nombre:g.nombre||'Agrupación Musical La Monfortina',cif:g.cif||'',presidente:g.presidente||'',nifPresidente:g.nifPresidente||'',localidad:g.localidad||'Monforte del Cid',telefonos:g.telefonos||'643 05 79 00 / 655 03 66 79',telefonosContrato:g.telefonosContrato||'643057900/ 655036679',email:g.email||'pumasbandinfo@gmail.com',instagram:g.instagram||'@pumasband',sello:g.sello||''}};
+ const D=ed.datos,I=(k,l,x='')=>`<label${x}>${l}<input data-k="${k}" value="${esc(D[k])}"></label>`;
+ $('#ddT').textContent='Datos de la agrupación';
+ $('#ddB').innerHTML=`<p class="full small muted" style="margin:0">Salen en los presupuestos y contratos. Se guardan en la base de datos privada, no en el código de la app.</p>
+  ${I('cif','C.I.F. de la agrupación')}${I('presidente','Presidente (nombre completo)')}${I('nifPresidente','N.I.F. del presidente')}${I('localidad','Localidad donde se firman')}${I('telefonos','Teléfonos (presupuestos)')}${I('telefonosContrato','Teléfonos (contratos)')}${I('email','Correo')}${I('instagram','Instagram')}
+  <div class="full"><b>Sello para los contratos</b><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="agrSello">${D.sello?`<img src="${D.sello}" alt="Sello" style="height:80px;background:#fff;border:1px solid var(--line);border-radius:8px">`:'<span class="muted small">Sin sello</span>'}</span><label class="btn" style="display:inline-flex;align-items:center">Elegir imagen del sello<input type="file" hidden accept="image/png,image/jpeg,image/webp" data-sello></label></div></div>`;
+ $('#ddF').innerHTML='<button type="button" class="btn ghost" data-dclose>Cancelar</button><button type="button" class="btn pri" data-agrsave>Guardar</button>';
+ if(!$('#dlgDoc').open)$('#dlgDoc').showModal()}
+async function selloDe(file){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+ const c=document.createElement('canvas'),x=c.getContext('2d');c.width=img.naturalWidth;c.height=img.naturalHeight;x.drawImage(img,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;let x0=c.width,y0=c.height,x1=0,y1=0;
+ for(let y=0;y<c.height;y++)for(let X=0;X<c.width;X++){const k=(y*c.width+X)*4,l=(p[k]+p[k+1]+p[k+2])/3,al=p[k+3]*(1-l/255);p[k]=p[k+1]=p[k+2]=150;p[k+3]=al;if(al>40){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}}
+ x.putImageData(d,0,0);if(x1<=x0)return '';const w=x1-x0+1,h=y1-y0+1,s=Math.min(1,500/w),o=document.createElement('canvas');o.width=Math.round(w*s);o.height=Math.round(h*s);o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);return o.toDataURL('image/png')}
+
+/* ---- eventos del módulo ---- */
+document.addEventListener('input',e=>{if(!ed||!e.target.closest('#dlgDoc'))return;const t=e.target,d=t.dataset;
+ if(d.k){ed.datos[d.k]=t.value;if(d.k==='entidad'&&ed.tipo==='contrato'){const c=clienteConocido(t.value);if(c){for(const k of ['cif','trat','rep','nif','cargo'])if(!ed.datos[k]||ed.datos[k]==='D.'||ed.datos[k]==='presidente')ed.datos[k]=c[k];rEditor();const el=$('#ddB [data-k=entidad]');el.focus();el.setSelectionRange(el.value.length,el.value.length)}}if(d.k==='fecha'&&!ed.docId)verNumero();if(d.k==='tipoCli')rEditor()}
+ else if(d.fi!==undefined)ed.datos.filas[+d.fi][d.fk]=t.value});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.matches?.('[data-dup]')){adjuntar(t);return}
+ if(t.matches?.('[data-dcopy]')&&ed){const x=S.actos.find(a=>a.id===t.value);if(x){ed.datos.filas.push(filaDe(x));if(ed.tipo&&num(x.importe))ed.datos.total=num(ed.datos.total)+num(x.importe);rEditor();if(!ed.docId)verNumero()}return}
+ if(t.matches?.('[data-sello]')&&ed){const f=t.files?.[0];if(!f)return;try{ed.datos.sello=await selloDe(f);$('#agrSello').innerHTML=ed.datos.sello?`<img src="${ed.datos.sello}" alt="Sello" style="height:80px;background:#fff;border:1px solid var(--line);border-radius:8px">`:'<span class="muted small">No se reconoce el sello</span>'}catch(err){note('No se pudo leer la imagen del sello.')}}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dnew],[data-dver],[data-ddes],[data-dedit],[data-ddel],[data-agr],[data-dclose],[data-dprev],[data-dsave],[data-drowdel],[data-dadd],[data-agrsave]');if(!t)return;
+ const d=t.dataset;
+ if(d.dnew){abrirEditor(d.dnew);return}
+ if(d.dver){const {d:x}=docDe(d.dver);if(x)abrirDoc(x,false);return}
+ if(d.ddes){const {d:x}=docDe(d.ddes);if(x)abrirDoc(x,true);return}
+ if(d.dedit){abrirEditor(null,d.dedit);return}
+ if(d.ddel){borrarDoc(t,d.ddel);return}
+ if(d.agr!==undefined){abrirAgr();return}
+ if(d.dclose!==undefined){$('#dlgDoc').close();ed=null;return}
+ if(d.dprev!==undefined){vistaPrevia(t);return}
+ if(d.dsave!==undefined){guardarDoc(t);return}
+ if(d.drowdel!==undefined){ed.datos.filas.splice(+d.drowdel,1);rEditor();return}
+ if(d.dadd!==undefined){const a=S.actos.find(x=>x.id===ed.actoId)||{};ed.datos.filas.push({...filaDe(a),fecha:''});rEditor();return}
+ if(d.agrsave!==undefined){(async()=>{t.disabled=true;try{const {sello,...r}=ed.datos;await db.doc('config/agrupacion').set({...r,sello,upd:Date.now()});$('#dlgDoc').close();ed=null;note('Datos de la agrupación guardados.');rDocs()}catch(err){t.disabled=false;note('No se pudo guardar ('+(err?.message||'error')+').')}})();return}});
+
 /* ---------- datos: Supabase (base de datos, inicio de sesión y fotos) ---------- */
 const SB_URL='https://divfflrxfqahttemfsfp.supabase.co',SB_KEY='sb_publishable_sB8ZagqKo4UePZRxpiLYzQ_ZwDoOjen';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
@@ -663,7 +901,7 @@ async function arrancar(){
  for(const c of COLS)db.collection(c).onSnapshot(s=>{
    S[c]=s.docs.map(d=>({...d.data(),id:d.id}));
    if(!(got&(1<<COLS.indexOf(c)))){got|=1<<COLS.indexOf(c);if(got===31){loaded=1;clearTimeout(timer);note('');checkImport();gStart()}}
-   if(!open)render();
+   if(!open)render();else if(c==='actos'||c==='config')rDocs();
   },e=>{clearTimeout(timer);loaded=1;note('No se pudieron cargar los datos ('+(e?.message||e?.code||'error')+'). Recarga la página.');render()});
  // cambios en directo: lo que guarda otro aparece sin recargar
  let primera=true;

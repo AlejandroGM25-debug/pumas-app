@@ -8,6 +8,7 @@ App de gestión de la charanga PUMA'S BAND: Calendario, Cuadrantes, Tesorería e
   - `02-correo-acceso.html`: plantilla del correo de acceso.
   - `03-permisos-funcion.sql`: permisos de la función interna.
   - `04-reloj-gcal.sql`: copia de Google Calendar cada hora.
+  - `05-documentos.sql`: numeración de presupuestos y contratos y carpeta privada de PDFs.
   - `functions/gcal/index.ts`: la función que lee Google Calendar.
 - **`netlify.toml`**: le dice a Netlify que publique la carpeta `web`.
 
