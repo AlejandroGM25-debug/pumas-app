@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puma's Band · Gestión</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-17-mapa-respuestas"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<link rel="preload" href="fonts/atkinson-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-17-velocidad">
 <style>
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-italic.woff2) format('woff2')}
+
 @font-face{font-family:'Monument Extended';src:url(monument.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* Medalla sobria: cabecera granate con el puma, fondo claro neutro, rojo del logo para actuar,
    latón del puma solo para detalles (pestaña activa, mes, bote, carpetas).
-   Big Shoulders Display (cartel de fiestas) para títulos y fechas; Atkinson Hyperlegible para leer fácil. */
+   Monument Extended para títulos y fechas; Atkinson Hyperlegible para leer fácil. */
 :root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#121010);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#1f1b1a,#eeeae8);--mut:light-dark(#696969,#9d9d9d);--line:light-dark(#e4e0dc,#2e2a29);--red:#d33a3c;--wine:light-dark(#4a1518,#2b0d0f);--wine2:#6b2226;--gold:#d9a845;--golddk:light-dark(#8a5e12,#e0b45a);--goldsoft:light-dark(#f8eedb,#33280f);--fd:'Monument Extended','Arial Black',sans-serif;--fb:'Atkinson Hyperlegible',system-ui,sans-serif;--redsoft:light-dark(#fde8e8,#3b1515);--ok:light-dark(#1d7a4c,#5fd39a);--oksoft:light-dark(#e3f4ea,#13301f);--warn:light-dark(#9a5b00,#f0b450);--warnsoft:light-dark(#fff1dc,#35260f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -233,6 +237,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 <dialog id="dlgDoc"><div class="dh"><h3 id="ddT"></h3><button type="button" class="x" data-dclose aria-label="Cerrar">×</button></div><div class="fb" id="ddB"></div><div class="df" id="ddF"></div></dialog>
 <dialog id="dlgFirma"><div class="dh"><h3 id="dfT"></h3><button type="button" class="x" data-fcerrar aria-label="Cerrar">×</button></div><div style="padding:16px 20px" id="dfB"></div><div class="df" id="dfF"></div></dialog>
 <dialog id="dlg"><form id="frm" method="dialog"><div class="dh"><h3 id="dT"></h3><button type="button" class="x" id="dX" aria-label="Cerrar">×</button></div><div class="fb" id="fb"></div><div class="df" id="df"></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 const TIPOS_ACTO=['Pasacalles','Desfile','Ofrenda','Hogueras','Moros y Cristianos','Procesión','Tardeo','Boda / evento privado','Otro'];
