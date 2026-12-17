@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puma's Band · Gestión</title>
 <link rel="preload" href="fonts/atkinson-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-17-velocidad">
+<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-17-documentos">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -154,6 +154,8 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .cqno .nm>input,.cqno .nm{opacity:.7}.cqno .nm{text-decoration:none}
 @media(max-width:600px){.cqr .ep.chip{font-size:14px;height:auto;min-height:40px;padding:4px 12px}}
 .mapbox{display:grid;gap:8px}.mapok{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#faf6ee}.mapl{display:grid;gap:4px;max-height:280px;overflow:auto}.mapl .pa{grid-template-columns:1fr}
+.dgrp h3{margin:0 0 4px}.dall{align-items:flex-start}.dtot{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}.dtot b{font-size:18px}
+@media(max-width:600px){.seg.seg3{grid-template-columns:repeat(3,1fr)}.seg3 a{font-size:13px;line-height:1.15;text-align:center;padding:4px 6px}.dtot{align-items:stretch;text-align:left;width:100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -186,14 +188,20 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
    <aside class="card"><h3>Próximos actos</h3><div class="prox" id="prox"></div></aside></div>
  </section>
  <section id="v-cuadrantes" hidden>
-  <div class="seg"><a href="#cuadrantes" aria-current>Actos y cuadrantes</a><a href="#plantilla">Músicos</a></div>
+  <div class="seg seg3"><a href="#cuadrantes" aria-current>Actos y cuadrantes</a><a href="#documentos">Presupuestos y contratos</a><a href="#plantilla">Músicos</a></div>
   <div class="bar"><h2>Cuadrantes</h2><input id="cuq" type="search" placeholder="Buscar acto o pueblo" style="max-width:240px"><select id="cuF" style="width:auto" aria-label="Qué actos ver"><option value="prox">Próximos</option><option value="pas">Ya pasados</option><option value="all">Todos</option></select><button class="btn pri ed" data-new="actos">+ Nuevo cuadrante</button></div>
   <p class="muted small" id="cuInfo" style="margin-top:-8px"></p>
   <div class="fchips" id="cuFolds"></div>
   <div class="cqlist" id="cuList"></div>
  </section>
+ <section id="v-documentos" hidden>
+  <div class="seg seg3"><a href="#cuadrantes">Actos y cuadrantes</a><a href="#documentos" aria-current>Presupuestos y contratos</a><a href="#plantilla">Músicos</a></div>
+  <div class="bar"><h2>Presupuestos y contratos</h2><input id="dq" type="search" placeholder="Buscar pueblo, cliente o acto" style="max-width:260px" aria-label="Buscar"><select id="dT" style="width:auto" aria-label="Qué documentos"><option value="">Presupuestos y contratos</option><option value="presupuesto">Solo presupuestos</option><option value="contrato">Solo contratos</option></select><select id="dE" style="width:auto" aria-label="Qué actos"><option value="ok">Actos confirmados</option><option value="">Todos los actos</option><option value="Pendiente">Sin confirmar</option><option value="Cancelado">Cancelados</option></select><select id="dY" style="width:auto" aria-label="Año"></select></div>
+  <p class="muted small" id="dInfo" style="margin-top:-8px"></p>
+  <div id="dList"></div>
+ </section>
  <section id="v-plantilla" hidden>
-  <div class="seg"><a href="#cuadrantes">Actos y cuadrantes</a><a href="#plantilla" aria-current>Músicos</a></div>
+  <div class="seg seg3"><a href="#cuadrantes">Actos y cuadrantes</a><a href="#documentos">Presupuestos y contratos</a><a href="#plantilla" aria-current>Músicos</a></div>
   <div class="bar"><h2>Músicos</h2><input id="plq" type="search" placeholder="Buscar músico o instrumento" style="max-width:240px"><select id="plYear" style="width:auto" aria-label="Temporada"></select><button class="btn pri ed" data-new="musicos">+ Músico</button></div>
   <p class="muted small" id="plInfo" style="margin-top:-8px"></p>
   <div class="tblcard scroll"><table class="stack"><thead><tr><th>Músico</th><th>Instrumento</th><th>Teléfono</th><th class="num">Actos</th><th class="num">Cobrado</th><th class="num">Multas</th><th>Estado</th></tr></thead><tbody id="plBody"></tbody></table></div>
@@ -275,10 +283,10 @@ const note=t=>{$('#note').textContent=t||''};
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 
 /* ---------- vistas ---------- */
-const VIEWS=['calendario','cuadrantes','plantilla','tesoreria','inventario'];
+const VIEWS=['calendario','cuadrantes','documentos','plantilla','tesoreria','inventario'];
 const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'calendario';
-function route(){if(!sesion)return;const v=view();for(const x of VIEWS)$('#v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='plantilla'?'cuadrantes':v));render()}
-function render(){if(!sesion)return;const vv=view();setEd(vv==='tesoreria'?Z.tes:vv==='inventario'?Z.inv:Z.cua);fillYears();({calendario:()=>{rCal();gInfo()},cuadrantes:rCua,plantilla:rPl,tesoreria:rTes,inventario:rInv})[view()]()}
+function route(){if(!sesion)return;const v=view();for(const x of VIEWS)$('#v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='plantilla'||v==='documentos'?'cuadrantes':v));render()}
+function render(){if(!sesion)return;const vv=view();setEd(vv==='tesoreria'?Z.tes:vv==='inventario'?Z.inv:Z.cua);fillYears();({calendario:()=>{rCal();gInfo()},cuadrantes:rCua,documentos:rDocsTodos,plantilla:rPl,tesoreria:rTes,inventario:rInv})[view()]()}
 
 function fillYears(){const ys=new Set([yr(TODAY)]);for(const a of S.actos)if(a.fecha)ys.add(yr(a.fecha));for(const m of S.movs)if(m.fecha)ys.add(yr(m.fecha));
  const opts=[...ys].sort().reverse();for(const id of ['#tYear','#plYear']){const s=$(id),v=s.value||yr(TODAY);s.innerHTML=opts.map(y=>`<option${y===v?' selected':''}>${esc(y)}</option>`).join('')}}
@@ -601,7 +609,7 @@ $('#dlg').addEventListener('close',()=>{open=null;render()});
 $('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);rCal()};
 $('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);rCal()};
 $('#hoy').onclick=()=>{const d=new Date();cur=new Date(d.getFullYear(),d.getMonth(),1);rCal()};
-$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
+$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#dq').oninput=rDocsTodos;$('#dT').onchange=rDocsTodos;$('#dE').onchange=rDocsTodos;$('#dY').onchange=rDocsTodos;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
 $('#mFilt').innerHTML+=TIPOS_MOV.map(t=>`<option>${t}</option>`).join('');$('#icat').innerHTML+=CATS_INV.map(t=>`<option>${t}</option>`).join('');
 addEventListener('hashchange',route);
 route();
@@ -975,6 +983,36 @@ $('#lgBack').onclick=()=>{$('#lgF2').hidden=true;$('#lgF1').hidden=false;lgMsg('
 $('#salir').onclick=async()=>{try{localStorage.removeItem('pumasCopia')}catch(e){}await sb.auth.signOut();location.replace(location.origin+'/')};
 
 
+
+
+/* ---- Cuadrantes › Presupuestos y contratos: todos los documentos, agrupados por pueblo para comparar ---- */
+const fdmy=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
+function filaTxt(f){return [f.evento,f.duracion,f.musicos?(/\D/.test(String(f.musicos))?f.musicos:f.musicos+' músicos'):'',f.franja].filter(Boolean).map(String).join(' · ')}
+function rDocsTodos(){const L=$('#dList');if(!L)return;
+ const q=($('#dq').value||'').trim().toLowerCase(),t=$('#dT').value,e=$('#dE').value,ySel=$('#dY');
+ const todos=[];for(const a of S.actos)for(const d of a.docs||[])if(d.tipo==='presupuesto'||d.tipo==='contrato')todos.push({a,d});
+ const ys=[...new Set(todos.map(x=>yr(x.a.fecha||x.d.fecha||TODAY)))].sort().reverse(),yv=ySel.value;
+ ySel.innerHTML='<option value="">Todos los años</option>'+ys.map(y=>`<option${y===yv?' selected':''}>${y}</option>`).join('');
+ const y=ySel.value;
+ const L2=todos.filter(({a,d})=>(!t||d.tipo===t)&&(!y||yr(a.fecha||d.fecha||TODAY)===y)
+  &&(e==='ok'?['Confirmado','Cobrado'].includes(a.estado):!e||(a.estado||'Pendiente')===e)
+  &&(!q||[a.pueblo,a.titulo,a.lugar,a.cliente,d.num,d.datos?.entidad,d.datos?.rep].filter(Boolean).join(' ').toLowerCase().includes(q)));
+ const G={};for(const x of L2)(G[x.a.pueblo||'Sin pueblo']||(G[x.a.pueblo||'Sin pueblo']=[])).push(x);
+ const ps=Object.keys(G).sort((p1,p2)=>p1.localeCompare(p2,'es'));
+ $('#dInfo').textContent=todos.length?`${L2.length} de ${todos.length} documentos · agrupados por pueblo para comparar precios`:'';
+ if(!todos.length){L.innerHTML='<div class="card"><p class="muted" style="margin:0">Todavía no hay presupuestos ni contratos hechos en la app. Se crean desde cada acto, en la pestaña «Documentos».</p></div>';return}
+ if(!L2.length){L.innerHTML='<div class="card"><p class="muted" style="margin:0">No hay documentos con esos filtros. Prueba con «Todos los actos» o «Todos los años».</p></div>';return}
+ L.innerHTML=ps.map(p=>{const xs=G[p].sort((x1,x2)=>String(x2.a.fecha||'').localeCompare(x1.a.fecha||'')||String(x2.d.fecha||'').localeCompare(x1.d.fecha||''));
+  const tt=xs.map(x=>num(x.d.datos?.total)).filter(v=>v>0),rng=tt.length?(Math.min(...tt)===Math.max(...tt)?eur(tt[0]):`de ${eur(Math.min(...tt))} a ${eur(Math.max(...tt))}`):'';
+  return `<div class="card dgrp"><h3>${esc(p)} <span class="small muted" style="font-weight:400">· ${xs.length} documento${xs.length===1?'':'s'}${rng?' · '+rng:''}</span></h3>${xs.map(({a,d})=>{
+   const D=d.datos||{},fir=d.tipo==='contrato'?(a.docs||[]).find(x=>x.tipo==='firmado'):null,filas=(D.filas||[]).map(filaTxt).filter(Boolean);
+   return `<div class="drow dall"><div style="min-width:0;flex:1 1 260px"><b>${esc(DOC_T[d.tipo])}${d.num?' '+esc(d.num):''}</b> <span class="badge st-${esc(a.estado||'Pendiente')}">${esc(a.estado||'Pendiente')}</span>${d.tipo==='contrato'?` <span class="badge ${fir?'st-Cobrado':'st-Pendiente'}">${fir?'Firmado':'Sin firmar'}</span>`:''}
+    <br><span>${esc(fdmy(a.fecha))} · ${esc(a.titulo||'Acto')}</span>${D.entidad?`<br><span class="small muted">Cliente: ${esc(D.entidad)}${D.rep?' ('+esc(D.rep)+')':''}</span>`:''}
+    ${filas.length?`<br><span class="small">${filas.slice(0,3).map(esc).join('<br>')}${filas.length>3?'<br>…':''}</span>`:''}</div>
+    <div class="dtot">${D.total?`<b>${eur(D.total)}</b>`:'<span class="muted small">Sin importe</span>'}<div class="dbtns"><button type="button" class="btn" data-dall="${esc(a.id)}|${esc(d.id)}">Ver PDF</button>${fir?`<button type="button" class="btn" data-dall="${esc(a.id)}|${esc(fir.id)}">Ver firmado</button>`:''}<button type="button" class="btn ghost" data-dacto="${esc(a.id)}">Abrir acto</button></div></div></div>`}).join('')}</div>`}).join('')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dall],[data-dacto]');if(!t||!$('#v-documentos')?.contains(t))return;
+ if(t.dataset.dacto){openForm('actos',t.dataset.dacto,null,'docs');return}
+ const [aid,did]=t.dataset.dall.split('|'),a=S.actos.find(x=>x.id===aid),d=(a?.docs||[]).find(x=>x.id===did);if(d)abrirDoc(d,false)});
 
 /* ---- convocatoria: a quién se ha preguntado y qué ha contestado ---- */
 const CONV=['Pendiente','Confirmado','No puede'],CONV_TXT={Pendiente:'⏳ Pendiente de contestar',Confirmado:'✓ Confirmado','No puede':'✗ No puede'};
