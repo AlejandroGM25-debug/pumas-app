@@ -204,7 +204,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   <div class="seg seg3"><a href="#cuadrantes">Actos y cuadrantes</a><a href="#documentos">Presupuestos y contratos</a><a href="#plantilla" aria-current>Músicos</a></div>
   <div class="bar"><h2>Músicos</h2><input id="plq" type="search" placeholder="Buscar músico o instrumento" style="max-width:240px"><select id="plYear" style="width:auto" aria-label="Temporada"></select><button class="btn pri ed" data-new="musicos">+ Músico</button></div>
   <p class="muted small" id="plInfo" style="margin-top:-8px"></p>
-  <div class="tblcard scroll"><table class="stack"><thead><tr><th>Músico</th><th>Instrumento</th><th>Teléfono</th><th class="num">Actos</th><th class="num">Cobrado</th><th class="num">Multas</th><th>Estado</th></tr></thead><tbody id="plBody"></tbody></table></div>
+  <div class="tblcard scroll"><table class="stack"><thead><tr><th>Músico</th><th>Instrumento</th><th>Teléfono</th><th class="num">Actos</th><th>Estado</th></tr></thead><tbody id="plBody"></tbody></table></div>
  </section>
  <section id="v-tesoreria" hidden>
   <div class="bar"><h2>Tesorería</h2></div>
@@ -226,7 +226,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
    <div class="tblcard scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Proveedor / músico</th><th>Cuenta</th><th>Ticket</th><th class="num">Importe</th></tr></thead><tbody id="mBody"></tbody></table></div>
   </div>
   <div class="tp" data-tp="mus" hidden>
-   <div class="tblcard scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>Músico</th><th class="num">Actos</th><th class="num">Pagado</th><th class="num">Multas</th><th class="num">Neto</th></tr></thead><tbody id="pmBody"></tbody></table></div>
+   <div class="tblcard scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>Músico</th><th class="num">Actos</th><th class="num">Pagado</th><th class="num">Tarjetas y multas</th><th class="num">Neto</th></tr></thead><tbody id="pmBody"></tbody></table></div>
    <button class="btn" id="pmMore" style="margin:-12px 0 24px">Ver todos los músicos</button>
   </div>
   <div class="tp" data-tp="res" hidden>
@@ -340,7 +340,7 @@ function rPl(){const y=$('#plYear').value,q=$('#plq').value.trim().toLowerCase()
  const ms=S.musicos.filter(m=>!q||[m.nombre,m.instrumento,m.notas].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.activo==='Baja')-(b.activo==='Baja')||st[b.id].n-st[a.id].n||String(a.nombre).localeCompare(b.nombre));
  $('#plInfo').textContent=S.musicos.length?`${S.musicos.length} músicos en la bolsa · ${S.musicos.filter(m=>st[m.id].n).length} han tocado en ${y}`:'';
  $('#plBody').innerHTML=ms.length?ms.map(m=>{const s=st[m.id];
-  return `<tr data-open="musicos:${esc(m.id)}"><td><b>${esc(m.nombre)}</b></td><td>${esc(m.instrumento)}</td><td>${esc(m.telefono)}</td><td class="num">${s.n||''}</td><td class="num">${s.p?eur(s.p):''}</td><td class="num">${s.mc?[s.am?tjIco('am',s.am):'',s.ro?tjIco('ro',s.ro):'',s.mc-s.am-s.ro>0?(s.mc-s.am-s.ro)+' multa'+(s.mc-s.am-s.ro>1?'s':''):''].filter(Boolean).join(' ')+(s.mu?' · −'+eur(s.mu):''):''}</td><td>${m.activo==='Baja'?'<span class="badge st-Cancelado">Baja</span>':'<span class="badge st-Cobrado">Activo</span>'}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${loaded?(S.musicos.length?'Nadie coincide con la búsqueda.':'Aún no hay músicos. '+(editor?'Añade el primero con «+ Músico».':'')):'Cargando…'}</td></tr>`}
+  return `<tr data-open="musicos:${esc(m.id)}"><td><b>${esc(m.nombre)}</b></td><td>${esc(m.instrumento)}</td><td>${esc(m.telefono)}</td><td class="num">${s.n||''}</td><td>${m.activo==='Baja'?'<span class="badge st-Cancelado">Baja</span>':'<span class="badge st-Cobrado">Activo</span>'}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${loaded?(S.musicos.length?'Nadie coincide con la búsqueda.':'Aún no hay músicos. '+(editor?'Añade el primero con «+ Músico».':'')):'Cargando…'}</td></tr>`}
 
 function rTes(){const y=$('#tYear').value;
  const ac=S.actos.filter(a=>yr(a.fecha)===y&&a.estado!=='Cancelado'),mv=S.movs.filter(m=>yr(m.fecha)===y);
@@ -363,7 +363,7 @@ function rTes(){const y=$('#tYear').value;
  const pm=musStats(y);
  const rows=Object.entries(pm).filter(([,v])=>v.n||v.p||v.mu).sort((a,b)=>(b[1].p-b[1].mu)-(a[1].p-a[1].mu)).slice(0,showAllPm?999:15);
  $('#pmMore').hidden=showAllPm||Object.values(pm).filter(v=>v.n||v.p||v.mu).length<=15;
- $('#pmBody').innerHTML=rows.length?rows.map(([id,v])=>`<tr data-open="musicos:${esc(id)}"><td><b>${esc(mname(id))}</b></td><td class="num">${v.n}</td><td class="num">${eur(v.p)}</td><td class="num">${v.mu?'−'+eur(v.mu):''}</td><td class="num"><b>${eur(v.p-v.mu)}</b></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Sin pagos ni actos asignados este año.</td></tr>';
+ const stT=musStats(y);$('#pmBody').innerHTML=rows.length?rows.map(([id,v])=>{const t=stT[id]||{};return `<tr data-open="musicos:${esc(id)}"><td><b>${esc(mname(id))}</b></td><td class="num">${v.n}</td><td class="num">${eur(v.p)}</td><td class="num">${[t.am?tjIco('am',t.am):'',t.ro?tjIco('ro',t.ro):''].filter(Boolean).join(' ')}${(t.am||t.ro)&&v.mu?' ':''}${v.mu?'−'+eur(v.mu):''}</td><td class="num"><b>${eur(v.p-v.mu)}</b></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">Sin pagos ni actos asignados este año.</td></tr>';
  const f=$('#mFilt').value;const list=mv.filter(m=>!f||m.tipo===f).sort((a,b)=>b.fecha.localeCompare(a.fecha));
  $('#mBody').innerHTML=list.length?list.map(m=>{const neg=m.tipo==='Gasto'||m.tipo==='Pago a músico';return `<tr data-open="movs:${esc(m.id)}"><td style="white-space:nowrap">${esc(m.fecha)}</td><td>${m.tipo==='Multa'&&tarjeta(m)?`<span class="badge tjb-${tarjeta(m)}"><i class="tj tj-${tarjeta(m)}"></i>${TJ[tarjeta(m)]}</span>`:`<span class="badge ${m.tipo==='Gasto'?'st-Pendiente':m.tipo==='Multa'?'st-Confirmado':m.tipo==='Ingreso extra'?'st-Cobrado':'st-Cancelado'}" style="text-decoration:none">${esc(m.tipo)}</span>`}</td><td>${esc(m.concepto)}${m.categoria&&m.tipo==='Gasto'?`<br><span class="small muted">${esc(m.categoria)}</span>`:''}</td><td>${esc(m.proveedor||mname(m.musico))}</td><td>${esc(m.tipo==='Traspaso'?`${m.cuenta||''} → ${m.destino||''}`:m.tipo==='Multa'?'':m.cuenta||'')}</td><td>${m.ticket?`<a href="#" data-ticket="${esc(m.ticket)}">Ver</a>`:''}</td><td class="num">${neg?'−':''}${eur(m.importe)}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${loaded?'Sin movimientos.':'Cargando…'}</td></tr>`}
 function saldos(){const c=S.config.find(x=>x.id==='saldos');if(!c)return null;const F=c.fecha||'',b={};for(const k of CUENTAS)b[k]=num(c[k]);let sobres=0;
