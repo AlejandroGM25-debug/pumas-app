@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puma's Band · Gestión</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-14-sinconexion"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-17-mapa-respuestas"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <style>
 @font-face{font-family:'Monument Extended';src:url(monument.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* Medalla sobria: cabecera granate con el puma, fondo claro neutro, rojo del logo para actuar,
@@ -144,6 +144,12 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 #dlgDoc{width:min(780px,calc(100% - 20px))}.drow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.dbtns,.dacts{display:flex;gap:8px;flex-wrap:wrap}.dacts{margin-top:12px}.dacts .btn,.dbtns .btn{min-height:40px}.dfila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 90px;gap:8px 10px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px;background:var(--bg)}.dfila .dfw{grid-column:1/-1}.dfila label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}#ddB label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}@media(max-width:600px){.dfila{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dfila label:nth-child(3){grid-column:1/-1}}
 #dlgFirma{width:min(640px,calc(100% - 16px))}.fsob{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--wine);color:#fff;border-radius:12px;padding:12px 14px}.fsob .muted{color:#ecd3d3}.fnom{font:400 clamp(17px,3vw,21px)/1.2 var(--fd)}.fimp{display:flex;flex-direction:column;align-items:flex-end}.fimp b{font:400 24px/1.2 var(--fd);color:var(--gold)}.fpad{position:relative;height:min(240px,40vh);border:2px dashed var(--mut);border-radius:14px;background:#fff;touch-action:none}.fpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}.fph{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;font-size:22px;pointer-events:none}.fph[hidden]{display:none}
 #offBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#4a1518;color:#fff;border-top:3px solid #d4a63a;padding:12px 16px;font-size:15px;line-height:1.35;text-align:center}#offBar[hidden]{display:none}body.conBarra{padding-bottom:96px}
+.cvw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-weight:400}.cvw small{font-size:13px}
+.cv{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:32px}.cv:disabled{cursor:default}
+.cv-0{background:#fff4d6;color:#7a5200;border-color:#e8c46a}.cv-1{background:#e3f4e1;color:#1f6b2a;border-color:#9fd19a}.cv-2{background:#f3e3e3;color:#8a1f24;border-color:#d9a3a5}
+.cqno .nm>input,.cqno .nm{opacity:.7}.cqno .nm{text-decoration:none}
+@media(max-width:600px){.cqr .ep.chip{font-size:14px;height:auto;min-height:40px;padding:4px 12px}}
+.mapbox{display:grid;gap:8px}.mapok{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#faf6ee}.mapl{display:grid;gap:4px;max-height:280px;overflow:auto}.mapl .pa{grid-template-columns:1fr}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -292,7 +298,7 @@ function cuaCard(a){const d=pd(a.fecha),n=(a.musicos||[]).length,ins={};for(cons
   const cars=(a.coches||[]).filter(c=>c.conductor).length,fut=a.fecha>=TODAY;
   const row=(l,v,w)=>`<div class="kv"><span>${l}</span>${v?`<b>${v}</b>`:`<b class="${fut?'warn':'muted'}">${w}</b>`}</div>`;
   return `<article class="cqc"><button type="button" class="pa" style="border:0;padding:0" data-open="actos:${esc(a.id)}"><span class="d">${d.getDate()}<small>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</small></span><span><span class="t">${esc(a.titulo||a.pueblo||'Acto')}</span><br><span class="small muted">${esc([a.pueblo,a.llegada?'llegada '+a.llegada:a.hora].filter(Boolean).join(' · '))}</span><br><span class="badge st-${esc(a.estado||'Pendiente')}">${esc(a.estado||'Pendiente')}</span></span></button>
-  ${row('Músicos',n?n+' · '+esc(Object.entries(ins).map(([i,c])=>c+' '+i).join(', ')):'','Sin músicos todavía')}${row('Uniforme',esc([a.uniforme,a.indicaciones].filter(Boolean).join('. ')),'Falta decidir')}${row('Coches',cars?cars+' coche'+(cars===1?'':'s'):'','Sin coches')}${(a.docs||[]).some(d=>d.num)?`<div class="kv"><span>Docs</span><b>${esc((a.docs||[]).filter(d=>d.num&&d.tipo!=='firmado').map(d=>(d.tipo==='presupuesto'?'Ppto. ':'')+d.num+((a.docs||[]).some(x=>x.tipo==='firmado'&&x.num===d.num)?' ✓ firmado':'')).join(' · '))}</b></div>`:''}
+  ${row('Músicos',n?n+' · '+esc(Object.entries(ins).map(([i,c])=>c+' '+i).join(', ')):'','Sin músicos todavía')}${(()=>{const cv=Object.entries(a.conv||{}),p=cv.filter(([m,x])=>x.est==='Pendiente'&&(a.musicos||[]).includes(m)).length,no=cv.filter(([,x])=>x.est==='No puede').length;return p||no?`<div class="kv"><span>Respuestas</span><b class="${p&&fut?'warn':''}">${[p?p+' sin contestar':'',no?no+' no puede'+(no===1?'':'n'):''].filter(Boolean).join(' · ')}</b></div>`:''})()}${row('Uniforme',esc([a.uniforme,a.indicaciones].filter(Boolean).join('. ')),'Falta decidir')}${row('Coches',cars?cars+' coche'+(cars===1?'':'s'):'','Sin coches')}${(a.docs||[]).some(d=>d.num)?`<div class="kv"><span>Docs</span><b>${esc((a.docs||[]).filter(d=>d.num&&d.tipo!=='firmado').map(d=>(d.tipo==='presupuesto'?'Ppto. ':'')+d.num+((a.docs||[]).some(x=>x.tipo==='firmado'&&x.num===d.num)?' ✓ firmado':'')).join(' · '))}</b></div>`:''}
   <div class="acts"><button type="button" class="btn${editor?' pri':''}" data-open="actos:${esc(a.id)}:musicos">${editor?'Editar cuadrante':'Ver cuadrante'}</button><button type="button" class="btn" data-wacard="${esc(a.id)}">Copiar WhatsApp</button></div></article>`}
 function cuaGroups(L){const by={};for(const a of L){const k=pueKey(a.pueblo);if(!k){(by['#'+a.id]=[]).push(a);continue}(by[k]??=[]).push(a)}
  const items=[];for(const [k,arr] of Object.entries(by)){arr.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));let g=null;
@@ -390,11 +396,11 @@ function openForm(col,id,preset,tab){
   const fro=k=>k==='estado'?!(eCua||eTes):TESF.has(k)?!eTes:!eCua;
   const fh=k=>{const f=sc.f.find(x=>x[0]===k);return field(f,o[k]??(f[2]==='select'?f[4][0]:''),fro(k))};
   cc=(o.coches||[]).map(c=>({...c}));mt=(o.material||[]).map(m=>({...m}));
-  boteAuto=false;cq=(o.musicos||[]).map(mid=>{const sm=id?S.movs.filter(m=>m.tipo==='Multa'&&m.acto===id&&m.musico===mid):[],mu=sm.reduce((s,m)=>s+num(m.importe),0),ks=sm.map(tarjeta);const tj=ks.includes('ro')?'ro':ks.includes('am')?'am':sm.length?'ot':'';return {id:mid,inst:o.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cobra:o.pagos?.[mid]??'',multa:mu||'',tj,motivo:tj==='ot'?String(sm[0].concepto||'').split(' · ')[0]:'',est:estDe(o,mid),firma:o.firmas?.[mid]||null}});
+  boteAuto=false;cq=[...(o.musicos||[]),...Object.keys(o.conv||{}).filter(m=>o.conv[m]?.est==='No puede'&&!(o.musicos||[]).includes(m))].map(mid=>{const sm=id?S.movs.filter(m=>m.tipo==='Multa'&&m.acto===id&&m.musico===mid):[],mu=sm.reduce((s,m)=>s+num(m.importe),0),ks=sm.map(tarjeta);const tj=ks.includes('ro')?'ro':ks.includes('am')?'am':sm.length?'ot':'';return {id:mid,inst:o.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cobra:o.pagos?.[mid]??'',multa:mu||'',tj,motivo:tj==='ot'?String(sm[0].concepto||'').split(' · ')[0]:'',est:estDe(o,mid),firma:o.firmas?.[mid]||null,cv:o.conv?.[mid]?.est||'Confirmado',hist:[...(o.conv?.[mid]?.hist||[])]}});
   const tabs=[['datos','Datos'],['musicos','Músicos y pagos'],['ropa','Ropa y material'],['coches','Coches'],['docs','Documentos']];
   h=`<div class="tabs full" role="tablist">${tabs.map(([k,l],i)=>`<button type="button" role="tab" class="tab" data-tab="${k}" aria-selected="${i===0}">${l}<span class="tc" id="tc-${k}"></span></button>`).join('')}</div>`;
   const nx=(k,l)=>editor?`<div class="full nxt"><button type="button" class="btn" data-tab="${k}">Siguiente: ${l} →</button></div>`:'';
-  h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar','tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
+  h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar'].map(fh).join('')}${mapBox(o.mapa||'')}${['tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
   h+=`<div class="tabp" data-p="musicos" hidden><div class="money full" id="cqTot"></div>${['importe','cobro','gasolina'].map(fh).join('')}<div id="boteWrap">${fh('bote')}</div>
    <div class="full"><div class="bar2"><h3>Cuadrante · <span id="cnt"></span></h3>${eTes?'<span class="bulk small">Marcar a todos: <button type="button" class="chip2" data-bulk="Sobre hecho">Sobre hecho</button> <button type="button" class="chip2" data-entregar>Entregar sobres ✍</button></span>':''}</div>
    <p class="small muted" style="margin:2px 0 8px">Toca el estado de cada músico para cambiarlo: <b class="ep ep-0">No pagado</b> → <b class="ep ep-1">Sobre hecho</b> → <b class="ep ep-2">Pagado</b></p><div id="cq"></div><div class="small" style="margin-top:6px"><button type="button" class="lnk" data-hojafirmas>Hoja de firmas de los sobres (PDF)</button></div>
@@ -408,7 +414,7 @@ function openForm(col,id,preset,tab){
  if(col==='musicos'&&id){const hist=S.actos.filter(a=>(a.musicos||[]).includes(id)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   h+=`<div class="sub"><h3>Actuaciones</h3><p class="small" style="margin:6px 0">${hist.length} acto${hist.length===1?'':'s'} registrados · ${eur(hist.reduce((s,a)=>s+num(a.pagos?.[id]),0))} cobrados en total</p><div class="small">${hist.slice(0,10).map(a=>`<div>${esc(actoLbl(a))}${a.inst?.[id]?' · '+esc(a.inst[id]):''}${a.pagos?.[id]!=null?' · '+eur(a.pagos[id]):''}</div>`).join('')}${hist.length>10?'<div class="muted">…</div>':''}</div></div>`;
   if(Z.adm)h+=`<div class="sub"><h3>Fusionar duplicado</h3><p class="small muted" style="margin:6px 0">Si esta persona aparece con otro nombre, elige el registro bueno: sus actos, pagos, multas y material pasan a ese nombre y este se borra.</p><div class="addm"><select id="mergeTo"><option value="">Elegir músico…</option>${S.musicos.filter(m=>m.id!==id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select><button type="button" class="btn" id="mergeBtn">Fusionar</button></div></div>`}
- $('#fb').innerHTML=h;if(col==='actos'){rMt();rCc();rCq();rDocs();showTab(open.tab||'datos')}
+ $('#fb').innerHTML=h;if(col==='actos'){rMt();rCc();rCq();rDocs();rMapa();showTab(open.tab||'datos')}
  const wa=col==='actos'?'<button type="button" class="btn" id="wa">Copiar para WhatsApp</button>':'';
  $('#df').innerHTML=editor?`${id&&(col!=='actos'||eCua)?'<button type="button" class="btn ghost del" id="del">Borrar</button>':''}${wa}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn pri" id="save">Guardar</button>`:wa+'<button type="button" class="btn" id="cancel">Cerrar</button>';
  $('#dlg').showModal();
@@ -422,8 +428,9 @@ async function save(){
  try{if(col==='actos'){for(const r of cq)if(!r.id){const mr=db.collection('musicos').doc();await mr.set({nombre:r.newName,instrumento:r.inst||'',telefono:'',activo:'Activo',notas:'',upd:Date.now()});r.id=mr.id}
    o.material=mt.filter(m=>m.inv).map(m=>({inv:m.inv,quien:(m.quien||'').trim()}));
    o.coches=cc.filter(c=>c.salida||c.conductor||c.lleva).map(c=>({salida:c.salida||'',conductor:c.conductor||'',lleva:c.lleva||'',importe:c.importe===''||c.importe==null?null:Number(String(c.importe).replace(',','.'))||0}));if(o.coches.length)o.gasolina=o.coches.reduce((s,c)=>s+num(c.importe),0);
-   o.estPago={};for(const r of cq)o.estPago[r.id]=r.est||'No pagado';o.pagadoMus=cq.length&&cq.every(r=>r.est==='Pagado')?'Sí':'No';
-   o.musicos=cq.map(r=>r.id);o.pagos={};o.inst={};for(const r of cq){if(r.cobra!==''&&r.cobra!=null)o.pagos[r.id]=Number(String(r.cobra).replace(',','.'))||0;if(r.inst)o.inst[r.id]=r.inst}}
+   const va=cq.filter(r=>r.cv!=='No puede');o.conv={};for(const r of cq)o.conv[r.id]={est:r.cv||'Confirmado',hist:r.hist||[]};o.mapa=($('#frm').elements.mapa?.value||'').trim();
+   o.estPago={};for(const r of va)o.estPago[r.id]=r.est||'No pagado';o.pagadoMus=va.length&&va.every(r=>r.est==='Pagado')?'Sí':'No';
+   o.musicos=va.map(r=>r.id);o.pagos={};o.inst={};for(const r of va){if(r.cobra!==''&&r.cobra!=null)o.pagos[r.id]=Number(String(r.cobra).replace(',','.'))||0;if(r.inst)o.inst[r.id]=r.inst}}
   const ref=col==='config'?db.doc('config/saldos'):id?db.collection(col).doc(id):db.collection(col).doc();await ref.set({...base,...o,upd:Date.now()});
   if(col==='actos')await syncMultas(ref.id,o.fecha);closeForm()}
  catch(e){b.disabled=false;b.textContent='Guardar';note(e?.code==='permission_denied'?'No se pudo guardar: esto no es de tu zona. Avisa a quien lo lleva.':'No se pudo guardar ('+(e?.message||e?.code||'error')+'). Comprueba la conexión y vuelve a intentarlo.')}
@@ -449,9 +456,9 @@ function rCc(){const ro=eCua?'':' disabled';$('#ccn').textContent=cc.length;$('#
  $('#cc').innerHTML=cc.length?cc.map((c,i)=>`<div class="ccr"><input data-cc="${i}" data-f="conductor" value="${esc(c.conductor)}" placeholder="Conductor" aria-label="Conductor"${ro}><input data-cc="${i}" data-f="salida" value="${esc(c.salida)}" placeholder="Sale de" aria-label="Sale de"${ro}><input data-cc="${i}" data-f="lleva" value="${esc(c.lleva)}" placeholder="Lleva a (Puma, Borja…)" aria-label="Lleva a"${ro}><input data-cc="${i}" data-f="importe" value="${esc(c.importe??'')}" inputmode="decimal" placeholder="€" aria-label="Gasolina (€)"${ro}>${eCua?`<button type="button" class="x2" data-rmc="${i}" aria-label="Quitar coche">×</button>`:''}</div>`).join(''):'<p class="muted small">Sin coches apuntados.</p>'}
 function syncGas(){if(!cc.length)return;const g=$('#frm').elements.gasolina;if(g)g.value=cc.reduce((s,c)=>s+num(String(c.importe??'').replace(',','.')),0)||''}
 function cqTot(){const f=$('#frm'),v=k=>num(String(f.elements[k]?.value||'').replace(',','.')),n=x=>num(String(x??'').replace(',','.'));
- const bruto=cq.reduce((s,r)=>s+n(r.cobra),0),mul=cq.reduce((s,r)=>s+n(r.multa),0),neto=bruto-mul,bote=v('importe')-neto-v('gasolina');
- const c={};for(const r of cq)c[r.est||'No pagado']=(c[r.est||'No pagado']||0)+1;
- $('#cnt').textContent=cq.length+' músico'+(cq.length===1?'':'s');$('#boteWrap').hidden=cq.length>0;
+ const va=cq.filter(r=>r.cv!=='No puede'),bruto=va.reduce((s,r)=>s+n(r.cobra),0),mul=va.reduce((s,r)=>s+n(r.multa),0),neto=bruto-mul,bote=v('importe')-neto-v('gasolina');
+ const c={};for(const r of va)c[r.est||'No pagado']=(c[r.est||'No pagado']||0)+1;
+ const nP=cq.filter(r=>r.cv==='Pendiente').length,nN=cq.filter(r=>r.cv==='No puede').length,nA=cq.length-nN;$('#cnt').textContent=nA+' músico'+(nA===1?'':'s')+(nP?' · '+nP+' por contestar':'')+(nN?' · '+nN+' no puede'+(nN===1?'':'n'):'');$('#boteWrap').hidden=cq.length>0;
  if(boteAuto&&cq.length&&f.elements.bote)f.elements.bote.value=Math.round(bote*100)/100;
  const shown=cq.length?bote:v('bote');
  $('#cqTot').innerHTML=`<div class="mb"><span>Contrato</span><b>${eur(v('importe'))}</b></div><div class="mb"><span>Músicos${mul?` (−${eur(mul)} multas)`:''}</span><b>− ${eur(neto)}</b></div><div class="mb"><span>Gasolina</span><b>− ${eur(v('gasolina'))}</b></div><div class="mb tot"><span>Bote · fondo común</span><b>${eur(shown)}</b></div>${cq.length?`<div class="mbs">${EST_PAGO.map((e,i)=>`<span class="ep ep-${i}">${e}: ${c[e]||0}</span>`).join('')}</div>`:''}`}
@@ -470,12 +477,12 @@ function sanPanel(r,i){const k=prevCards(r.id),amA=k?5:0,a=num(String(r.multa).r
   <div class="sant">Otras sanciones</div><div class="sanb">${OTRAS.map(([m,v])=>b('ot',v,`${esc(m)} <small>${v} €</small>`,m)).join('')}</div>
   <div class="sanf"><label class="mini" style="flex-direction:row!important;align-items:center;gap:8px">Importe<input data-cq="${i}" data-f="multa" value="${esc(r.multa)}" inputmode="decimal" placeholder="0" style="width:80px"> €</label>${r.tj||a?`<button type="button" class="btn ghost" data-san="${i}|none|0|">Quitar sanción</button>`:''}<button type="button" class="btn pri" data-sanopen="${i}">Hecho</button></div></div>`}
 function rCq(){const ro=eCua?'':' disabled',rt=eTes?'':' disabled';$('#tc-musicos').textContent=cq.length?' '+cq.length:'';
- $('#cq').innerHTML=cq.length?cq.map((r,i)=>{const e=r.est||'No pagado',ei=EST_PAGO.indexOf(e);return `<div class="cqr"><span class="nm">${esc(r.id?mname(r.id):r.newName+' (nuevo)')}<input data-cq="${i}" data-f="inst" value="${esc(r.inst)}" placeholder="Instrumento" aria-label="Instrumento"${ro}></span><label class="mini">Cobra<input data-cq="${i}" data-f="cobra" value="${esc(r.cobra)}" inputmode="decimal" placeholder="€"${ro}></label>${sanChip(r,i)}<button type="button" class="ep chip ep-${ei}" data-cyc="${i}"${r.firma?'':rt} title="${r.firma?'Ver la firma':'Toca para cambiar'}">${e}${r.firma&&!r.firma.sin?' ✍':''}</button>${eCua?`<button type="button" class="x2" data-rm="${i}" aria-label="Quitar">×</button>`:'<span></span>'}</div>${r.sOpen&&eSan?sanPanel(r,i):''}`}).join(''):'<p class="muted small">Sin músicos todavía. Añádelos abajo.</p>';cqTot()}
+ $('#cq').innerHTML=cq.length?cq.map((r,i)=>{const e=r.est||'No pagado',ei=EST_PAGO.indexOf(e);const no=r.cv==='No puede';return `<div class="cqr${no?' cqno':''}"><span class="nm">${esc(r.id?mname(r.id):r.newName+' (nuevo)')}<input data-cq="${i}" data-f="inst" value="${esc(r.inst)}" placeholder="Instrumento" aria-label="Instrumento"${ro}>${cvChip(r,i)}</span>${no?'<span></span><span></span><span></span>':`<label class="mini">Cobra<input data-cq="${i}" data-f="cobra" value="${esc(r.cobra)}" inputmode="decimal" placeholder="€"${ro}></label>${sanChip(r,i)}<button type="button" class="ep chip ep-${ei}" data-cyc="${i}"${r.firma?'':rt} title="${r.firma?'Ver la firma':'Toca para cambiar'}">${e}${r.firma&&!r.firma.sin?' ✍':''}</button>`}${eCua?`<button type="button" class="x2" data-rm="${i}" aria-label="Quitar">×</button>`:'<span></span>'}</div>${r.sOpen&&eSan?sanPanel(r,i):''}`}).join(''):'<p class="muted small">Sin músicos todavía. Añádelos abajo.</p>';cqTot()}
 function addMus(){const inp=$('#addName'),n=inp.value.trim();if(!n)return;
  const m=S.musicos.find(x=>String(x.nombre).toLowerCase()===n.toLowerCase());
- if(m&&cq.some(r=>r.id===m.id)){inp.value='';return}
+ if(m&&cq.some(r=>r.id===m.id)){const r=cq.find(r=>r.id===m.id);if(r.cv==='No puede')cvSet(r,'Pendiente');inp.value='';rCq();return}
  const last=[...cq].reverse().find(r=>r.cobra!=='');
- boteAuto=true;cq.push(m?{id:m.id,inst:m.instrumento||'',cobra:last?last.cobra:'',multa:'',est:'No pagado'}:{id:null,newName:n,inst:'',cobra:last?last.cobra:'',multa:'',est:'No pagado'});inp.value='';rCq();inp.focus()}
+ boteAuto=true;const nr=m?{id:m.id,inst:m.instrumento||'',cobra:last?last.cobra:'',multa:'',est:'No pagado'}:{id:null,newName:n,inst:'',cobra:last?last.cobra:'',multa:'',est:'No pagado'};nr.hist=[];cvSet(nr,'Pendiente');cq.push(nr);inp.value='';rCq();inp.focus()}
 async function merge(btn){const to=$('#mergeTo').value,from=open.id;if(!to)return;
  if(!mArm){mArm=1;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{mArm=0;if(btn.isConnected)btn.textContent='Fusionar'},4000);return}
  mArm=0;btn.disabled=true;btn.textContent='Fusionando…';const strip=o=>{const r={...o};delete r.id;return r};
@@ -520,15 +527,15 @@ async function runImport(btn){if(!impData)return;const rep=!!impData.replace;
   else await Promise.all([one(),one(),one(),one()]);
   $('#imp').hidden=true;note(rep?'Datos verificados cargados.':'')}catch(e){impArm=0;btn.disabled=false;btn.textContent='Reintentar';note('La carga se cortó ('+(e?.code||'error')+'). Pulsa «Reintentar»: continúa sin duplicar nada.')}}
 const DIAS_L=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-function waText(){const f=$('#frm');return waBuild(k=>(f.elements[k]?.value||'').trim(),cq,cc)}
-function waActo(a){return waBuild(k=>String(a[k]??'').trim(),(a.musicos||[]).map(mid=>({id:mid,inst:a.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||''})),a.coches||[])}
+function waText(){const f=$('#frm');return waBuild(k=>(f.elements[k]?.value||'').trim(),cq.filter(r=>r.cv!=='No puede'),cc)}
+function waActo(a){return waBuild(k=>String(a[k]??'').trim(),(a.musicos||[]).map(mid=>({id:mid,inst:a.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cv:a.conv?.[mid]?.est||'Confirmado'})),a.coches||[])}
 function waBuild(v,cq,cc){const d=v('fecha')?pd(v('fecha')):null;
  const L=[`*${v('titulo').toUpperCase()}*`];
  if(d)L.push(`${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`);
  if(v('llegada'))L.push(`Hora de llegada: *${v('llegada')}*`+(v('hora')?` (empieza a las ${v('hora')})`:''));else if(v('hora'))L.push(`Hora del acto: *${v('hora')}*`);
- const lug=[v('lugar'),v('pueblo')].filter(Boolean).join(', ');if(lug)L.push(`Lugar: ${lug}`);
+ const lug=[v('lugar'),v('pueblo')].filter(Boolean).join(', ');if(lug)L.push(`Lugar: ${lug}`);if(v('mapa'))L.push(`📍 ${v('mapa')}`);
  if(v('uniforme')||v('indicaciones'))L.push(`Uniforme: ${[v('uniforme'),v('indicaciones')].filter(Boolean).join('. ')}`);
- const g=[];for(const r of cq){const n=r.id?mname(r.id):r.newName,i=(r.inst||'Otros').trim();let e=g.find(x=>x[0].toLowerCase()===i.toLowerCase());if(!e)g.push(e=[i,[]]);e[1].push(n)}
+ const g=[];for(const r of cq){const n=(r.id?mname(r.id):r.newName)+(r.cv==='Pendiente'?' (por confirmar)':''),i=(r.inst||'Otros').trim();let e=g.find(x=>x[0].toLowerCase()===i.toLowerCase());if(!e)g.push(e=[i,[]]);e[1].push(n)}
  if(g.length){L.push('',`*Cuadrante (${cq.length})*`);for(const [i,ns] of g)L.push(`${i}: ${ns.join(', ')}`)}
  const cars=cc.filter(c=>c.conductor||c.salida||c.lleva);
  if(cars.length){L.push('',`*Coches (${cars.length})*`);cars.forEach((c,i)=>L.push(`${i+1}. ${c.conductor||'¿?'}${c.salida?` (sale de ${c.salida})`:''}${c.lleva?`: ${c.lleva}`:''}`))}
@@ -560,7 +567,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.san){const [i,k,v,m]=t.dataset.san.split('|'),r=cq[+i];if(k==='none'){r.tj='';r.multa='';r.motivo=''}else{r.tj=k;r.multa=+v||'';r.motivo=k==='ot'?m:''}r.mDirty=true;boteAuto=true;rCq();return}
  if(t.dataset.tab){showTab(t.dataset.tab);const fb=$('#fb');if(fb)fb.scrollTop=0;return}
  if(t.dataset.cyc){const i=+t.dataset.cyc,r=cq[i];if(r.est==='Pagado'&&r.firma){verFirma(i);return}const nx=EST_PAGO[(EST_PAGO.indexOf(r.est||'No pagado')+1)%3];if(nx==='Pagado'&&eTes){iniciarEntregas(i);return}r.est=nx;rCq();return}
- if(t.dataset.bulk){for(const r of cq)r.est=t.dataset.bulk;rCq();return}
+ if(t.dataset.bulk){for(const r of cq)if(r.cv!=='No puede')r.est=t.dataset.bulk;rCq();return}
  if(t.dataset.addmulta){cq[+t.dataset.addmulta].showMulta=true;rCq();$(`input[data-cq="${t.dataset.addmulta}"][data-f=multa]`)?.focus();return}
  if(t.dataset.rm){boteAuto=true;cq.splice(+t.dataset.rm,1);rCq();return}
  if(t.dataset.rmm){mt.splice(+t.dataset.rmm,1);rMt();return}
@@ -836,7 +843,7 @@ const nombreMus=r=>r.id?mname(r.id):(r.newName||'');
 const hora=iso=>{const d=new Date(iso);return d.toLocaleString('es-ES',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 async function urlFirma(path){const {data}=await sb.storage.from('documentos').createSignedUrl(path,3600);return data?.signedUrl||''}
 function iniciarEntregas(desde){if(!open?.id){note('Guarda primero el acto para poder entregar los sobres.');return}
- const idx=desde!=null?[desde]:cq.map((r,i)=>i).filter(i=>cq[i].est!=='Pagado');
+ const idx=desde!=null?[desde]:cq.map((r,i)=>i).filter(i=>cq[i].est!=='Pagado'&&cq[i].cv!=='No puede');
  if(!idx.length){note('Todos los músicos de este acto ya están pagados.');return}
  if(idx.some(i=>!cq[i].id)){note('Hay músicos nuevos sin guardar: pulsa «Guardar» en el acto y vuelve a entrar.');return}
  fq=idx;fi=0;fModo=desde!=null?'uno':'ronda';pintarFirma();if(!$('#dlgFirma').open)$('#dlgFirma').showModal()}
@@ -962,6 +969,39 @@ $('#lgF2').addEventListener('submit',async e=>{e.preventDefault();const b=e.targ
 $('#lgBack').onclick=()=>{$('#lgF2').hidden=true;$('#lgF1').hidden=false;lgMsg('');$('#lgTxt').textContent='Escribe tu correo y te mandamos un código para entrar.'};
 $('#salir').onclick=async()=>{try{localStorage.removeItem('pumasCopia')}catch(e){}await sb.auth.signOut();location.replace(location.origin+'/')};
 
+
+
+/* ---- convocatoria: a quién se ha preguntado y qué ha contestado ---- */
+const CONV=['Pendiente','Confirmado','No puede'],CONV_TXT={Pendiente:'⏳ Pendiente de contestar',Confirmado:'✓ Confirmado','No puede':'✗ No puede'};
+const yoN=()=>yoGuardado?.nombre||'';
+const fCorta=t=>{const d=new Date(t);return d.getDate()+' '+MESES[d.getMonth()].slice(0,3)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function cvSet(r,est){r.cv=est;(r.hist||(r.hist=[])).push({est,por:yoN(),fecha:Date.now()})}
+function cvChip(r,i){const e=r.cv||'Confirmado',h=r.hist||[],q=h.find(x=>x.est==='Pendiente'),u=h[h.length-1];
+ const log=[q?`Preguntado${q.por?' por '+q.por.split(' ')[0]:''} el ${fCorta(q.fecha)}`:'',u&&u!==q?`${u.est==='Confirmado'?'confirmó':u.est==='No puede'?'no puede':'vuelve a pendiente'} el ${fCorta(u.fecha)}${u.por?' ('+u.por.split(' ')[0]+')':''}`:''].filter(Boolean).join(' · ');
+ return `<span class="cvw"><button type="button" class="cv cv-${CONV.indexOf(e)}" data-cv="${i}"${eCua?'':' disabled'} title="Toca para cambiar">${CONV_TXT[e]}</button>${log?`<small class="muted">${esc(log)}</small>`:''}</span>`}
+/* ---- lugar en el mapa: buscador (OpenStreetMap) que guarda un enlace de Google Maps ---- */
+const esMaps=u=>/^https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(u);
+function mapBox(url){return `<div class="full mapbox"><input type="hidden" name="mapa" value="${esc(url)}"><div id="mapSel"></div>${eCua?`<div class="addm"><input id="mapQ" placeholder="Buscar el sitio (ej. Plaza de España) o pegar un enlace de Google Maps" autocomplete="off" aria-label="Buscar en el mapa"><button type="button" class="btn" id="mapBtn">Buscar</button></div><div id="mapRes"></div>`:''}</div>`}
+function rMapa(){const el=$('#mapSel');if(!el)return;const u=$('#frm').elements.mapa?.value||'';
+ el.innerHTML=u?`<div class="mapok">📍 <b>Ubicación marcada en el mapa</b> · <a href="${esc(u)}" target="_blank" rel="noopener">Abrir en Google Maps</a>${eCua?' · <button type="button" class="lnk" data-mapdel>Quitar</button>':''}</div>`:`<p class="small muted" style="margin:0">${eCua?'Sin ubicación en el mapa. Búscala abajo para que el enlace salga en el mensaje de WhatsApp.':'Sin ubicación en el mapa.'}</p>`}
+async function buscarMapa(){const q=($('#mapQ').value||'').trim(),box=$('#mapRes');if(!q)return;
+ if(/^https?:\/\//i.test(q)){if(esMaps(q)){$('#frm').elements.mapa.value=q;$('#mapQ').value='';box.innerHTML='';rMapa()}else box.innerHTML='<p class="small warn">Ese enlace no es de Google Maps.</p>';return}
+ const pue=($('#frm').elements.pueblo?.value||'').trim(),btn=$('#mapBtn');btn.disabled=true;btn.textContent='Buscando…';
+ const ask=async t=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=es&accept-language=es&q='+encodeURIComponent(t));return r.ok?r.json():[]};
+ try{let L=pue&&!q.toLowerCase().includes(pue.toLowerCase())?await ask(q+', '+pue):[];if(!L.length)L=await ask(q);mapRes=L;
+  const g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+(pue?', '+pue:''));
+  box.innerHTML=(L.length?`<div class="mapl">${L.map((x,i)=>`<button type="button" class="pa" data-mapi="${i}"><span><span class="t">${esc(x.name||x.display_name.split(',')[0])}</span><br><span class="small muted">${esc(x.display_name)}</span></span></button>`).join('')}</div>`:'<p class="small muted">No sale nada con ese nombre.</p>')
+   +`<p class="small muted" style="margin:6px 0 0">¿No es ninguno? <a href="${esc(g)}" target="_blank" rel="noopener">Búscalo en Google Maps</a>, pulsa «Compartir», copia el enlace y pégalo arriba.</p>`}
+ catch(e){box.innerHTML='<p class="small warn">No se pudo buscar. Comprueba la conexión.</p>'}
+ btn.disabled=false;btn.textContent='Buscar'}
+let mapRes=[];
+document.addEventListener('click',e=>{const t=e.target.closest('#mapBtn,[data-mapi],[data-mapdel],[data-cv]');if(!t||!$('#fb').contains(t))return;e.preventDefault();
+ if(t.id==='mapBtn'){buscarMapa();return}
+ if(t.dataset.mapdel!==undefined){$('#frm').elements.mapa.value='';rMapa();return}
+ if(t.dataset.mapi){const x=mapRes[+t.dataset.mapi];if(!x)return;const f=$('#frm').elements;f.mapa.value=`https://www.google.com/maps/search/?api=1&query=${(+x.lat).toFixed(6)},${(+x.lon).toFixed(6)}`;
+  if(!f.lugar.value.trim())f.lugar.value=x.name||x.display_name.split(',')[0];$('#mapRes').innerHTML='';$('#mapQ').value='';rMapa();return}
+ if(t.dataset.cv){const r=cq[+t.dataset.cv];if(!r||!eCua)return;cvSet(r,CONV[(CONV.indexOf(r.cv||'Confirmado')+1)%3]);rCq();return}},true);
+document.addEventListener('keydown',e=>{if(e.target.id==='mapQ'&&e.key==='Enter'){e.preventDefault();buscarMapa()}});
 
 /* ---- copia sin conexión: la última copia de los datos queda guardada en este móvil ---- */
 const COPIA='pumasCopia';let sinRed=false,yoGuardado=null,copiaT=0;
