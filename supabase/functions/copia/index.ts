@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     const hActos = [['Fecha', 'Hora', 'Llegada', 'Acto', 'Pueblo', 'Lugar / punto de encuentro', 'Tipo', 'Estado', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
     const hMus = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Instrumento', 'Cobra (€)', 'Multa (€)', 'Sobre (€)', 'Estado del pago', 'Firma']];
     for (const a of ord) {
-      const coches = (a.coches || []).filter((c) => c.conductor || c.salida || c.lleva).map((c) => `${quien(c.conductor) || '?'}${c.salida ? ' (sale de ' + c.salida + ')' : ''}${c.lleva ? ' lleva a ' + c.lleva : ''}`).join(' | ');
+      const coches = (a.coches || []).filter((c) => c.cmid || c.conductor || c.salida || c.lleva || (c.pax || []).length).map((c) => `${c.cmid ? quien(c.cmid) : quien(c.conductor) || '?'}${c.salida ? ' (sale de ' + c.salida + (c.hora ? ' a las ' + c.hora : '') + ')' : ''}${(c.pax || []).length ? ': ' + c.pax.map(quien).join(', ') : ''}${c.lleva ? ' lleva a ' + c.lleva : ''}`).join(' | ');
       const mat = (a.material || []).map((m) => `${I[m.inv] || m.inv}${m.quien ? ' → ' + quien(m.quien) : ''}`).join(' | ');
       hActos.push([a.fecha || '', a.hora || '', a.llegada || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.tipo || '', a.estado || '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
       for (const mid of a.musicos || []) {
