@@ -39,3 +39,7 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 - El PDF sigue el modelo de la Nº 22: datos de la agrupación, cliente, conceptos con IVA 0 %, totales, observaciones, IBAN y nota de exención.
 - El IBAN, el CIF y los datos fijos se guardan en `config/agrupacion` (base de datos privada), nunca en el código.
 - La factura queda «Pendiente de cobro». «Cobrada ✓» pasa sus actos a Cobrado en Cajamar. Las facturas no se borran: se pueden editar, conservando el número, mientras no estén cobradas.
+
+## Alojamiento: Cloudflare Pages (desde el 18 de diciembre de 2026)
+- El proyecto de Cloudflare Pages está conectado al repositorio de GitHub: rama `main`, sin comando de compilación y carpeta de salida `web`. La regla de caché del service worker va en `web/_headers`.
+- Se dejó Netlify porque en su plan gratis cada publicación cuesta 15 de los 300 créditos del mes, y al gastarlos pausa la web.

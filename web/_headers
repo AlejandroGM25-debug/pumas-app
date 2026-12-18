@@ -1,0 +1,3 @@
+# Cloudflare Pages: el service worker (copia sin conexión) se revisa siempre
+/sw.js
+  Cache-Control: no-cache
