@@ -27,3 +27,8 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
     - tickets;
     - un LÉEME.
   - La copia va en un solo sentido: de la app al Drive.
+
+## Presupuestos (desde el 18 de diciembre de 2026, a propuesta de Vicente)
+- Pestaña propia, «Presupuestos». Los presupuestos se crean sin acto y se guardan en la tabla `presupuestos` (`supabase/06-presupuestos.sql`). Estados: Borrador (sin enviar), Enviado, Aceptado y Rechazado, con historial de quién y cuándo.
+- **Cambio de regla aprobado por Alejandro:** al marcar un presupuesto como «Aceptado», **la app crea el acto** (Confirmado, uno por fecha) con el presupuesto dentro. Esos actos no salen en Google Calendar. Si después se crean allí con el mismo día y un nombre parecido, la sincronización los une, porque nunca borra actos sin `gcal`.
+- El contrato se hace desde la tarjeta del presupuesto aceptado y se guarda en el acto. «Comparar precios» (antes en Cuadrantes) está ahora dentro de Presupuestos.
