@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puma's Band · Gestión</title>
 <link rel="preload" href="fonts/atkinson-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-18-facturas">
+<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-18-oscuro">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -150,18 +150,18 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 #offBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#4a1518;color:#fff;border-top:3px solid #d4a63a;padding:12px 16px;font-size:15px;line-height:1.35;text-align:center}#offBar[hidden]{display:none}body.conBarra{padding-bottom:96px}
 .cvw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-weight:400}.cvw small{font-size:13px}
 .cv{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:32px}.cv:disabled{cursor:default}
-.cv-0{background:#fff4d6;color:#7a5200;border-color:#e8c46a}.cv-1{background:#e3f4e1;color:#1f6b2a;border-color:#9fd19a}.cv-2{background:#f3e3e3;color:#8a1f24;border-color:#d9a3a5}
+.cv-0{background:var(--warnsoft);color:var(--warn);border-color:var(--warn)}.cv-1{background:var(--oksoft);color:var(--ok);border-color:var(--ok)}.cv-2{background:light-dark(#f3e3e3,#3a1416);color:light-dark(#8a1f24,#f0a0a3);border-color:light-dark(#d9a3a5,#7a2a2e)}
 .cqno .nm>input,.cqno .nm{opacity:.7}.cqno .nm{text-decoration:none}
 @media(max-width:600px){.cqr .ep.chip{font-size:14px;height:auto;min-height:40px;padding:4px 12px}}
-.mapbox{display:grid;gap:8px}.mapok{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#faf6ee}.mapl{display:grid;gap:4px;max-height:280px;overflow:auto}.mapl .pa{grid-template-columns:1fr}
+.mapbox{display:grid;gap:8px}.mapok{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--goldsoft)}.mapl{display:grid;gap:4px;max-height:280px;overflow:auto}.mapl .pa{grid-template-columns:1fr}
 .dgrp h3{margin:0 0 4px}.dall{align-items:flex-start}.dtot{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}.dtot b{font-size:18px}
 @media(max-width:600px){.seg.seg3{grid-template-columns:repeat(3,1fr)}.seg3 a{font-size:13px;line-height:1.15;text-align:center;padding:4px 6px}.dtot{align-items:stretch;text-align:left;width:100%}}
 .ccsum{font-size:16px;margin:4px 0 2px}.okc{color:var(--ok)}
 .ccbrd{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:14px;margin-top:10px;align-items:start}
 .ccsin{border:1px dashed var(--line);border-radius:12px;padding:10px;position:sticky;top:0;background:var(--card);z-index:1;max-height:70vh;overflow:auto}.ccsin h4{margin:0 0 8px}
 .ccchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.ccm{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:15px;min-height:36px;cursor:pointer}.ccm.sel{background:var(--wine);color:#fff;border-color:var(--wine)}.ccm:disabled{cursor:default;color:inherit}
-.ccard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}.ccard.over{border-color:var(--warn)}
+.ccm{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:15px;min-height:36px;cursor:pointer}.ccm.sel{background:light-dark(#4a1518,#d33a3c);color:#fff;border-color:light-dark(#4a1518,#d33a3c)}.ccm:disabled{cursor:default;color:inherit}
+.ccard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--card);color:var(--ink)}.ccard.over{border-color:var(--warn)}
 .cchd{display:flex;align-items:center;gap:8px}.cchd select{flex:1;min-width:0}.ccno{font-weight:700;white-space:nowrap}
 .ccf{display:grid;grid-template-columns:minmax(0,1.4fr) 112px 64px 80px;gap:6px;margin-top:8px}.ccf label{font-size:13px;color:var(--mut);display:grid;gap:2px}.ccf input{min-height:38px}
 .ccin{margin-top:8px;width:100%}.ccto{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.gasn{display:block;font-size:13px;color:var(--mut);margin-top:2px;font-weight:400}
@@ -222,7 +222,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
  </section>
  <section id="v-documentos" hidden>
   <div class="seg"><a href="#presupuestos">Presupuestos</a><a href="#documentos" aria-current>Comparar precios</a></div>
-  <div class="bar"><h2>Comparar precios</h2><input id="dq" type="search" placeholder="Buscar pueblo, cliente o acto" style="max-width:260px" aria-label="Buscar"><select id="dT" style="width:auto" aria-label="Qué documentos"><option value="">Presupuestos y contratos</option><option value="presupuesto">Solo presupuestos</option><option value="contrato">Solo contratos</option></select><select id="dE" style="width:auto" aria-label="Qué actos"><option value="ok">Actos confirmados</option><option value="">Todos los actos</option><option value="Pendiente">Sin confirmar (y presupuestos sin respuesta)</option><option value="Cancelado">Cancelados y rechazados</option></select><select id="dY" style="width:auto" aria-label="Año"></select></div>
+  <div class="bar"><h2>Comparar precios</h2><input id="dq" type="search" placeholder="Buscar pueblo, cliente o acto" style="max-width:260px" aria-label="Buscar"><select id="dTipo" style="width:auto" aria-label="Qué documentos"><option value="">Presupuestos y contratos</option><option value="presupuesto">Solo presupuestos</option><option value="contrato">Solo contratos</option></select><select id="dE" style="width:auto" aria-label="Qué actos"><option value="ok">Actos confirmados</option><option value="">Todos los actos</option><option value="Pendiente">Sin confirmar (y presupuestos sin respuesta)</option><option value="Cancelado">Cancelados y rechazados</option></select><select id="dY" style="width:auto" aria-label="Año"></select></div>
   <p class="muted small" id="dInfo" style="margin-top:-8px"></p>
   <div id="dList"></div>
  </section>
@@ -674,7 +674,7 @@ $('#dlg').addEventListener('close',()=>{open=null;render()});
 $('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);rCal()};
 $('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);rCal()};
 $('#hoy').onclick=()=>{const d=new Date();cur=new Date(d.getFullYear(),d.getMonth(),1);rCal()};
-$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#dq').oninput=rDocsTodos;$('#pq').oninput=rPpto;$('#pE').onchange=rPpto;$('#pNew').onclick=()=>abrirEditorPpto(null);$('#fNew').onclick=()=>abrirFactura(null);$('#fYear').onchange=rFac;$('#dT').onchange=rDocsTodos;$('#dE').onchange=rDocsTodos;$('#dY').onchange=rDocsTodos;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
+$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#dq').oninput=rDocsTodos;$('#pq').oninput=rPpto;$('#pE').onchange=rPpto;$('#pNew').onclick=()=>abrirEditorPpto(null);$('#fNew').onclick=()=>abrirFactura(null);$('#fYear').onchange=rFac;$('#dTipo').onchange=rDocsTodos;$('#dE').onchange=rDocsTodos;$('#dY').onchange=rDocsTodos;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
 $('#mFilt').innerHTML+=TIPOS_MOV.map(t=>`<option>${t}</option>`).join('');$('#icat').innerHTML+=CATS_INV.map(t=>`<option>${t}</option>`).join('');
 addEventListener('hashchange',route);
 route();
@@ -1262,7 +1262,7 @@ document.addEventListener('DOMContentLoaded',()=>{});
 const fdmy=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
 function filaTxt(f){return [f.evento,f.duracion,f.musicos?(/\D/.test(String(f.musicos))?f.musicos:f.musicos+' músicos'):'',f.franja].filter(Boolean).map(String).join(' · ')}
 function rDocsTodos(){const L=$('#dList');if(!L)return;
- const q=($('#dq').value||'').trim().toLowerCase(),t=$('#dT').value,e=$('#dE').value,ySel=$('#dY');
+ const q=($('#dq').value||'').trim().toLowerCase(),t=$('#dTipo').value,e=$('#dE').value,ySel=$('#dY');
  const todos=[];for(const a of S.actos)for(const d of a.docs||[])if(d.tipo==='presupuesto'||d.tipo==='contrato')todos.push({a,d});
  for(const r of S.presupuestos)if(!(r.actos||[]).length)for(const d of r.docs||[])todos.push({a:{id:'',titulo:r.titulo,pueblo:r.pueblo,fecha:(d.datos?.filas||[])[0]?.fecha||'',estado:r.estado==='Rechazado'?'Cancelado':'Pendiente',cliente:r.cliente,docs:r.docs,pp:r},d});
  const ys=[...new Set(todos.map(x=>yr(x.a.fecha||x.d.fecha||TODAY)))].sort().reverse(),yv=ySel.value;
