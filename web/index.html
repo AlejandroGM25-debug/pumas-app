@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puma's Band · Gestión</title>
 <link rel="preload" href="fonts/atkinson-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-17-coches">
+<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-18-calendario">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -166,6 +166,12 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .ccf{display:grid;grid-template-columns:minmax(0,1.4fr) 112px 64px 80px;gap:6px;margin-top:8px}.ccf label{font-size:13px;color:var(--mut);display:grid;gap:2px}.ccf input{min-height:38px}
 .ccin{margin-top:8px;width:100%}.ccto{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.gasn{display:block;font-size:13px;color:var(--mut);margin-top:2px;font-weight:400}
 @media(max-width:600px){.ccbrd{grid-template-columns:minmax(0,1fr)}.ccf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ccsin{position:static;max-height:none}}
+.day .chip{display:block;width:100%;min-height:0;text-align:left;border:0;border-left:4px solid transparent;border-radius:6px;padding:3px 6px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.day .chip.st-Pendiente{background:var(--warnsoft);color:var(--warn);border-left-color:var(--warn)}
+.day .chip.st-Confirmado{background:var(--red);color:#fff;border-left-color:var(--wine)}
+.day .chip.st-Cobrado{background:var(--oksoft);color:var(--ok);border-left-color:var(--ok)}
+.day .chip.st-Cancelado{background:var(--bg);color:var(--mut);border-left-color:var(--line);text-decoration:line-through}
+@media(max-width:600px){.day .chip{font-size:0;height:8px;min-height:0;padding:0;border-left:0}.day .chip.st-Pendiente{background:var(--warn)}.day .chip.st-Cobrado{background:var(--ok)}.day .chip.st-Cancelado{background:var(--line)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
