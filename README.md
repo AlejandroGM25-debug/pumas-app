@@ -32,3 +32,10 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 - Pestaña propia, «Presupuestos». Los presupuestos se crean sin acto y se guardan en la tabla `presupuestos` (`supabase/06-presupuestos.sql`). Estados: Borrador (sin enviar), Enviado, Aceptado y Rechazado, con historial de quién y cuándo.
 - **Cambio de regla aprobado por Alejandro:** al marcar un presupuesto como «Aceptado», **la app crea el acto** (Confirmado, uno por fecha) con el presupuesto dentro. Esos actos no salen en Google Calendar. Si después se crean allí con el mismo día y un nombre parecido, la sincronización los une, porque nunca borra actos sin `gcal`.
 - El contrato se hace desde la tarjeta del presupuesto aceptado y se guarda en el acto. «Comparar precios» (antes en Cuadrantes) está ahora dentro de Presupuestos.
+
+## Facturas (desde el 18 de diciembre de 2026)
+- Están en Tesorería › Facturas. También se crean con «+ Factura» en la ficha del acto (pestaña Documentos) y con «Hacer factura» en la tarjeta de un presupuesto aceptado. Las puede hacer cualquiera del equipo (Cuadrantes o Tesorería).
+- Tabla `facturas` (`supabase/07-facturas.sql`). Numeración FAC n/año, que vuelve a 1 cada año; la última hecha a mano en 2026 fue la 22.
+- El PDF sigue el modelo de la Nº 22: datos de la agrupación, cliente, conceptos con IVA 0 %, totales, observaciones, IBAN y nota de exención.
+- El IBAN, el CIF y los datos fijos se guardan en `config/agrupacion` (base de datos privada), nunca en el código.
+- La factura queda «Pendiente de cobro». «Cobrada ✓» pasa sus actos a Cobrado en Cajamar. Las facturas no se borran: se pueden editar, conservando el número, mientras no estén cobradas.

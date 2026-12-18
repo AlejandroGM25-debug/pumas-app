@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puma's Band · Gestión</title>
 <link rel="preload" href="fonts/atkinson-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-18-presupuestos">
+<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-18-facturas">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -175,6 +175,8 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .pgh{margin:18px 0 8px}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.pcard{display:flex;flex-direction:column;gap:2px}.pch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .acrow{display:grid;grid-template-columns:150px minmax(0,1fr) 100px 110px;gap:8px;margin-bottom:8px}.acrow label{font-size:13px;color:var(--mut);display:grid;gap:2px}
 @media(max-width:600px){.acrow{grid-template-columns:1fr 1fr}.acrow .acw{grid-column:1/-1}.pgrid{grid-template-columns:1fr}}
+.fcl{display:grid;grid-template-columns:minmax(0,1fr) 80px 100px 90px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.fcl .lnk{grid-column:1/-1;justify-self:start}.fct{display:grid;gap:2px;text-align:right;padding-bottom:8px}.fctot{text-align:right;font-size:17px}
+@media(max-width:600px){.fcl{grid-template-columns:1fr 1fr}.fcl .fcd{grid-column:1/-1}.fct{text-align:left}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -239,7 +241,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
    <button type="button" class="qb" data-new="movs" data-tipo="Traspaso">⇄ Traspaso<small>entre caja y cuentas</small></button>
    <button type="button" class="qb" data-saldos>Ajustar saldos<small>si no cuadra</small></button>
   </div>
-  <div class="seg" id="tSeg"><button type="button" data-tseg="pend" aria-pressed="true">Pendiente <span class="tc" id="tcPend"></span></button><button type="button" data-tseg="movs" aria-pressed="false">Compras y gastos</button><button type="button" data-tseg="mus" aria-pressed="false">Por músico</button><button type="button" data-tseg="res" aria-pressed="false">Resumen del año</button></div>
+  <div class="seg" id="tSeg"><button type="button" data-tseg="pend" aria-pressed="true">Pendiente <span class="tc" id="tcPend"></span></button><button type="button" data-tseg="movs" aria-pressed="false">Compras y gastos</button><button type="button" data-tseg="mus" aria-pressed="false">Por músico</button><button type="button" data-tseg="fac" aria-pressed="false">Facturas <span class="tc" id="tcFac"></span></button><button type="button" data-tseg="res" aria-pressed="false">Resumen del año</button></div>
   <div class="tp" data-tp="pend">
    <div class="two"><div class="card"><h3>Por cobrar</h3><p class="small muted" style="margin:2px 0 0">Cuando os paguen, toca dónde ha entrado el dinero.</p><div id="porCobrar" style="margin-top:6px"></div></div>
     <div class="card"><h3>Por pagar a músicos</h3><p class="small muted" style="margin:2px 0 0">Toca un acto para marcar sobres y pagos.</p><div id="porPagar" style="margin-top:6px"></div></div></div>
@@ -252,6 +254,10 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   <div class="tp" data-tp="mus" hidden>
    <div class="tblcard scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>Músico</th><th class="num">Actos</th><th class="num">Pagado</th><th class="num">Tarjetas y multas</th><th class="num">Neto</th></tr></thead><tbody id="pmBody"></tbody></table></div>
    <button class="btn" id="pmMore" style="margin:-12px 0 24px">Ver todos los músicos</button>
+  </div>
+  <div class="tp" data-tp="fac" hidden>
+   <div class="bar"><h3 style="margin-right:auto">Facturas</h3><select id="fYear" style="width:auto" aria-label="Año"></select><button type="button" class="btn pri" id="fNew" hidden>+ Nueva factura</button></div>
+   <div id="fList"></div>
   </div>
   <div class="tp" data-tp="res" hidden>
    <div class="bar"><h3 style="margin-right:auto">Temporada</h3><select id="tYear" style="width:auto" aria-label="Temporada"></select></div>
@@ -266,6 +272,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   <div class="tblcard scroll"><table class="stack"><thead><tr><th>Artículo</th><th>Categoría</th><th class="num">Cant.</th><th>Estado</th><th>Dónde / quién</th><th>Notas</th></tr></thead><tbody id="iBody"></tbody></table></div>
  </section>
 </main>
+<dialog id="dlgFac" aria-labelledby="fcT"><div class="dh"><h3 id="fcT"></h3><button type="button" class="x" data-fcclose aria-label="Cerrar">×</button></div><div class="fb" id="fcB"></div><div class="df" id="fcF"></div></dialog>
 <dialog id="dlgAcep" aria-labelledby="acT"><div class="dh"><h3 id="acT">Presupuesto aceptado</h3></div><div class="fb" id="acB"></div><div class="df"><button type="button" class="btn ghost" data-acno>Cancelar</button><button type="button" class="btn pri" data-acok>Aceptar y crear</button></div></dialog>
 <dialog id="dlgDoc"><div class="dh"><h3 id="ddT"></h3><button type="button" class="x" data-dclose aria-label="Cerrar">×</button></div><div class="fb" id="ddB"></div><div class="df" id="ddF"></div></dialog>
 <dialog id="dlgFirma"><div class="dh"><h3 id="dfT"></h3><button type="button" class="x" data-fcerrar aria-label="Cerrar">×</button></div><div style="padding:16px 20px" id="dfB"></div><div class="df" id="dfF"></div></dialog>
@@ -289,7 +296,7 @@ const SCHEMA={
  inv:{t:'Artículo',f:[['nombre','Artículo','text',1],['categoria','Categoría','select',0,CATS_INV],['cantidad','Cantidad','number'],['estado','Estado','select',0,['Bien','Revisar','Roto','Agotado','Prestado']],['prestadoA','Prestado a (nombre)','text'],['comprar','Hay que comprar','select',0,['No','Sí']],['notas','Notas','textarea']]}
 };
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const S={actos:[],musicos:[],movs:[],inv:[],config:[],presupuestos:[],disp:{}};let pptoOk=null;
+const S={actos:[],musicos:[],movs:[],inv:[],config:[],presupuestos:[],facturas:[],disp:{}};let pptoOk=null,facOk=null;
 let showAllPm=false,db=null,user=null,uid=null,editor=false,canSelf=false,names={},loaded=0,sesion=false;
 const Z={cua:false,tes:false,inv:false,san:false,adm:false};let eCua=false,eTes=false,eSan=false;
 const TESF=new Set(['importe','cobro','gasolina','bote']);
@@ -369,7 +376,7 @@ function rPl(){const y=$('#plYear').value,q=$('#plq').value.trim().toLowerCase()
  $('#plBody').innerHTML=ms.length?ms.map(m=>{const s=st[m.id];
   return `<tr data-open="musicos:${esc(m.id)}"><td><b>${esc(m.nombre)}</b></td><td>${esc(m.instrumento)}</td><td>${esc(m.telefono)}</td><td class="num">${s.n||''}</td><td>${m.activo==='Baja'?'<span class="badge st-Cancelado">Baja</span>':'<span class="badge st-Cobrado">Activo</span>'}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${loaded?(S.musicos.length?'Nadie coincide con la búsqueda.':'Aún no hay músicos. '+(editor?'Añade el primero con «+ Músico».':'')):'Cargando…'}</td></tr>`}
 
-function rTes(){const y=$('#tYear').value;
+function rTes(){rFac();const y=$('#tYear').value;
  const ac=S.actos.filter(a=>yr(a.fecha)===y&&a.estado!=='Cancelado'),mv=S.movs.filter(m=>yr(m.fecha)===y);
  const sum=(arr,f)=>arr.reduce((s,x)=>s+num(f(x)),0);
  const vol=sum(ac,a=>a.importe),cob=sum(ac.filter(a=>a.estado==='Cobrado'),a=>a.importe),bote=sum(ac,a=>a.bote);
@@ -386,7 +393,7 @@ function rTes(){const y=$('#tYear').value;
  $('#porPagar').innerHTML=pp.length?pp.map(a=>{const c={};let pend=0;for(const mid of a.musicos){const e=estDe(a,mid);c[e]=(c[e]||0)+1;if(e!=='Pagado')pend+=num(a.pagos?.[mid])-multaDe(a.id,mid)+gasDeA(a,mid)}return `<button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto" data-open="actos:${esc(a.id)}:musicos"><span><span class="t">${esc(actoLbl(a))}</span><br><span class="small muted">${c['No pagado']?c['No pagado']+' sin pagar':''}${c['No pagado']&&c['Sobre hecho']?' · ':''}${c['Sobre hecho']?c['Sobre hecho']+' con sobre hecho':''}</span></span><span class="num"><b>${eur(pend)}</b></span></button>`}).join(''):'<p class="muted">Todos los músicos están pagados.</p>';
  const lc=S.inv.filter(i=>i.comprar==='Sí').sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
  $('#compra').innerHTML=lc.length?lc.map(i=>`<button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto" data-open="inv:${esc(i.id)}"><span><span class="t">${esc(i.nombre)}</span><br><span class="small muted">${esc([i.estado,i.notas].filter(Boolean).join(' · '))}</span></span><span class="small muted">${esc(i.categoria||'')}</span></button>`).join(''):'<p class="muted">No hay nada marcado para comprar.</p>';
- $('#porCobrar').innerHTML=pc.length?pc.map(a=>`<div class="pc"><button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto;border:0;padding-bottom:4px" data-open="actos:${esc(a.id)}"><span><span class="t">${esc(actoLbl(a))}</span><br><span class="small muted">${esc(a.cliente||a.tipo||'')}</span></span><span class="num"><b>${eur(a.importe)}</b></span></button>${editor?`<div class="cob"><span class="small muted">Cobrado en:</span>${CUENTAS.map(c=>`<button type="button" class="chip2" data-cobrar="${esc(a.id)}|${c}">${c}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="muted">Nada pendiente: todos los actos pasados están cobrados.</p>';$('#tcPend').textContent=(pc.length+pp.length)||'';
+ $('#porCobrar').innerHTML=pc.length?pc.map(a=>`<div class="pc"><button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto;border:0;padding-bottom:4px" data-open="actos:${esc(a.id)}"><span><span class="t">${esc(actoLbl(a))}</span><br><span class="small muted">${esc(a.cliente||a.tipo||'')}${(a.docs||[]).filter(d=>d.tipo==='factura').map(d=>` · <b style="color:var(--ink)">Factura ${esc(d.num)}</b>`).join('')}</span></span><span class="num"><b>${eur(a.importe)}</b></span></button>${editor?`<div class="cob"><span class="small muted">Cobrado en:</span>${CUENTAS.map(c=>`<button type="button" class="chip2" data-cobrar="${esc(a.id)}|${c}">${c}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="muted">Nada pendiente: todos los actos pasados están cobrados.</p>';$('#tcPend').textContent=(pc.length+pp.length)||'';
  const pm=musStats(y);
  const rows=Object.entries(pm).filter(([,v])=>v.n||v.p||v.mu).sort((a,b)=>(b[1].p-b[1].mu)-(a[1].p-a[1].mu)).slice(0,showAllPm?999:15);
  $('#pmMore').hidden=showAllPm||Object.values(pm).filter(v=>v.n||v.p||v.mu).length<=15;
@@ -667,13 +674,13 @@ $('#dlg').addEventListener('close',()=>{open=null;render()});
 $('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);rCal()};
 $('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);rCal()};
 $('#hoy').onclick=()=>{const d=new Date();cur=new Date(d.getFullYear(),d.getMonth(),1);rCal()};
-$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#dq').oninput=rDocsTodos;$('#pq').oninput=rPpto;$('#pE').onchange=rPpto;$('#pNew').onclick=()=>abrirEditorPpto(null);$('#dT').onchange=rDocsTodos;$('#dE').onchange=rDocsTodos;$('#dY').onchange=rDocsTodos;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
+$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#dq').oninput=rDocsTodos;$('#pq').oninput=rPpto;$('#pE').onchange=rPpto;$('#pNew').onclick=()=>abrirEditorPpto(null);$('#fNew').onclick=()=>abrirFactura(null);$('#fYear').onchange=rFac;$('#dT').onchange=rDocsTodos;$('#dE').onchange=rDocsTodos;$('#dY').onchange=rDocsTodos;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
 $('#mFilt').innerHTML+=TIPOS_MOV.map(t=>`<option>${t}</option>`).join('');$('#icat').innerHTML+=CATS_INV.map(t=>`<option>${t}</option>`).join('');
 addEventListener('hashchange',route);
 route();
 
 /* ---------- documentos: presupuestos y contratos ---------- */
-const DOC_T={presupuesto:'Presupuesto',contrato:'Contrato',firmado:'Contrato firmado',otro:'Documento'};
+const DOC_T={presupuesto:'Presupuesto',contrato:'Contrato',firmado:'Contrato firmado',factura:'Factura',otro:'Documento'};
 const DIAS_S=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const FRANJAS=['','mañana','tarde','noche','mañana y tarde','tarde y noche','todo el día'];
 const p3=n=>String(n).padStart(3,'0');
@@ -689,17 +696,17 @@ let ed=null,dArm=null;
 
 function docRow(d){const nm=esc(d.nombre||'');
  return `<div class="drow"><div style="min-width:0"><b>${esc(DOC_T[d.tipo]||'Documento')}${d.num?' · '+esc(d.num):''}</b><br><span class="small muted" style="word-break:break-word">${nm}${d.fecha?' · '+esc(d.fecha.split('-').reverse().join('/')):''}${d.por?' · '+esc(d.por):''}</span></div>
- <div class="dbtns"><button type="button" class="btn" data-dver="${esc(d.id)}">Ver</button><button type="button" class="btn" data-ddes="${esc(d.id)}">Descargar</button>${puedeDocs()&&(d.tipo==='presupuesto'||d.tipo==='contrato')?`<button type="button" class="btn" data-dedit="${esc(d.id)}">Editar</button>`:''}${puedeDocs()?`<button type="button" class="btn ghost" data-ddel="${esc(d.id)}" style="color:var(--red)">Borrar</button>`:''}</div></div>`}
+ <div class="dbtns"><button type="button" class="btn" data-dver="${esc(d.id)}">Ver</button><button type="button" class="btn" data-ddes="${esc(d.id)}">Descargar</button>${puedeDocs()&&(d.tipo==='presupuesto'||d.tipo==='contrato')?`<button type="button" class="btn" data-dedit="${esc(d.id)}">Editar</button>`:''}${puedeDocs()&&d.tipo!=='factura'?`<button type="button" class="btn ghost" data-ddel="${esc(d.id)}" style="color:var(--red)">Borrar</button>`:''}</div></div>`}
 function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')return;
  const a=open.id&&S.actos.find(x=>x.id===open.id);
  if(!a){box.innerHTML='<h3>Presupuestos y contratos</h3><p class="muted">Guarda primero el acto para poder crear sus documentos.</p>';return}
- const ord={presupuesto:0,contrato:1,firmado:2,otro:3},ds=[...(a.docs||[])].sort((x,y)=>(ord[x.tipo]??9)-(ord[y.tipo]??9)||String(y.fecha||'').localeCompare(x.fecha||''));
+ const ord={presupuesto:0,contrato:1,firmado:2,factura:3,otro:4},ds=[...(a.docs||[])].sort((x,y)=>(ord[x.tipo]??9)-(ord[y.tipo]??9)||String(y.fecha||'').localeCompare(x.fecha||''));
  const tc=$('#tc-docs');if(tc)tc.textContent=ds.length?' '+ds.length:'';
  const g=agr(),falta=!g.cif||!g.presidente||!g.nifPresidente;
  box.innerHTML=`<h3>Presupuestos y contratos</h3>
   ${falta&&puedeDocs()?`<p class="note" style="margin:8px 0">Para los contratos faltan los datos de la agrupación (CIF y presidente). ${Z.adm?'<button type="button" class="btn" data-agr style="margin-left:6px">Completar datos</button>':'Avisa a Alejandro Gandía.'}</p>`:''}
   ${ds.length?`<div class="dl">${ds.map(docRow).join('')}</div>`:'<p class="muted small" style="margin:6px 0">Este acto todavía no tiene documentos.</p>'}
-  ${puedeDocs()?`<div class="dacts"><button type="button" class="btn pri" data-dnew="presupuesto">+ Presupuesto</button><button type="button" class="btn pri" data-dnew="contrato">+ Contrato</button>
+  ${puedeDocs()?`<div class="dacts"><button type="button" class="btn pri" data-dnew="presupuesto">+ Presupuesto</button><button type="button" class="btn pri" data-dnew="contrato">+ Contrato</button><button type="button" class="btn pri" data-fnew="${esc(a.id)}">+ Factura</button>
    <label class="btn" style="display:inline-flex;align-items:center">Adjuntar contrato firmado<input type="file" hidden data-dup="firmado" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label>
    <label class="btn" style="display:inline-flex;align-items:center">Adjuntar otro documento<input type="file" hidden data-dup="otro" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label></div>
    <p class="small muted" style="margin:8px 0 0">El número se asigna al guardar y nunca se repite. Con «Editar» se corrige un documento sin cambiar su número.</p>`:''}
@@ -873,11 +880,11 @@ async function guardarDoc(btn){const f=faltaEnDoc();if(f){note(f);return}
  catch(e){btn.disabled=false;btn.textContent='Guardar en el acto';note('No se pudo guardar el documento ('+(e?.message||'error')+').')}}
 
 /* ---- datos de la agrupación (solo administración) ---- */
-function abrirAgr(){const g=agr();ed={tipo:'agr',datos:{nombre:g.nombre||'Agrupación Musical La Monfortina',cif:g.cif||'',presidente:g.presidente||'',nifPresidente:g.nifPresidente||'',localidad:g.localidad||'Monforte del Cid',telefonos:g.telefonos||'643 05 79 00 / 655 03 66 79',telefonosContrato:g.telefonosContrato||'643057900/ 655036679',email:g.email||'pumasbandinfo@gmail.com',instagram:g.instagram||'@pumasband',sello:g.sello||''}};
+function abrirAgr(){const g=agr();ed={tipo:'agr',datos:{nombre:g.nombre||'Agrupación Musical La Monfortina',cif:g.cif||'',presidente:g.presidente||'',nifPresidente:g.nifPresidente||'',localidad:g.localidad||'Monforte del Cid',telefonos:g.telefonos||'643 05 79 00 / 655 03 66 79',telefonosContrato:g.telefonosContrato||'643057900/ 655036679',email:g.email||'pumasbandinfo@gmail.com',instagram:g.instagram||'@pumasband',nombreFactura:g.nombreFactura||'AGRUPACIÓN MUSICAL LA MONFORTINA',direccionFactura:g.direccionFactura||'MONFORTE DEL CID, (Alicante), 03670',emailFactura:g.emailFactura||'amlamonfortina@gmail.com',telefonosFactura:g.telefonosFactura||'643 05 79 00 / 655 03 66 79',banco:g.banco||'CAJAMAR',iban:g.iban||'',sello:g.sello||''}};
  const D=ed.datos,I=(k,l,x='')=>`<label${x}>${l}<input data-k="${k}" value="${esc(D[k])}"></label>`;
  $('#ddT').textContent='Datos de la agrupación';
- $('#ddB').innerHTML=`<p class="full small muted" style="margin:0">Salen en los presupuestos y contratos. Se guardan en la base de datos privada, no en el código de la app.</p>
-  ${I('cif','C.I.F. de la agrupación')}${I('presidente','Presidente (nombre completo)')}${I('nifPresidente','N.I.F. del presidente')}${I('localidad','Localidad donde se firman')}${I('telefonos','Teléfonos (presupuestos)')}${I('telefonosContrato','Teléfonos (contratos)')}${I('email','Correo')}${I('instagram','Instagram')}
+ $('#ddB').innerHTML=`<p class="full small muted" style="margin:0">Salen en los presupuestos, contratos y facturas. Se guardan en la base de datos privada, no en el código de la app.</p>
+  ${I('cif','C.I.F. de la agrupación')}${I('presidente','Presidente (nombre completo)')}${I('nifPresidente','N.I.F. del presidente')}${I('localidad','Localidad donde se firman')}${I('telefonos','Teléfonos (presupuestos)')}${I('telefonosContrato','Teléfonos (contratos)')}${I('email','Correo')}${I('instagram','Instagram')}<div class="full sub"><h3 style="margin:0">Para las facturas</h3></div>${I('nombreFactura','Nombre en las facturas')}${I('direccionFactura','Dirección en las facturas')}${I('emailFactura','Correo en las facturas')}${I('telefonosFactura','Teléfonos en las facturas')}${I('banco','Banco')}${I('iban','IBAN de cobro')}
   <div class="full"><b>Sello para los contratos</b><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="agrSello">${D.sello?`<img src="${D.sello}" alt="Sello" style="height:80px;background:#fff;border:1px solid var(--line);border-radius:8px">`:'<span class="muted small">Sin sello</span>'}</span><label class="btn" style="display:inline-flex;align-items:center">Elegir imagen del sello<input type="file" hidden accept="image/png,image/jpeg,image/webp" data-sello></label></div></div>`;
  $('#ddF').innerHTML='<button type="button" class="btn ghost" data-dclose>Cancelar</button><button type="button" class="btn pri" data-agrsave>Guardar</button>';
  if(!$('#dlgDoc').open)$('#dlgDoc').showModal()}
@@ -1009,7 +1016,7 @@ function ref(c,id){return {id,
   if(error){if(prev){cache[c][id]=prev;emit(c)}throw sbErr(error)}}}}
 async function loadCol(c){const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from(c).select('id,data').range(from,from+999);if(error)throw sbErr(error);all.push(...data);if(data.length<1000)break}
  cache[c]={};for(const r of all)cache[c][r.id]=r;emit(c)}
-async function recargar(){for(const c of COLS)await loadCol(c);loadCol('presupuestos').catch(()=>{})}
+async function recargar(){for(const c of COLS)await loadCol(c);loadCol('presupuestos').catch(()=>{});loadCol('facturas').catch(()=>{})}
 db={collection:c=>({doc:id=>ref(c,id||newId()),onSnapshot(cb,err){(listeners[c]??=[]).push(cb);loadCol(c).catch(e=>err&&err(e))}}),
  doc:p=>{const [c,id]=p.split('/');return ref(c,id)}};
 assets={async upload(f){if(f.size>20*1024*1024){const e=new Error('grande');e.code='too_large';throw e}
@@ -1051,6 +1058,113 @@ $('#salir').onclick=async()=>{try{localStorage.removeItem('pumasCopia')}catch(e)
 
 
 
+
+
+/* ---- Facturas (Tesorería › Facturas): numeradas por año, unidas a sus actos y al cobro ---- */
+let fe=null;
+const eurF=n=>num(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})+'€';
+const fTotal=L=>(L||[]).reduce((s,l)=>s+num(String(l.cant??1).replace(',','.'))*num(String(l.base??'').replace(',','.')),0);
+const lineaActo=a=>({aid:a.id,desc:`Actuación de la Agrupación Musical la Monfortina en ${a.titulo||'el acto'} el ${fLarga(a.fecha)}.`,cant:1,base:num(a.importe)||''});
+function clientesFac(){const m=new Map();
+ for(const a of S.actos)for(const d of a.docs||[])if(d.tipo==='contrato'&&d.datos?.entidad)m.set(d.datos.entidad.trim().toUpperCase(),{nombre:d.datos.entidad.trim(),cif:d.datos.cif||'',dir1:'',dir2:''});
+ for(const f of [...S.facturas].sort((x,y)=>String(x.fecha).localeCompare(y.fecha)))if(f.cli?.nombre)m.set(f.cli.nombre.trim().toUpperCase(),{...f.cli});
+ return m}
+function abrirFactura(fid,pre){if(!puedeDocs())return;if(facOk===false){note('Faltan las facturas por activar: avisa a Alejandro Gandía.');return}
+ const f=fid&&S.facturas.find(x=>x.id===fid);
+ if(f)fe={...JSON.parse(JSON.stringify(f)),isNew:false};
+ else{const actos=(pre?.actos||[]).map(id=>S.actos.find(a=>a.id===id)).filter(Boolean),a0=actos[0],cto=actos.flatMap(a=>(a.docs||[]).filter(d=>d.tipo==='contrato'))[0]?.datos;
+  const nom=(cto?.tipoCli==='persona'?cto?.rep:cto?.entidad)||pre?.cliente||a0?.cliente||'',conocido=clientesFac().get(String(nom).trim().toUpperCase());
+  fe={id:'f'+newId(),isNew:true,fecha:TODAY,cli:conocido?{...conocido}:{nombre:nom,cif:cto?.cif||'',dir1:'',dir2:''},lineas:actos.length?actos.map(lineaActo):[{desc:'',cant:1,base:''}],obs:'',estado:'Pendiente'}}
+ rFactura();$('#dlgFac').showModal();if(fe.isNew)verNumFac()}
+async function verNumFac(){const anio=+String(fe.fecha||TODAY).slice(0,4);try{const {data}=await sb.from('contadores').select('ultimo').eq('serie','FAC').eq('anio',anio).maybeSingle();const el=$('#fcNum');if(el&&fe?.isNew)el.textContent=`${(data?.ultimo||0)+1}/${anio} (se asigna al guardar)`}catch(e){}}
+function rFactura(){const C=fe.cli,usados=new Set(fe.lineas.map(l=>l.aid).filter(Boolean)),g=agr();
+ const facturados=new Set(S.facturas.filter(x=>x.id!==fe.id).flatMap(x=>x.lineas.map(l=>l.aid)).filter(Boolean));
+ const cand=S.actos.filter(a=>!usados.has(a.id)&&a.estado!=='Cancelado'&&a.fecha&&Math.abs(pd(a.fecha)-pd(TODAY))<400*864e5).sort((x,y)=>{const cx=pueKey(x.cliente||'')===pueKey(C.nombre||'')?0:1,cy=pueKey(y.cliente||'')===pueKey(C.nombre||'')?0:1;return cx-cy||String(y.fecha).localeCompare(x.fecha)});
+ $('#fcT').textContent=(fe.isNew?'Nueva factura':'Factura '+fe.num);
+ const I=(k,l,v,x='')=>`<label${x}>${l}<input data-fc="${k}" value="${esc(v??'')}"></label>`;
+ let h=`<div class="full small" style="background:var(--goldsoft);border-radius:10px;padding:8px 12px">Número: <b id="fcNum">${fe.isNew?'…':esc(fe.num)}</b></div>`;
+ if(!g.iban)h+=`<p class="note full" style="margin:0">Falta el IBAN de la agrupación. ${Z.adm?'<button type="button" class="btn" data-agr>Ponerlo</button>':'Avisa a Alejandro Gandía.'}</p>`;
+ h+=`<label>Fecha de la factura<input type="date" data-fc="fecha" value="${esc(fe.fecha)}"></label><div></div>
+  <div class="sub"><h3 style="margin:0">Datos del cliente</h3><p class="small muted" style="margin:2px 0 0">Si ya le facturamos antes, al escribir su nombre se rellena lo demás.</p></div>
+  <label class="full">Nombre del cliente *<input data-fc="cli.nombre" list="fcClis" value="${esc(C.nombre)}" placeholder="EXCMO. AYUNTAMIENTO DE…"><datalist id="fcClis">${[...clientesFac().values()].map(c=>`<option value="${esc(c.nombre)}">`).join('')}</datalist></label>
+  ${I('cli.cif','CIF',C.cif)}${I('cli.dir1','Dirección',C.dir1,'')}${I('cli.dir2','Código postal, pueblo y provincia',C.dir2,' class="full"')}
+  <div class="sub"><h3 style="margin:0">Conceptos</h3><p class="small muted" style="margin:2px 0 0">Elige los actos que se facturan o escribe una línea a mano. Sin IVA (exento).</p></div>`;
+ fe.lineas.forEach((l,i)=>{h+=`<div class="fcl full"><label class="fcd">Descripción<textarea data-fl="${i}" data-flk="desc" rows="3">${esc(l.desc)}</textarea></label><label>Cantidad<input data-fl="${i}" data-flk="cant" inputmode="numeric" value="${esc(l.cant??1)}"></label><label>Precio (€)<input data-fl="${i}" data-flk="base" inputmode="decimal" value="${esc(l.base??'')}"></label><span class="fct"><span class="small muted">Total</span><b>${eurF(num(String(l.cant??1).replace(',','.'))*num(String(l.base??'').replace(',','.')))}</b></span>${fe.lineas.length>1?`<button type="button" class="lnk" data-fldel="${i}" style="color:var(--red)">Quitar</button>`:''}</div>`});
+ h+=`<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="fcAdd" style="flex:1 1 280px;min-width:0"><option value="">+ Añadir un acto…</option>${cand.map(a=>`<option value="${esc(a.id)}">${esc(fdmy(a.fecha))} · ${esc(a.titulo||'Acto')}${a.pueblo?' · '+esc(a.pueblo):''}${num(a.importe)?' · '+eur(a.importe):''}${facturados.has(a.id)?' (ya facturado)':''}</option>`).join('')}</select><button type="button" class="btn" data-fladd>+ Línea a mano</button></div>
+  <div class="full fctot">Total de la factura: <b id="fcTot">${eurF(fTotal(fe.lineas))}</b></div>
+  <label class="full">Observaciones<textarea data-fc="obs" rows="3" placeholder="Nº de Expediente: … · Nº de operación contable: …">${esc(fe.obs||'')}</textarea></label>`;
+ $('#fcB').innerHTML=h;
+ $('#fcF').innerHTML=`<button type="button" class="btn ghost" data-fcclose>Cancelar</button><button type="button" class="btn" data-fcprev>Vista previa</button><button type="button" class="btn pri" data-fcsave>${fe.isNew?'Guardar factura':'Guardar cambios'}</button>`}
+function faltaFac(){if(!fe.fecha)return 'Pon la fecha de la factura.';if(!String(fe.cli.nombre||'').trim())return 'Pon el nombre del cliente.';
+ if(!fe.lineas.length||fe.lineas.some(l=>!String(l.desc||'').trim()))return 'Cada línea necesita su descripción.';if(!(fTotal(fe.lineas)>0))return 'Pon el precio de los conceptos.';
+ if(!agr().iban)return 'Falta el IBAN de la agrupación (Datos de la agrupación).';return ''}
+function defFactura(F,numero,g){const T='#a2c4c9',L=caja(1),tot=fTotal(F.lineas);
+ const H=t=>({text:t,bold:true,alignment:'center',fillColor:T,margin:[2,5,2,5]}),c=(t,o={})=>({text:t,alignment:'center',margin:[3,6,3,6],...o});
+ const filas=[[H('Descripción'),H('Cantidad'),H('Base'),H('IVA'),H('Total')]];
+ for(const l of F.lineas){const q=num(String(l.cant??1).replace(',','.')),b=num(String(l.base??'').replace(',','.'));filas.push([c(rico(l.desc)),c(String(q)),c(eurF(b)),c('0%'),c(eurF(q*b))])}
+ const tr=(k,v,b)=>[{text:k,bold:!!b,fillColor:T,margin:[4,5,4,5]},{text:v,bold:!!b,alignment:'right',margin:[4,5,4,5]}];
+ const em=g.emailFactura||'amlamonfortina@gmail.com',iban=String(g.iban||'').replace(/\s+/g,'').replace(/(.{4})/g,'$1 ').trim();
+ return {pageSize:'A4',pageMargins:[64,56,64,70],info:{title:'Factura '+numero},defaultStyle:{fontSize:10.5,lineHeight:1.2},
+  footer:()=>({stack:[{text:[{text:'Factura exenta de IVA',bold:true},'.']},{text:'(Ley 37/1992, de 28 de diciembre, del impuesto sobre el valor añadido. Artículo 20.14.C.)',italics:true}],alignment:'center',fontSize:8.5,margin:[0,10,0,0]}),
+  content:[
+   {columns:[{width:'*',stack:[{text:g.nombreFactura||'AGRUPACIÓN MUSICAL LA MONFORTINA',bold:true,fontSize:12},`CIF: ${g.cif||''}`,g.direccionFactura||'MONFORTE DEL CID, (Alicante), 03670',{text:em,color:'#1155cc',decoration:'underline',link:'mailto:'+em},g.telefonosFactura||g.telefonos||'643 05 79 00 / 655 03 66 79']},
+    {width:150,stack:[{text:`FACTURA Nº: ${numero}`,bold:true,fontSize:12},`Fecha: ${fdmy(F.fecha)}`]}]},
+   {margin:[0,22,0,0],stack:[{text:'DATOS DEL CLIENTE',bold:true,italics:true,decoration:'underline'},...[F.cli.nombre,F.cli.cif?`CIF. - ${F.cli.cif}`:'',F.cli.dir1,F.cli.dir2].filter(Boolean).map(t=>({text:String(t),bold:true}))]},
+   {margin:[0,18,0,0],table:{headerRows:1,dontBreakRows:true,widths:['*',58,62,44,62],body:filas},layout:L},
+   {margin:[0,26,0,0],columns:[{width:'*',text:''},{width:240,table:{widths:['*',100],body:[tr('Base Imponible',eurF(tot)),tr('IVA','0%'),tr('Retención','0€'),tr('Total',eurF(tot),true)]},layout:L}]},
+   F.obs?{margin:[0,28,0,0],stack:[{text:'OBSERVACIONES:',bold:true,italics:true,decoration:'underline',alignment:'center'},{text:F.obs,alignment:'center'}]}:{text:''},
+   {margin:[0,24,0,0],columns:[{width:260,table:{widths:['*'],body:[[{stack:[{text:g.banco||'CAJAMAR',bold:true,italics:true,fontSize:12},{text:[{text:'IBAN: ',fontSize:12},{text:iban,bold:true,fontSize:13}]}],fillColor:T,margin:[6,6,6,6]}]]},layout:{hLineStyle:()=>({dash:{length:3}}),vLineStyle:()=>({dash:{length:3}}),hLineWidth:()=>1,vLineWidth:()=>1}},{width:'*',text:''}]},
+   {margin:[0,14,0,0],columns:[{width:260,text:'El pago se realizará en un plazo de dos semanas desde la emisión de esta factura, se hará efectivo mediante transferencia bancaria.',bold:true},{width:'*',text:''}]}]}}
+async function pdfFactura(F,numero,borrador){const pm=await cargarPdfmake(),def=defFactura(F,numero,agr());if(borrador)def.watermark={text:'BORRADOR',opacity:0.1,bold:true};return await new Promise((res,rej)=>{try{pm.createPdf(def).getBlob(res)}catch(e){rej(e)}})}
+async function prevFactura(btn){const f=faltaFac();if(f&&!/IBAN/.test(f)){note(f);return}const w=window.open('','_blank');btn.disabled=true;btn.textContent='Preparando…';
+ try{const u=URL.createObjectURL(await pdfFactura(fe,fe.isNew?`…/${String(fe.fecha).slice(0,4)}`:fe.num,fe.isNew));if(w)w.location.href=u;else location.href=u}
+ catch(e){w&&w.close();note('No se pudo preparar la vista previa ('+(e?.message||'error')+').')}finally{btn.disabled=false;btn.textContent='Vista previa'}}
+async function guardarFactura(btn){const f=faltaFac();if(f){note(f);return}btn.disabled=true;btn.textContent='Guardando…';
+ try{await cargarPdfmake();let {n,anio}=fe;
+  if(fe.isNew){anio=+String(fe.fecha).slice(0,4);const {data,error}=await sb.rpc('siguiente_numero',{p_serie:'FAC',p_anio:anio});if(error)throw error;n=data}
+  const numero=`${n}/${anio}`,path=fe.path||`facturas/${fe.id}/fac-${anio}-${p3(n)}.pdf`,nombre=`${anio}.FAC.${p3(n)}_PUMAS BAND - ${limpioNombre(fe.cli.nombre)}.pdf`;
+  const {error:eu}=await sb.storage.from('documentos').upload(path,await pdfFactura(fe,numero,false),{contentType:'application/pdf',upsert:true});if(eu)throw eu;
+  const yo=$('#whoName').textContent||'',old=S.facturas.find(x=>x.id===fe.id),aids=[...new Set(fe.lineas.map(l=>l.aid).filter(Boolean))];
+  const rec={fecha:fe.fecha,cli:fe.cli,lineas:fe.lineas,obs:fe.obs||'',total:fTotal(fe.lineas),n,anio,num:numero,path,nombre,actos:aids,estado:old?.estado||'Pendiente',cobrada:old?.cobrada||null,por:old?.por||yo,creado:old?.creado||TODAY};
+  await db.collection('facturas').doc(fe.id).set(rec);
+  const entry={id:fe.id,tipo:'factura',num:numero,nombre,path,fecha:TODAY,por:yo};
+  for(const a of S.actos){const tiene=(a.docs||[]).some(d=>d.id===fe.id),va=aids.includes(a.id);if(!tiene&&!va)continue;
+   const ds=(a.docs||[]).filter(d=>d.id!==fe.id);if(va)ds.push(entry);await guardarDocs(a,ds)}
+  $('#dlgFac').close();fe=null;note(`Factura ${numero} guardada.`);render();rDocs()}
+ catch(e){btn.disabled=false;btn.textContent='Guardar factura';note('No se pudo guardar la factura ('+(e?.message||'error')+').')}}
+async function facCobrada(fid,btn){const f=S.facturas.find(x=>x.id===fid);if(!f)return;btn.disabled=true;const yo=$('#whoName').textContent||'';
+ try{const {id,...r}=f;await db.collection('facturas').doc(id).set({...r,estado:'Cobrada',cobrada:{fecha:TODAY,por:yo}});
+  for(const aid of f.actos||[]){const a=S.actos.find(x=>x.id===aid);if(!a||a.estado==='Cancelado'||(a.estado==='Cobrado'&&a.cobro))continue;const {id:_,...x}=a;await db.collection('actos').doc(aid).set({...x,estado:'Cobrado',cobro:x.cobro||'Cajamar',upd:Date.now()})}
+  note(`Factura ${f.num} cobrada.${(f.actos||[]).length?' Sus actos pasan a «Cobrado» en Cajamar.':''}`)}
+ catch(e){btn.disabled=false;note('No se pudo guardar ('+(e?.message||'error')+').')}}
+function rFac(){const L=$('#fList');if(!L)return;$('#fNew').hidden=!puedeDocs()||facOk===false;
+ const pend=S.facturas.filter(f=>f.estado!=='Cobrada').length;const tc=$('#tcFac');if(tc)tc.textContent=pend?pend:'';
+ if(facOk===false){L.innerHTML=`<div class="card"><p style="margin:0"><b>Falta un paso de instalación.</b> ${Z.adm?'Ejecuta en Supabase el archivo «07-facturas.sql» (SQL Editor → Run) y recarga la página.':'Avisa a Alejandro Gandía para que lo active.'}</p></div>`;return}
+ const ys=[...new Set([String(TODAY).slice(0,4),...S.facturas.map(f=>String(f.anio||f.fecha).slice(0,4))])].sort().reverse(),ySel=$('#fYear'),yv=ySel.value||ys[0];
+ ySel.innerHTML=ys.map(y=>`<option${y===yv?' selected':''}>${y}</option>`).join('');
+ const xs=S.facturas.filter(f=>String(f.anio||f.fecha).slice(0,4)===yv).sort((a,b)=>(b.n||0)-(a.n||0));
+ if(!xs.length){L.innerHTML=`<div class="card"><p class="muted" style="margin:0">No hay facturas hechas en la app en ${yv}.${puedeDocs()?' Pulsa «+ Nueva factura», o hazla desde la ficha del acto (pestaña Documentos).':''}</p></div>`;return}
+ const pe=puedeDocs();
+ L.innerHTML=`<div class="tblcard scroll"><table class="stack"><thead><tr><th>Nº</th><th>Fecha</th><th>Cliente</th><th>Conceptos</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead><tbody>${xs.map(f=>`<tr><td data-l="Nº"><b>${esc(f.num)}</b></td><td data-l="Fecha">${esc(fdmy(f.fecha))}</td><td data-l="Cliente">${esc(f.cli?.nombre||'')}</td><td data-l="Conceptos" class="small">${(f.lineas||[]).map(l=>esc(String(l.desc).split('\n')[0].replace(/^Actuación de la Agrupación Musical la Monfortina en /i,''))).join('<br>')}</td><td class="num" data-l="Total"><b>${eur(f.total)}</b></td><td data-l="Estado">${f.estado==='Cobrada'?`<span class="badge st-Cobrado">Cobrada</span>`:'<span class="badge st-Pendiente">Pendiente de cobro</span>'}</td>
+  <td><div class="dbtns"><button type="button" class="btn" data-fver="${esc(f.id)}">Ver PDF</button>${pe&&f.estado!=='Cobrada'?`<button type="button" class="btn" data-fedit="${esc(f.id)}">Editar</button><button type="button" class="btn pri" data-fcob="${esc(f.id)}">Cobrada ✓</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>
+  <p class="small muted">Las facturas no se borran: si una tiene un error, edítala (conserva su número) mientras no esté cobrada.</p>`}
+document.addEventListener('input',e=>{if(!fe)return;const d=e.target.dataset;
+ if(d.fc){const v=e.target.value;if(d.fc.startsWith('cli.')){const k=d.fc.slice(4);fe.cli[k]=v;if(k==='nombre'){const c=clientesFac().get(v.trim().toUpperCase());if(c){fe.cli={...c};for(const kk of ['cif','dir1','dir2']){const i=$(`[data-fc="cli.${kk}"]`);if(i)i.value=fe.cli[kk]||''}}}}else{fe[d.fc]=v;if(d.fc==='fecha'&&fe.isNew)verNumFac()}return}
+ if(d.fl!=null){fe.lineas[+d.fl][d.flk]=e.target.value;const i=+d.fl,l=fe.lineas[i],t=e.target.closest('.fcl')?.querySelector('.fct b');if(t)t.textContent=eurF(num(String(l.cant??1).replace(',','.'))*num(String(l.base??'').replace(',','.')));$('#fcTot').textContent=eurF(fTotal(fe.lineas))}});
+document.addEventListener('change',e=>{if(e.target.id!=='fcAdd'||!fe)return;const a=S.actos.find(x=>x.id===e.target.value);if(!a)return;
+ if(fe.lineas.length===1&&!String(fe.lineas[0].desc||'').trim()&&!fe.lineas[0].aid)fe.lineas=[];fe.lineas.push(lineaActo(a));
+ if(!String(fe.cli.nombre||'').trim()&&a.cliente){fe.cli.nombre=a.cliente;const c=clientesFac().get(a.cliente.trim().toUpperCase());if(c)fe.cli={...c}}rFactura()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fnew],[data-fver],[data-fedit],[data-fcob],[data-fladd],[data-fldel],[data-fcclose],[data-fcprev],[data-fcsave],[data-pfac]');if(!t)return;const d=t.dataset;
+ if(d.fnew){abrirFactura(null,{actos:[d.fnew]});return}
+ if(d.pfac){const r=S.presupuestos.find(x=>x.id===d.pfac);if(r)abrirFactura(null,{actos:r.actos||[],cliente:r.cliente});return}
+ if(d.fver){const f=S.facturas.find(x=>x.id===d.fver);if(f)abrirDoc({path:f.path,nombre:f.nombre},false);return}
+ if(d.fedit){abrirFactura(d.fedit);return}
+ if(d.fcob){facCobrada(d.fcob,t);return}
+ if(d.fladd!==undefined){fe.lineas.push({desc:'',cant:1,base:''});rFactura();return}
+ if(d.fldel){fe.lineas.splice(+d.fldel,1);rFactura();return}
+ if(d.fcclose!==undefined){$('#dlgFac').close();fe=null;return}
+ if(d.fcprev!==undefined){prevFactura(t);return}
+ if(d.fcsave!==undefined){guardarFactura(t);return}});
 
 /* ---- Presupuestos: primero el presupuesto; si lo aceptan, el acto, el contrato y el cuadrante ---- */
 const P_EST=['Borrador','Enviado','Aceptado','Rechazado'],P_TXT={Borrador:'Sin enviar',Enviado:'Esperando respuesta',Aceptado:'Aceptado',Rechazado:'Rechazado'},P_CLS={Borrador:'st-Cancelado',Enviado:'st-Pendiente',Aceptado:'st-Cobrado',Rechazado:'st-Cancelado'};
@@ -1096,7 +1210,8 @@ function pCard(r){const d=pPpto(r),D=d?.datos||{},pe=puedeDocs(),h=r.hist||[],en
  if(pe&&r.estado==='Enviado')acc+=B(`data-pacep="${esc(r.id)}"`,'✓ Aceptado','btn pri')+B(`data-pest="${esc(r.id)}|Rechazado"`,'✗ Rechazado');
  if(pe&&r.estado==='Rechazado')acc+=B(`data-pest="${esc(r.id)}|Enviado"`,'Volver a «esperando»');
  if(r.estado==='Aceptado'){if(actos[0])acc+=B(`data-dacto="${esc(actos[0].id)}"`,actos.length>1?`Abrir actos (${actos.length})`:'Abrir acto');
-  if(cto)acc+=B(`data-pcver="${esc(cto.a.id)}|${esc(cto.x.id)}"`,'Ver contrato');else if(pe&&actos[0])acc+=B(`data-pcto="${esc(actos[0].id)}"`,'Hacer contrato','btn pri')}
+  if(cto)acc+=B(`data-pcver="${esc(cto.a.id)}|${esc(cto.x.id)}"`,'Ver contrato');else if(pe&&actos[0])acc+=B(`data-pcto="${esc(actos[0].id)}"`,'Hacer contrato','btn pri');
+  const fac=actos.flatMap(a=>(a.docs||[]).filter(x=>x.tipo==='factura'))[0];if(fac)acc+=B(`data-pcver="${esc(actos.find(a=>(a.docs||[]).includes(fac)).id)}|${esc(fac.id)}"`,'Ver factura '+esc(fac.num));else if(pe&&actos[0]&&facOk!==false)acc+=B(`data-pfac="${esc(r.id)}"`,'Hacer factura')}
  if(pe&&(r.estado==='Borrador'||r.estado==='Rechazado'))acc+=B(`data-pdel="${esc(r.id)}"`,'Borrar','btn ghost');
  const linea=r.estado==='Enviado'&&env?`Enviado el ${fdmy(new Date(env.fecha).toISOString())}${env.por?' por '+esc(env.por.split(' ')[0]):''} · <b class="${diasDesde(env.fecha)>=7?'warn':''}">hace ${diasDesde(env.fecha)} día${diasDesde(env.fecha)===1?'':'s'}</b>`
   :r.estado==='Aceptado'?`Aceptado el ${fin?fdmy(new Date(fin.fecha).toISOString()):''} · ${cto?`Contrato ${esc(cto.x.num)} · ${fir?'<b class="okc">firmado</b>':'<b class="warn">sin firmar</b>'}`:'<b class="warn">falta el contrato</b>'}`
@@ -1208,14 +1323,14 @@ document.addEventListener('keydown',e=>{if(e.target.id==='mapQ'&&e.key==='Enter'
 /* ---- copia sin conexión: la última copia de los datos queda guardada en este móvil ---- */
 const COPIA='pumasCopia';let sinRed=false,yoGuardado=null,copiaT=0;
 function copiaGuardar(){if(sinRed||!loaded||!yoGuardado)return;clearTimeout(copiaT);copiaT=setTimeout(()=>{
- try{const data={};for(const c of [...COLS,'presupuestos'])data[c]=Object.values(cache[c]||{});localStorage.setItem(COPIA,JSON.stringify({t:Date.now(),yo:yoGuardado,data}))}catch(e){}},1500)}
+ try{const data={};for(const c of [...COLS,'presupuestos','facturas'])data[c]=Object.values(cache[c]||{});localStorage.setItem(COPIA,JSON.stringify({t:Date.now(),yo:yoGuardado,data}))}catch(e){}},1500)}
 function copiaLeer(){try{return JSON.parse(localStorage.getItem(COPIA)||'null')}catch(e){return null}}
 const horaCopia=t=>new Date(t).toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function barraRed(txt){let b=$('#offBar');if(!b){b=document.createElement('div');b.id='offBar';document.body.appendChild(b)}
  b.hidden=!txt;b.innerHTML=txt||'';document.body.classList.toggle('conBarra',!!txt)}
 function modoSinConexion(cp){
  sinRed=true;arrancado=true;loaded=1;
- for(const c of [...COLS,'presupuestos']){cache[c]={};for(const r of cp.data[c]||[])cache[c][r.id]=r;S[c]=(cp.data[c]||[]).map(r=>({...(r.data||{}),id:r.id}))}pptoOk=!!cp.data.presupuestos;
+ for(const c of [...COLS,'presupuestos','facturas']){cache[c]={};for(const r of cp.data[c]||[])cache[c][r.id]=r;S[c]=(cp.data[c]||[]).map(r=>({...(r.data||{}),id:r.id}))}pptoOk=!!cp.data.presupuestos;facOk=!!cp.data.facturas;
  for(const k in Z)Z[k]=false;
  $('#whoName').textContent=cp.yo?.nombre||'';$('#role').textContent='Sin conexión';$('#salir').hidden=true;
  sesion=true;$('#nav').hidden=false;$('#v-login').hidden=true;
@@ -1252,9 +1367,10 @@ async function arrancar(){
    if(!open)render();else if(c==='actos'||c==='config')rDocs();
   },e=>{clearTimeout(timer);loaded=1;note('No se pudieron cargar los datos ('+(e?.message||e?.code||'error')+'). Recarga la página.');render()});
  db.collection('presupuestos').onSnapshot(s=>{S.presupuestos=s.docs.map(d=>({...d.data(),id:d.id}));pptoOk=true;if(!open)render()},e=>{pptoOk=false;S.presupuestos=[];if(!open)render()});
+ db.collection('facturas').onSnapshot(s=>{S.facturas=s.docs.map(d=>({...d.data(),id:d.id}));facOk=true;if(!open)render()},e=>{facOk=false;S.facturas=[];if(!open)render()});
  // cambios en directo: lo que guarda otro aparece sin recargar
  let primera=true;
- sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public'},p=>{const c=p.table;if(!COLS.includes(c)&&c!=='presupuestos')return;
+ sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public'},p=>{const c=p.table;if(!COLS.includes(c)&&c!=='presupuestos'&&c!=='facturas')return;
    if(p.eventType==='DELETE'){if(p.old?.id&&cache[c])delete cache[c][p.old.id]}else if(p.new?.id){(cache[c]??={})[p.new.id]={id:p.new.id,data:p.new.data}}emit(c)})
   .subscribe(st=>{if(st==='SUBSCRIBED'){if(!primera)recargar().catch(()=>{});primera=false}});
  // al volver a la app después de un rato, se refresca todo
