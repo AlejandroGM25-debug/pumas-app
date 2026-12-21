@@ -38,7 +38,7 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 - Tabla `facturas` (`supabase/07-facturas.sql`). Numeración FAC n/año, que vuelve a 1 cada año; la última hecha a mano en 2026 fue la 22.
 - El PDF sigue el modelo de la Nº 22: datos de la agrupación, cliente, conceptos con IVA 0 %, totales, observaciones, IBAN y nota de exención.
 - El IBAN, el CIF y los datos fijos se guardan en `config/agrupacion` (base de datos privada), nunca en el código.
-- La factura queda «Pendiente de cobro». «Cobrada ✓» pasa sus actos a Cobrado en Cajamar. Las facturas no se borran: se pueden editar, conservando el número, mientras no estén cobradas.
+- La factura queda «Pendiente de cobro». «Cobrada ✓» pasa sus actos a Cobrado en Cajamar. Mientras no estén cobradas, se pueden editar (conservan el número) o borrar. Borrar es para las de prueba y su número no se reutiliza; lo decidió Alejandro el 22/12/2026. Las cobradas no se borran.
 
 ## Alojamiento: Cloudflare Pages (desde el 18 de diciembre de 2026)
 - El proyecto de Cloudflare Pages está conectado al repositorio de GitHub: rama `main`, sin comando de compilación y carpeta de salida `web`. La regla de caché del service worker va en `web/_headers`.

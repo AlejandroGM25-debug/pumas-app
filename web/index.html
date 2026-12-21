@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-sobre-hecho">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-borrar-factura">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -1227,8 +1227,15 @@ function rFac(){const L=$('#fList');if(!L)return;$('#fNew').hidden=!puedeDocs()|
  if(!xs.length){L.innerHTML=`<div class="card"><p class="muted" style="margin:0">No hay facturas hechas en la app en ${yv}.${puedeDocs()?' Pulsa «+ Nueva factura», o hazla desde la ficha del acto (pestaña Documentos).':''}</p></div>`;return}
  const pe=puedeDocs();
  L.innerHTML=`<div class="tblcard scroll"><table class="stack"><thead><tr><th>Nº</th><th>Fecha</th><th>Cliente</th><th>Conceptos</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead><tbody>${xs.map(f=>`<tr><td data-l="Nº"><b>${esc(f.num)}</b></td><td data-l="Fecha">${esc(fdmy(f.fecha))}</td><td data-l="Cliente">${esc(f.cli?.nombre||'')}</td><td data-l="Conceptos" class="small">${(f.lineas||[]).map(l=>esc(String(l.desc).split('\n')[0].replace(/^Actuación de la Agrupación Musical la Monfortina en /i,''))).join('<br>')}</td><td class="num" data-l="Total"><b>${eur(f.total)}</b></td><td data-l="Estado">${f.estado==='Cobrada'?`<span class="badge st-Cobrado">Cobrada</span>`:'<span class="badge st-Pendiente">Pendiente de cobro</span>'}</td>
-  <td><div class="dbtns"><button type="button" class="btn" data-fver="${esc(f.id)}">Ver PDF</button>${pe&&f.estado!=='Cobrada'?`<button type="button" class="btn" data-fedit="${esc(f.id)}">Editar</button><button type="button" class="btn pri" data-fcob="${esc(f.id)}">Cobrada ✓</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>
-  <p class="small muted">Las facturas no se borran: si una tiene un error, edítala (conserva su número) mientras no esté cobrada.</p>`}
+  <td><div class="dbtns"><button type="button" class="btn" data-fver="${esc(f.id)}">Ver PDF</button>${pe&&f.estado!=='Cobrada'?`<button type="button" class="btn" data-fedit="${esc(f.id)}">Editar</button><button type="button" class="btn pri" data-fcob="${esc(f.id)}">Cobrada ✓</button><button type="button" class="btn ghost" data-fdel="${esc(f.id)}" style="color:var(--red)">Borrar</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>
+  <p class="small muted">Si una factura tiene un error, mejor edítala: conserva su número. Borrar es para las de prueba: su número no se vuelve a usar. Las cobradas no se pueden borrar.</p>`}
+let facArm=null;
+async function borrarFactura(btn,fid){if(facArm!==fid){facArm=fid;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(facArm===fid){facArm=null;if(btn.isConnected)btn.textContent='Borrar'}},4000);return}
+ facArm=null;const f=S.facturas.find(x=>x.id===fid);if(!f||f.estado==='Cobrada'||!puedeDocs())return;btn.disabled=true;
+ try{for(const a of S.actos)if((a.docs||[]).some(x=>x.tipo==='factura'&&(x.id===fid||(f.path&&x.path===f.path))))await guardarDocs(a,(a.docs||[]).filter(x=>!(x.tipo==='factura'&&(x.id===fid||(f.path&&x.path===f.path)))));
+  await db.collection('facturas').doc(fid).delete();if(f.path)await sb.storage.from('documentos').remove([f.path]).catch(()=>{});note(`Factura ${f.num||''} borrada.`)}
+ catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fdel]');if(t&&$('#fList')?.contains(t))borrarFactura(t,t.dataset.fdel)});
 document.addEventListener('input',e=>{if(!fe)return;const d=e.target.dataset;
  if(d.fc){const v=e.target.value;if(d.fc.startsWith('cli.')){const k=d.fc.slice(4);fe.cli[k]=v;if(k==='nombre'){const c=clientesFac().get(v.trim().toUpperCase());if(c){fe.cli={...c};for(const kk of ['cif','dir1','dir2']){const i=$(`[data-fc="cli.${kk}"]`);if(i)i.value=fe.cli[kk]||''}}}}else{fe[d.fc]=v;if(d.fc==='fecha'&&fe.isNew)verNumFac()}return}
  if(d.fl!=null){fe.lineas[+d.fl][d.flk]=e.target.value;const i=+d.fl,l=fe.lineas[i],t=e.target.closest('.fcl')?.querySelector('.fct b');if(t)t.textContent=eurF(num(String(l.cant??1).replace(',','.'))*num(String(l.base??'').replace(',','.')));$('#fcTot').textContent=eurF(fTotal(fe.lineas))}});
