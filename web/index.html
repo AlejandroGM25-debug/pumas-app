@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-emojis">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-quedada-habitual">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -1337,10 +1337,11 @@ function cvChip(r,i){const e=r.cv||'Confirmado',h=r.hist||[],q=h.find(x=>x.est==
 /* ---- lugar en el mapa: buscador (OpenStreetMap) que guarda un enlace de Google Maps ---- */
 const esMaps=u=>/^https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(u);
 const UBIC=[['quedada','Punto de quedada','Donde nos juntamos antes'],['aparcamiento','Aparcamiento','Donde dejar los coches'],['comienzo','Comienzo del acto','Donde empieza a tocar (si no es el lugar de arriba)']];
+const QUEDADA_DEF={lugar:'Quedada habitual',mapa:'https://maps.app.goo.gl/fnvY4zAWFMoQxQjp9'};
 const mkN=k=>k?'mapa_'+k:'mapa',mkI=(id,k)=>id+(k?'_'+k:'');
 function mapBox(url,k=''){return `<div class="full mapbox"><input type="hidden" name="${mkN(k)}" value="${esc(url)}"><div id="${mkI('mapSel',k)}"></div>${eCua?`<div class="addm"><input id="${mkI('mapQ',k)}" data-mq="${k}" placeholder="Buscar el sitio (ej. Plaza de España) o pegar un enlace de Google Maps" autocomplete="off" aria-label="Buscar en el mapa"><button type="button" class="btn" id="${mkI('mapBtn',k)}" data-mb="${k}">Buscar</button></div><div id="${mkI('mapRes',k)}"></div>`:''}</div>`}
 function ubicBox(o){const u=o.ubic||{},hay=UBIC.some(([k])=>u[k]?.lugar||u[k]?.mapa);if(!eCua&&!hay)return '';
- return `<details class="full ubic"${hay?' open':''}><summary><b>Más ubicaciones</b> <span class="small muted">(opcional: quedada, aparcamiento, comienzo)</span></summary>${UBIC.filter(([k])=>eCua||u[k]?.lugar||u[k]?.mapa).map(([k,t,ph])=>`<div class="ubrow"><label>${t}<input name="ub_${k}" value="${esc(u[k]?.lugar||'')}" placeholder="${esc(ph)}"${eCua?'':' readonly'}></label>${mapBox(u[k]?.mapa||'',k)}</div>`).join('')}</details>`}
+ return `<details class="full ubic"${hay?' open':''}><summary><b>Más ubicaciones</b> <span class="small muted">(opcional: quedada, aparcamiento, comienzo)</span></summary>${UBIC.filter(([k])=>eCua||u[k]?.lugar||u[k]?.mapa).map(([k,t,ph])=>`<div class="ubrow"><label>${t}<input name="ub_${k}" value="${esc(u[k]?.lugar||'')}" placeholder="${esc(ph)}"${eCua?'':' readonly'}></label>${k==='quedada'&&eCua?`<button type="button" class="btn" data-ubdef style="justify-self:start">⭐ Usar la quedada habitual</button>`:''}${mapBox(u[k]?.mapa||'',k)}</div>`).join('')}</details>`}
 function ubicLeer(){const f=$('#frm').elements,r={};for(const [k] of UBIC){const l=(f['ub_'+k]?.value||'').trim(),m=(f[mkN(k)]?.value||'').trim();if(l||m)r[k]={lugar:l,mapa:m}}return r}
 function rMapa(k=''){const el=$('#'+mkI('mapSel',k));if(!el)return;const u=$('#frm').elements[mkN(k)]?.value||'';
  el.innerHTML=u?`<div class="mapok">📍 <b>Ubicación marcada en el mapa</b> · <a href="${esc(u)}" target="_blank" rel="noopener">Abrir en Google Maps</a>${eCua?` · <button type="button" class="lnk" data-mapdel="${k}">Quitar</button>`:''}</div>`:`<p class="small muted" style="margin:0">${eCua?(k?'Sin ubicación en el mapa (opcional).':'Sin ubicación en el mapa. Búscala abajo para que el enlace salga en el mensaje de WhatsApp.'):'Sin ubicación en el mapa.'}</p>`}
@@ -1356,7 +1357,8 @@ async function buscarMapa(k=''){const q=($('#'+mkI('mapQ',k)).value||'').trim(),
  catch(e){box.innerHTML='<p class="small warn">No se pudo buscar. Comprueba la conexión.</p>'}
  btn.disabled=false;btn.textContent='Buscar'}
 let mapRes=[],mapK='';
-document.addEventListener('click',e=>{const t=e.target.closest('[data-mb],[data-mapi],[data-mapdel],[data-cv]');if(!t||!$('#fb').contains(t))return;e.preventDefault();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mb],[data-mapi],[data-mapdel],[data-cv],[data-ubdef]');if(!t||!$('#fb').contains(t))return;e.preventDefault();
+ if(t.dataset.ubdef!==undefined){const f=$('#frm').elements;f.mapa_quedada.value=QUEDADA_DEF.mapa;if(!f.ub_quedada.value.trim())f.ub_quedada.value=QUEDADA_DEF.lugar;rMapa('quedada');return}
  if(t.dataset.mb!==undefined){buscarMapa(t.dataset.mb);return}
  if(t.dataset.mapdel!==undefined){const k=t.dataset.mapdel;$('#frm').elements[mkN(k)].value='';rMapa(k);return}
  if(t.dataset.mapi){const x=mapRes[+t.dataset.mapi],k=t.dataset.mk||'';if(!x||k!==mapK)return;const f=$('#frm').elements,nl=k?f['ub_'+k]:f.lugar;f[mkN(k)].value=`https://www.google.com/maps/search/?api=1&query=${(+x.lat).toFixed(6)},${(+x.lon).toFixed(6)}`;

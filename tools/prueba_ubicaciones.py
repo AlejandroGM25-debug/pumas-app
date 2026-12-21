@@ -40,6 +40,8 @@ with sync_playwright() as pw:
     ver(p.locator('#fb details.ubic').count() == 1 and p.locator('#fb details.ubic[open]').count() == 0, 'sale «Más ubicaciones», cerrado si no hay nada')
     p.click('#fb details.ubic summary')
     ver(p.locator('#fb input[name=ub_quedada]').is_visible() and p.locator('#fb input[name=ub_aparcamiento]').is_visible() and p.locator('#fb input[name=ub_comienzo]').is_visible(), 'al abrirlo: quedada, aparcamiento y comienzo')
+    p.click('#fb [data-ubdef]')
+    ver(p.input_value('#fb input[name=ub_quedada]') == 'Quedada habitual' and 'Ubicación marcada' in p.inner_text('#mapSel_quedada') and p.input_value('#fb input[name=mapa_quedada]') == 'https://maps.app.goo.gl/fnvY4zAWFMoQxQjp9', '«⭐ Usar la quedada habitual» pone el sitio de siempre con su mapa')
     p.fill('#fb input[name=ub_quedada]', 'Bar La Plaza')
     p.fill('#mapQ_quedada', G + 'quedada'); p.press('#mapQ_quedada', 'Enter')
     ver('Ubicación marcada' in p.inner_text('#mapSel_quedada') and 'Ubicación marcada' not in p.inner_text('#mapSel'), 'el enlace de la quedada va solo a la quedada')
