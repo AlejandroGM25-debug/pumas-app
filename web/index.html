@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-adelantos">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-devoluciones">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -320,7 +320,7 @@ const SCHEMA={
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const S={actos:[],musicos:[],movs:[],inv:[],config:[],presupuestos:[],facturas:[],disp:{}};let pptoOk=null,facOk=null;
 let showAllPm=false,db=null,user=null,uid=null,editor=false,canSelf=false,names={},loaded=0,sesion=false;
-const Z={cua:false,tes:false,inv:false,san:false,adm:false};let eCua=false,eTes=false,eSan=false;
+const Z={cua:false,tes:false,inv:false,san:false,adm:false,dev:false};let eCua=false,eTes=false,eSan=false;
 const TESF=new Set(['importe','cobro','gasolina','bote']);
 const gasDeA=(a,mid)=>(a.coches||[]).reduce((s,c)=>s+(c.cmid===mid?num(c.importe):0),0);
 const gasRestoA=a=>Math.max(0,num(a.gasolina)-(a.musicos||[]).reduce((s,m)=>s+gasDeA(a,m),0));
@@ -461,7 +461,7 @@ function openForm(col,id,preset,tab){
  eCua=Z.cua;eTes=Z.tes;eSan=Z.san;editor=col==='actos'?(Z.cua||Z.tes):col==='musicos'?Z.cua:col==='movs'?(o.tipo==='Multa'?Z.san:Z.tes):col==='inv'?Z.inv:col==='config'?Z.tes:false;const keepTab=tab||(open&&open.col===col&&open.id===id?open.tab:null);open={col,id,tab:keepTab};
  $('#dT').textContent=col==='config'?'Saldos del grupo':(id?'':'Nuevo ')+(id&&col==='actos'?actoLbl(o):id&&col==='musicos'?o.nombre:sc.t.toLowerCase().replace(/^./,c=>c.toUpperCase()));
  let h='';
- if(col!=='actos')h=sc.f.map(f=>field(col==='movs'&&f[0]==='tipo'&&!Z.san&&o.tipo!=='Multa'?[f[0],f[1],f[2],f[3],TIPOS_MOV.filter(t=>t!=='Multa')]:f,o[f[0]]??(f[2]==='select'?f[4][0]:''),!editor)).join('');
+ if(col!=='actos')h=sc.f.map(f=>DEVF.has(f[0])&&!Z.dev?field(f,o[f[0]]??(f[2]==='select'?f[4][0]:''),true):field(col==='movs'&&f[0]==='tipo'&&!Z.san&&o.tipo!=='Multa'?[f[0],f[1],f[2],f[3],TIPOS_MOV.filter(t=>t!=='Multa')]:f,o[f[0]]??(f[2]==='select'?f[4][0]:''),!editor)).join('');
  else{
   const fro=k=>k==='estado'?!(eCua||eTes):TESF.has(k)?!eTes:!eCua;
   const fh=k=>{const f=sc.f.find(x=>x[0]===k);return field(f,o[k]??(f[2]==='select'?f[4][0]:''),fro(k))};
@@ -494,7 +494,8 @@ async function save(){
  if(open?.col==='actos'&&$('#frm').elements.tipo?.value==='__nuevo')$('#frm').elements.tipo.value='';if(open?.col==='actos'&&eTes&&!fcobCuadra()){showTab('musicos');note('El cobro repartido no cuadra con el importe del contrato: revisa «Cobrado en».');return}const f=$('#frm');const bad=[...f.elements].find(el=>el.willValidate&&!el.checkValidity());if(bad){const p=bad.closest('.tabp');if(p)showTab(p.dataset.p);bad.reportValidity();return}const {col,id}=open;const o={};
  for(const [k,,t] of SCHEMA[col].f){let v=f.elements[k].value.trim();if(t==='number')v=v===''?null:Number(v.replace(',','.'));o[k]=v}
  if(col==='actos'&&o.cliente)o.cliente=canonDe(clientesCanon(id),o.cliente);if(col==='musicos'&&o.instrumento)o.instrumento=canonDe(instCanon(id),o.instrumento);
- if(col==='movs'){o.pagadoPor=o.tipo==='Gasto'?canonDe(LISTAS.pagadoPor&&listaCanon(LISTAS.pagadoPor()),o.pagadoPor||''):'';if(!o.pagadoPor){o.devEstado='';o.devCuenta='';o.devFecha=''}else if(o.devEstado==='Devuelto'){if(!o.devCuenta){note('Elige desde qué cuenta se le devolvió el dinero.');return}if(!o.devFecha)o.devFecha=TODAY}else{o.devEstado='Pendiente';o.devCuenta='';o.devFecha=''}}
+ if(col==='movs'&&!Z.dev){const ov=id?S.movs.find(x=>x.id===id):null;if(ov?.devEstado==='Devuelto'){for(const k of ['pagadoPor','devEstado','devCuenta','devFecha','importe'])o[k]=ov[k]}}
+ if(col==='movs'&&!(!Z.dev&&id&&S.movs.find(x=>x.id===id)?.devEstado==='Devuelto')){o.pagadoPor=o.tipo==='Gasto'?canonDe(LISTAS.pagadoPor&&listaCanon(LISTAS.pagadoPor()),o.pagadoPor||''):'';if(!o.pagadoPor){o.devEstado='';o.devCuenta='';o.devFecha=''}else if(o.devEstado==='Devuelto'){if(!o.devCuenta){note('Elige desde qué cuenta se le devolvió el dinero.');return}if(!o.devFecha)o.devFecha=TODAY}else{o.devEstado='Pendiente';o.devCuenta='';o.devFecha=''}}
  const old=id?S[col].find(x=>x.id===id):null;const base={};if(old)for(const k in old)if(k!=='id')base[k]=old[k];
  if(col==='actos'&&eTes){delete base.cobros;const ks=Object.keys(fcob);if(ks.length>1)o.cobros=Object.fromEntries(ks.map(k=>[k,Math.round(numE(fcob[k])*100)/100]))}
  const b=$('#save');b.disabled=true;b.textContent='Guardando…';
@@ -1068,7 +1069,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ticket]');
 async function loadNames(){}
 
 /* ---- entrar y salir ---- */
-const ZN={cuadrantes:'Cuadrantes',tesoreria:'Tesorería',inventario:'Inventario',sanciones:'Sanciones',admin:'Admin'};
+const ZN={cuadrantes:'Cuadrantes',tesoreria:'Tesorería',inventario:'Inventario',sanciones:'Sanciones',devoluciones:'Devoluciones',admin:'Admin'};
 function verLogin(){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-login';$('#nav').hidden=true;$('#role').textContent='Sin entrar';
  const m=localStorage.getItem('pumasMail');if(m){$('#lgMail').value=m}}
 const lgMsg=(t,ok)=>{const el=$('#lgMsg');el.textContent=t||'';el.style.color=ok?'var(--ok)':'var(--red)'};
@@ -1392,7 +1393,7 @@ async function arrancar(){
  if(yo)yoGuardado={nombre:yo.nombre||'',zonas:yo.zonas||[]};
  if(ey||!yo){$('#role').textContent='Sin acceso';verLogin();$('#lgF1').hidden=true;$('#lgF2').hidden=true;$('#salir').hidden=false;
   $('#lgTxt').innerHTML=ey?'No se pudo comprobar tu acceso. Revisa la conexión y recarga la página.':`Has entrado como <b>${esc(session.user.email)}</b>, pero ese correo no está en la lista del equipo. Habla con Alejandro Gandía. Para probar con otro correo, pulsa «Salir» arriba.`;return}
- const zs=yo.zonas||[];Z.adm=zs.includes('admin');Z.cua=Z.adm||zs.includes('cuadrantes');Z.tes=Z.adm||zs.includes('tesoreria');Z.inv=Z.adm||zs.includes('inventario');Z.san=zs.includes('sanciones');
+ const zs=yo.zonas||[];Z.adm=zs.includes('admin');Z.cua=Z.adm||zs.includes('cuadrantes');Z.tes=Z.adm||zs.includes('tesoreria');Z.inv=Z.adm||zs.includes('inventario');Z.san=zs.includes('sanciones');Z.dev=Z.adm||zs.includes('devoluciones');
  $('#whoName').textContent=yo.nombre||'';$('#role').textContent=zs.map(z=>ZN[z]||z).join(' · ')||'Consulta';
  sesion=true;$('#nav').hidden=false;$('#v-login').hidden=true;route();
  const timer=setTimeout(()=>{if(!loaded)note('No se pueden cargar los datos todavía. Comprueba la conexión; la app seguirá intentándolo.')},10000);
@@ -1640,14 +1641,15 @@ document.addEventListener('input',e=>{const t=e.target;if(!$('#fb')?.contains(t)
  if(t.name==='importe'&&$('#fcobSum'))$('#fcobSum').innerHTML=fcobSum()});
 
 /* ---- Compras que adelantó alguien de su bolsillo: «Por devolver» ---- */
+const DEVF=new Set(['devEstado','devCuenta','devFecha']);
 const porDevolver=()=>S.movs.filter(m=>m.tipo==='Gasto'&&String(m.pagadoPor||'').trim()&&m.devEstado!=='Devuelto').sort((a,b)=>String(a.fecha).localeCompare(b.fecha));
 const dvSel={};// id del gasto → cuenta elegida para devolver
 function rDev(){const box=$('#devCard');if(!box)return;const L=porDevolver();box.hidden=!L.length;if(!L.length){$('#porDevolver').innerHTML='';return}
  const tot={};for(const m of L){const k=m.pagadoPor.trim();tot[k]=(tot[k]||0)+num(m.importe)}
  $('#devTot').textContent=Object.entries(tot).map(([k,v])=>`${k}: ${eur(v)}`).join(' · ');
- $('#porDevolver').innerHTML=L.map(m=>{const c=dvSel[m.id];return `<div class="pc"><button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto;border:0;padding-bottom:4px" data-open="movs:${esc(m.id)}"><span><span class="t">${esc(m.concepto||'Compra')}</span><br><span class="small muted">${esc(fdmy(m.fecha))} · lo pagó <b style="color:var(--ink)">${esc(m.pagadoPor)}</b>${m.proveedor?' · '+esc(m.proveedor):''}</span></span><span class="num"><b>${eur(m.importe)}</b></span></button>${editor?`<div class="cob"><span class="small muted">Devolver desde:</span>${CUENTAS.map(k=>`<button type="button" class="chip2" data-dvsel="${esc(m.id)}|${k}" aria-pressed="${c===k}">${c===k?'✓ ':''}${k}</button>`).join('')}</div>${c?`<div class="cbok"><span class="small">Se apunta que a <b>${esc(m.pagadoPor)}</b> se le devuelven <b>${eur(m.importe)}</b> desde <b>${esc(c)}</b>.</span><span class="cbbt"><button type="button" class="btn ghost" data-dvclr="${esc(m.id)}">Cancelar</button><button type="button" class="btn pri" data-dvok="${esc(m.id)}">Confirmar devolución</button></span></div>`:''}`:''}</div>`}).join('')}
+ $('#porDevolver').innerHTML=L.map(m=>{const c=dvSel[m.id];return `<div class="pc"><button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto;border:0;padding-bottom:4px" data-open="movs:${esc(m.id)}"><span><span class="t">${esc(m.concepto||'Compra')}</span><br><span class="small muted">${esc(fdmy(m.fecha))} · lo pagó <b style="color:var(--ink)">${esc(m.pagadoPor)}</b>${m.proveedor?' · '+esc(m.proveedor):''}</span></span><span class="num"><b>${eur(m.importe)}</b></span></button>${Z.dev?`<div class="cob"><span class="small muted">Devolver desde:</span>${CUENTAS.map(k=>`<button type="button" class="chip2" data-dvsel="${esc(m.id)}|${k}" aria-pressed="${c===k}">${c===k?'✓ ':''}${k}</button>`).join('')}</div>${c?`<div class="cbok"><span class="small">Se apunta que a <b>${esc(m.pagadoPor)}</b> se le devuelven <b>${eur(m.importe)}</b> desde <b>${esc(c)}</b>.</span><span class="cbbt"><button type="button" class="btn ghost" data-dvclr="${esc(m.id)}">Cancelar</button><button type="button" class="btn pri" data-dvok="${esc(m.id)}">Confirmar devolución</button></span></div>`:''}`:'<p class="small muted" style="margin:0 0 6px">La devolución la marcan Roberto, Vicente o Alejandro Gandía.</p>'}</div>`}).join('')}
 async function guardarMov(m){const {id,...r}=m;await db.collection('movs').doc(id).set({...r,upd:Date.now()})}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-dvsel],[data-dvok],[data-dvclr]');if(!t||!$('#v-tesoreria').contains(t)||!Z.tes)return;const d=t.dataset;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-dvsel],[data-dvok],[data-dvclr]');if(!t||!$('#v-tesoreria').contains(t)||!Z.dev)return;const d=t.dataset;
  if(d.dvsel){const [id,k]=d.dvsel.split('|');dvSel[id]=dvSel[id]===k?undefined:k;rDev();return}
  if(d.dvclr){delete dvSel[d.dvclr];rDev();return}
  if(d.dvok){const m=S.movs.find(x=>x.id===d.dvok),k=dvSel[d.dvok];if(!m||!k)return;const prev={...m};t.disabled=true;t.textContent='Guardando…';

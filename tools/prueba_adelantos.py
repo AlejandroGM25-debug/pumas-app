@@ -35,7 +35,7 @@ movs = lambda p: p.evaluate("window.__DB.movs.map(r=>({...r.data,id:r.id}))")
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(service_workers='block', viewport={'width': 1200, 'height': 900})
-    ctx.add_init_script(f'window.__SEED={json.dumps(SEED)};window.__ZONAS=["tesoreria"];try{{localStorage.clear()}}catch(e){{}}')
+    ctx.add_init_script(f'window.__SEED={json.dumps(SEED)};window.__ZONAS=["tesoreria","devoluciones"];try{{localStorage.clear()}}catch(e){{}}')
     ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
     ctx.route('**/supabase-js@*/**', lambda r: r.fulfill(body=MOCK, content_type='text/javascript'))
     p = ctx.new_page(); errores = []
@@ -81,6 +81,31 @@ with sync_playwright() as pw:
     ver(not c['pagadoPor'] and not c['devEstado'] and saldos(p)['Cajamar'] == 950, 'una compra que paga el grupo funciona como siempre')
     p.click('[data-tseg="res"]')
     ver('50' in p.inner_text('#kpis'), 'en el resumen del año, las dos compras cuentan como gasto del grupo (50 €)')
+    ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
+    b.close()
+
+    print('Tesorería sin «Devoluciones» (por ejemplo, Antonio)')
+    seed = dict(SEED); seed['movs'] = [
+        {'id': 'p1', 'fecha': '2026-12-20', 'tipo': 'Gasto', 'concepto': 'Pendiente', 'importe': 30, 'cuenta': 'Efectivo', 'pagadoPor': 'Vicente Calpena', 'devEstado': 'Pendiente'},
+        {'id': 'd1', 'fecha': '2026-12-19', 'tipo': 'Gasto', 'concepto': 'Devuelta', 'importe': 20, 'cuenta': 'Efectivo', 'pagadoPor': 'Vicente Calpena', 'devEstado': 'Devuelto', 'devCuenta': 'Cajamar', 'devFecha': '2026-12-20'}]
+    b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = b.new_context(service_workers='block', viewport={'width': 1200, 'height': 900})
+    ctx.add_init_script(f'window.__SEED={json.dumps(seed)};window.__ZONAS=["tesoreria"];try{{localStorage.clear()}}catch(e){{}}')
+    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
+    ctx.route('**/supabase-js@*/**', lambda r: r.fulfill(body=MOCK, content_type='text/javascript'))
+    p = ctx.new_page(); errores = []
+    p.on('pageerror', lambda e: errores.append(str(e)))
+    p.goto(URL + '#tesoreria'); p.wait_for_selector('#devCard:not([hidden])')
+    ver(p.locator('#porDevolver [data-dvsel]').count() == 0 and 'la marcan Roberto, Vicente' in p.inner_text('#porDevolver'), 've la lista «Por devolver» pero no los botones de devolver')
+    p.click('.quick [data-tipo="Gasto"]'); p.fill('#fb input[name=concepto]', 'Ticket nuevo'); p.fill('#fb input[name=importe]', '15'); p.fill('#fb input[name=pagadoPor]', 'Antonio Asensi')
+    ver(p.locator('#fb select[name=devEstado]').is_disabled(), 'puede apuntar quién lo pagó, pero no cambiar el estado de la devolución')
+    p.click('#save'); p.wait_for_selector('#dlg', state='hidden'); p.wait_for_timeout(200)
+    n = [x for x in movs(p) if x['concepto'] == 'Ticket nuevo'][0]
+    ver(n['pagadoPor'] == 'Antonio Asensi' and n['devEstado'] == 'Pendiente', 'la compra queda pendiente de devolver')
+    p.click('[data-tseg="movs"]'); p.click('#mBody [data-open="movs:d1"]'); p.wait_for_selector('#dlg[open]')
+    p.fill('#fb textarea[name=notas]', 'nota nueva'); p.click('#save'); p.wait_for_selector('#dlg', state='hidden'); p.wait_for_timeout(200)
+    d = [x for x in movs(p) if x['id'] == 'd1'][0]
+    ver(d['notas'] == 'nota nueva' and d['devEstado'] == 'Devuelto' and d['devCuenta'] == 'Cajamar', 'en una compra ya devuelta puede cambiar la nota, y la devolución se queda como estaba')
     ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
     b.close()
 srv.shutdown()
