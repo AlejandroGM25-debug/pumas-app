@@ -43,3 +43,19 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 ## Alojamiento: Cloudflare Pages (desde el 18 de diciembre de 2026)
 - El proyecto de Cloudflare Pages está conectado al repositorio de GitHub: rama `main`, sin comando de compilación y carpeta de salida `web`. La regla de caché del service worker va en `web/_headers`.
 - Se dejó Netlify porque en su plan gratis cada publicación cuesta 15 de los 300 créditos del mes, y al gastarlos pausa la web.
+
+## Reuniones (desde el 22 de diciembre de 2026)
+- **Dónde y quién:** pestaña «Reuniones», con las actas ordenadas por fecha, filtro por año y buscador. Las crea y edita toda la directiva, es decir, cualquiera que entra en la app (decidido por Alejandro).
+- **Datos:** tabla `reuniones` (`supabase/10-reuniones.sql`).
+- **Contenido del acta:**
+  - Fecha, hora, tipo y lugar.
+  - Asistentes, marcados de los músicos activos, e invitados.
+  - Orden del día: por cada punto, lo que se habló, lo que se acordó y la votación.
+  - Plan de acción: acción, responsable, fecha límite y estado.
+  - Próxima reunión.
+- **Estado:** Borrador o Cerrada; un acta cerrada se puede reabrir.
+- **Otras funciones:**
+  - «Copiar orden del día» para WhatsApp.
+  - PDF del acta.
+  - Tarjeta de tareas pendientes de todas las actas.
+- **Avisos:** el responsable de una tarea recibe aviso en la campanita y en el móvil (función `avisos`). Se le reconoce porque su nombre coincide con el que está escrito como responsable.
