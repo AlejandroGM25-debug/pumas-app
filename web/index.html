@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-coches">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-tipos">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -186,6 +186,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:70;width:min(620px,calc(100% - 20px));display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#aviso[hidden]{display:none}#aviso span{flex:1;font-size:15px}#aviso .btn{background:var(--gold);border-color:var(--gold);color:#1f1b1a;flex:none}#aviso .x{color:var(--bg);flex:none}body.conBarra #aviso{bottom:110px}
 .ccpar{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:6px;align-items:end;margin-top:8px}.ccpar label{font-size:13px;color:var(--mut);display:grid;gap:2px}.ccpar input{min-height:38px}
 .ccpx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.ccpx select{flex:1 1 160px;min-height:36px;padding:4px 8px;font-size:15px}
+.tpb{background:var(--goldsoft);color:var(--golddk)}.tiponew{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tiponew[hidden]{display:none}.tiponew .ck{flex-direction:row!important;align-items:center;gap:8px;color:var(--ink)!important;font-weight:500!important}.tiponew .ck input{width:22px;min-height:22px}.tnl{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -355,10 +356,10 @@ const PUE_ALIAS={'monforte del cid':'monforte','crevillent':'crevillente','hondo
 const pueKey=p=>{const k=String(p||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();return PUE_ALIAS[k]||k};
 const openFolds=new Set();
 function cuaCard(a){const d=pd(a.fecha),n=(a.musicos||[]).length,ins={};for(const mid of a.musicos||[]){const i=(a.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'Otros').trim();ins[i]=(ins[i]||0)+1}
-  const cars=(a.coches||[]).filter(c=>c.conductor||c.cmid).length,fut=a.fecha>=TODAY,enC=new Set([...(a.coches||[]).flatMap(c=>[c.cmid,...(c.pax||[])]),...(a.yaAlli||[])].filter(Boolean)),usaPax=(a.coches||[]).some(c=>(c.pax||[]).length)||(a.yaAlli||[]).length>0,sinC=usaPax?(a.musicos||[]).filter(m=>!enC.has(m)).length:0;
-  const row=(l,v,w)=>`<div class="kv"><span>${l}</span>${v?`<b>${v}</b>`:`<b class="${fut?'warn':'muted'}">${w}</b>`}</div>`;
-  return `<article class="cqc"><button type="button" class="pa" style="border:0;padding:0" data-open="actos:${esc(a.id)}"><span class="d">${d.getDate()}<small>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</small></span><span><span class="t">${esc(a.titulo||a.pueblo||'Acto')}</span><br><span class="small muted">${esc([a.pueblo,a.llegada?'llegada '+a.llegada:a.hora].filter(Boolean).join(' · '))}</span><br><span class="badge st-${esc(a.estado||'Pendiente')}">${esc(a.estado||'Pendiente')}</span></span></button>
-  ${row('Músicos',n?n+' · '+esc(Object.entries(ins).map(([i,c])=>c+' '+i).join(', ')):'','Sin músicos todavía')}${(()=>{const cv=Object.entries(a.conv||{}),p=cv.filter(([m,x])=>x.est==='Pendiente'&&(a.musicos||[]).includes(m)).length,no=cv.filter(([,x])=>x.est==='No puede').length;return p||no?`<div class="kv"><span>Respuestas</span><b class="${p&&fut?'warn':''}">${[p?p+' sin contestar':'',no?no+' no puede'+(no===1?'':'n'):''].filter(Boolean).join(' · ')}</b></div>`:''})()}${row('Uniforme',esc([a.uniforme,a.indicaciones].filter(Boolean).join('. ')),'Falta decidir')}${row('Coches',cars?cars+' coche'+(cars===1?'':'s')+(sinC?` · <span class="${fut?'warn':''}">${sinC} sin coche</span>`:''):'','Sin coches')}${(a.docs||[]).some(d=>d.num)?`<div class="kv"><span>Docs</span><b>${esc((a.docs||[]).filter(d=>d.num&&d.tipo!=='firmado').map(d=>(d.tipo==='presupuesto'?'Ppto. ':'')+d.num+((a.docs||[]).some(x=>x.tipo==='firmado'&&x.num===d.num)?' ✓ firmado':'')).join(' · '))}</b></div>`:''}
+  const act=esActuacion(a),cars=(a.coches||[]).filter(c=>c.conductor||c.cmid).length,fut=a.fecha>=TODAY,enC=new Set([...(a.coches||[]).flatMap(c=>[c.cmid,...(c.pax||[])]),...(a.yaAlli||[])].filter(Boolean)),usaPax=(a.coches||[]).some(c=>(c.pax||[]).length)||(a.yaAlli||[]).length>0,sinC=usaPax?(a.musicos||[]).filter(m=>!enC.has(m)).length:0;
+  const row=(l,v,w)=>!v&&!act?'':`<div class="kv"><span>${l}</span>${v?`<b>${v}</b>`:`<b class="${fut?'warn':'muted'}">${w}</b>`}</div>`;
+  return `<article class="cqc"><button type="button" class="pa" style="border:0;padding:0" data-open="actos:${esc(a.id)}"><span class="d">${d.getDate()}<small>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</small></span><span><span class="t">${esc(a.titulo||a.pueblo||'Acto')}</span><br><span class="small muted">${esc([a.pueblo,a.llegada?'llegada '+a.llegada:a.hora].filter(Boolean).join(' · '))}</span><br><span class="badge st-${esc(a.estado||'Pendiente')}">${esc(a.estado||'Pendiente')}</span>${act?'':` <span class="badge tpb">${esc(a.tipo)}</span>`}</span></button>
+  ${row('Músicos',n?n+' · '+esc(Object.entries(ins).map(([i,c])=>c+' '+i).join(', ')):'','Sin músicos todavía')}${(()=>{const cv=Object.entries(a.conv||{}),p=cv.filter(([m,x])=>x.est==='Pendiente'&&(a.musicos||[]).includes(m)).length,no=cv.filter(([,x])=>x.est==='No puede').length;return p||no?`<div class="kv"><span>Respuestas</span><b class="${p&&fut?'warn':''}">${[p?p+' sin contestar':'',no?no+' no puede'+(no===1?'':'n'):''].filter(Boolean).join(' · ')}</b></div>`:''})()}${row('Uniforme',esc([a.uniforme,a.indicaciones].filter(Boolean).join('. ')),'Falta decidir')}${row('Coches',cars?cars+' coche'+(cars===1?'':'s')+(sinC?` · <span class="${fut?'warn':''}">${sinC} sin coche</span>`:''):'','Sin coches')}${(a.docs||[]).some(d=>d.num)?`<div class="kv"><span>Docs</span><b>${esc((a.docs||[]).filter(d=>d.num&&d.tipo!=='firmado').map(d=>docNom(d,a.pueblo)+((a.docs||[]).some(x=>x.tipo==='firmado'&&x.num===d.num)?' ✓ firmado':'')).join(' · '))}</b></div>`:''}
   <div class="acts"><button type="button" class="btn${editor?' pri':''}" data-open="actos:${esc(a.id)}:musicos">${editor?'Editar cuadrante':'Ver cuadrante'}</button><button type="button" class="btn" data-wacard="${esc(a.id)}">Copiar WhatsApp</button></div></article>`}
 function cuaGroups(L){const by={};for(const a of L){const k=pueKey(a.pueblo);if(!k){(by['#'+a.id]=[]).push(a);continue}(by[k]??=[]).push(a)}
  const items=[];for(const [k,arr] of Object.entries(by)){arr.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));let g=null;
@@ -372,7 +373,7 @@ function rCua(){const f=$('#cuF').value,q=$('#cuq').value.trim().toLowerCase();
  const nf=items.filter(g=>g.acts.length>1).length;
  $('#cuInfo').textContent=loaded?`${L.length} acto${L.length===1?'':'s'}${nf?` · los de un mismo pueblo en pocos días van juntos en una carpeta`:''}${tot>50?' · usa el buscador para ver más':''}`:'';
  $('#cuList').innerHTML=items.length?items.map(g=>{if(g.acts.length===1)return cuaCard(g.acts[0]);
-  const op=openFolds.has(g.id)||!!q,fut=g.d2>=TODAY,pend=g.acts.filter(a=>!(a.musicos||[]).length||!a.uniforme||!(a.coches||[]).some(c=>c.conductor)).length,last=g.acts[g.acts.length-1];
+  const op=openFolds.has(g.id)||!!q,fut=g.d2>=TODAY,pend=g.acts.filter(a=>esActuacion(a)&&(!(a.musicos||[]).length||!a.uniforme||!(a.coches||[]).some(c=>c.conductor))).length,last=g.acts[g.acts.length-1];
   return `<section class="fold${op?' open':''}" data-fid="${esc(g.id)}"><div class="fh"><button type="button" class="fbtn" data-fold="${esc(g.id)}" aria-expanded="${op}"><span class="fic" aria-hidden="true"></span><span><span class="t">${esc(g.name)}</span><br><span class="small muted">${g.acts.length} actos · ${rango(g.d1,g.d2)}</span>${fut&&pend?`<br><span class="small warn">${pend} acto${pend>1?'s':''} sin terminar</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>
    <div class="facts"><button type="button" class="btn" data-wafold="${esc(g.id)}">Copiar todos WhatsApp</button>${editor?`<button type="button" class="btn" data-new="actos" data-pueblo="${esc(last.pueblo)}" data-fecha="${esc(last.fecha)}">+ Acto aquí</button>`:''}</div></div>
    ${op?`<div class="cqlist fin">${g.acts.map(cuaCard).join('')}</div>`:`<div class="fmini">${g.acts.map(a=>{const d=pd(a.fecha);return `<button type="button" class="fm" data-open="actos:${esc(a.id)}:musicos"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}</b> ${esc(a.titulo||'Acto')}</button>`}).join('')}</div>`}</section>`}).join(''):`<p class="muted">${loaded?(f==='prox'?'No hay actos próximos. '+(editor?'Crea uno con «+ Nuevo cuadrante».':''):'Nada que mostrar.'):'Cargando…'}</p>`;
@@ -380,7 +381,7 @@ function rCua(){const f=$('#cuF').value,q=$('#cuq').value.trim().toLowerCase();
  window.__cuaItems=items}
 let tSeg='pend';
 function musStats(y){const st={};for(const m of S.musicos)st[m.id]={n:0,p:0,mu:0,mc:0,am:0,ro:0};
- for(const a of S.actos){if(yr(a.fecha)!==y||a.estado==='Cancelado')continue;for(const id of a.musicos||[])if(st[id]){st[id].n++;st[id].p+=num(a.pagos?.[id])}}
+ for(const a of S.actos){if(yr(a.fecha)!==y||a.estado==='Cancelado'||!esActuacion(a))continue;for(const id of a.musicos||[])if(st[id]){st[id].n++;st[id].p+=num(a.pagos?.[id])}}
  for(const m of S.movs)if(st[m.musico]&&yr(m.fecha)===y){if(m.tipo==='Pago a músico')st[m.musico].p+=num(m.importe);if(m.tipo==='Multa'){st[m.musico].mu+=num(m.importe);st[m.musico].mc++;const k=tarjeta(m);if(k)st[m.musico][k]++}}
  return st}
 function rPl(){const y=$('#plYear').value,q=$('#plq').value.trim().toLowerCase(),st=musStats(y);
@@ -390,7 +391,7 @@ function rPl(){const y=$('#plYear').value,q=$('#plq').value.trim().toLowerCase()
   return `<tr data-open="musicos:${esc(m.id)}"><td><b>${esc(m.nombre)}</b></td><td>${esc(m.instrumento)}</td><td>${esc(m.telefono)}</td><td class="num">${s.n||''}</td><td>${m.activo==='Baja'?'<span class="badge st-Cancelado">Baja</span>':'<span class="badge st-Cobrado">Activo</span>'}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${loaded?(S.musicos.length?'Nadie coincide con la búsqueda.':'Aún no hay músicos. '+(editor?'Añade el primero con «+ Músico».':'')):'Cargando…'}</td></tr>`}
 
 function rTes(){rFac();rCob();const y=$('#tYear').value;
- const ac=S.actos.filter(a=>yr(a.fecha)===y&&a.estado!=='Cancelado'),mv=S.movs.filter(m=>yr(m.fecha)===y);
+ const ac=S.actos.filter(a=>yr(a.fecha)===y&&a.estado!=='Cancelado'&&esActuacion(a)),mv=S.movs.filter(m=>yr(m.fecha)===y);
  const sum=(arr,f)=>arr.reduce((s,x)=>s+num(f(x)),0);
  const vol=sum(ac,a=>a.importe),cob=sum(ac.filter(a=>a.estado==='Cobrado'),a=>a.importe),bote=sum(ac,a=>a.bote);
  const gas=sum(mv.filter(m=>m.tipo==='Gasto'),m=>m.importe),ing=sum(mv.filter(m=>m.tipo==='Ingreso extra'),m=>m.importe),mul=sum(mv.filter(m=>m.tipo==='Multa'),m=>m.importe);
@@ -400,9 +401,9 @@ function rTes(){rFac();rCob();const y=$('#tYear').value;
  const cats={};for(const m of mv)if(m.tipo==='Gasto')cats[m.categoria||'Otros']=(cats[m.categoria||'Otros']||0)+num(m.importe);
  const cmax=Math.max(1,...Object.values(cats));
  $('#gcat').innerHTML=Object.keys(cats).length?Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="row"><span>${esc(c)}</span><span class="track"><i style="width:${(v/cmax*100).toFixed(1)}%"></i></span><span class="num" style="text-align:right">${eur(v)}</span></div>`).join(''):'<p class="muted">Sin gastos este año.</p>';
- const pc=S.actos.filter(a=>a.estado!=='Cancelado'&&a.estado!=='Cobrado'&&a.fecha<=TODAY&&num(a.importe)>0).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const pc=S.actos.filter(a=>esActuacion(a)&&a.estado!=='Cancelado'&&a.estado!=='Cobrado'&&a.fecha<=TODAY&&num(a.importe)>0).sort((a,b)=>a.fecha.localeCompare(b.fecha));
  rSaldos();
- const pp=S.actos.filter(a=>a.estado!=='Cancelado'&&a.fecha<=TODAY&&(a.musicos||[]).length&&(a.musicos||[]).some(mid=>estDe(a,mid)!=='Pagado')).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const pp=S.actos.filter(a=>esActuacion(a)&&a.estado!=='Cancelado'&&a.fecha<=TODAY&&(a.musicos||[]).length&&(a.musicos||[]).some(mid=>estDe(a,mid)!=='Pagado')).sort((a,b)=>a.fecha.localeCompare(b.fecha));
  $('#porPagar').innerHTML=pp.length?pp.map(a=>{const c={};let pend=0;for(const mid of a.musicos){const e=estDe(a,mid);c[e]=(c[e]||0)+1;if(e!=='Pagado')pend+=num(a.pagos?.[mid])-multaDe(a.id,mid)+gasDeA(a,mid)}return `<button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto" data-open="actos:${esc(a.id)}:musicos"><span><span class="t">${esc(actoLbl(a))}</span><br><span class="small muted">${c['No pagado']?c['No pagado']+' sin pagar':''}${c['No pagado']&&c['Sobre hecho']?' · ':''}${c['Sobre hecho']?c['Sobre hecho']+' con sobre hecho':''}</span></span><span class="num"><b>${eur(pend)}</b></span></button>`}).join(''):'<p class="muted">Todos los músicos están pagados.</p>';
  const lc=S.inv.filter(i=>i.comprar==='Sí').sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
  $('#compra').innerHTML=lc.length?lc.map(i=>`<button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto" data-open="inv:${esc(i.id)}"><span><span class="t">${esc(i.nombre)}</span><br><span class="small muted">${esc([i.estado,i.notas].filter(Boolean).join(' · '))}</span></span><span class="small muted">${esc(i.categoria||'')}</span></button>`).join(''):'<p class="muted">No hay nada marcado para comprar.</p>';
@@ -414,7 +415,7 @@ function rTes(){rFac();rCob();const y=$('#tYear').value;
  const f=$('#mFilt').value;const list=mv.filter(m=>!f||m.tipo===f).sort((a,b)=>b.fecha.localeCompare(a.fecha));
  $('#mBody').innerHTML=list.length?list.map(m=>{const neg=m.tipo==='Gasto'||m.tipo==='Pago a músico';return `<tr data-open="movs:${esc(m.id)}"><td style="white-space:nowrap">${esc(m.fecha)}</td><td>${m.tipo==='Multa'&&tarjeta(m)?`<span class="badge tjb-${tarjeta(m)}"><i class="tj tj-${tarjeta(m)}"></i>${TJ[tarjeta(m)]}</span>`:`<span class="badge ${m.tipo==='Gasto'?'st-Pendiente':m.tipo==='Multa'?'st-Confirmado':m.tipo==='Ingreso extra'?'st-Cobrado':'st-Cancelado'}" style="text-decoration:none">${esc(m.tipo)}</span>`}</td><td>${esc(m.concepto)}${m.categoria&&m.tipo==='Gasto'?`<br><span class="small muted">${esc(m.categoria)}</span>`:''}</td><td>${esc(m.proveedor||mname(m.musico))}</td><td>${esc(m.tipo==='Traspaso'?`${m.cuenta||''} → ${m.destino||''}`:m.tipo==='Multa'?'':m.cuenta||'')}</td><td>${m.ticket?`<a href="#" data-ticket="${esc(m.ticket)}">Ver</a>`:''}</td><td class="num">${neg?'−':''}${eur(m.importe)}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${loaded?'Sin movimientos.':'Cargando…'}</td></tr>`}
 function saldos(){const c=S.config.find(x=>x.id==='saldos');if(!c)return null;const F=c.fecha||'',b={};for(const k of CUENTAS)b[k]=num(c[k]);let sobres=0;
- for(const a of S.actos){if(!a.fecha||a.fecha<F||a.estado==='Cancelado')continue;
+ for(const a of S.actos){if(!a.fecha||a.fecha<F||a.estado==='Cancelado'||!esActuacion(a))continue;
   if(a.estado==='Cobrado')for(const [k,v] of Object.entries(repCobro(a)))b[k]+=v;
   if(a.estPago){for(const mid of a.musicos||[]){const neto=num(a.pagos?.[mid])-multaDe(a.id,mid)+gasDeA(a,mid),e=a.estPago[mid];if(e==='Pagado')b.Efectivo-=neto;else if(e==='Sobre hecho')sobres+=neto}
   if((a.musicos||[]).length&&(a.musicos||[]).every(mid=>a.estPago[mid]==='Pagado'))b.Efectivo-=gasRestoA(a)}}
@@ -438,6 +439,7 @@ const AV={si:'Voy',duda:'Duda',no:'No puedo'};
 let open=null;
 function field([k,l,t,req,opts],v,ro){const dis=ro?' disabled':'',rq=req?' required':'',full=t==='textarea'||t==='file'?' full':'';
  let inp;
+ if(t==='select'&&k==='tipo'&&opts===TIPOS_ACTO)return tipoField(v,ro);
  if(t==='select')inp=`<select name="${k}"${dis}>${opts.map(o=>`<option value="${esc(o)}"${o===(v??'')?' selected':''}>${esc(o||'—')}</option>`).join('')}</select>`;
  else if(t==='musico')inp=`<select name="${k}"${dis}><option value="">${k==='quien'?'Almacén':'—'}</option>${[...S.musicos].sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(m=>`<option value="${esc(m.id)}"${m.id===v?' selected':''}>${esc(m.nombre)}</option>`).join('')}</select>`;
  else if(t==='acto')inp=`<select name="${k}"${dis}><option value="">—</option>${[...S.actos].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(a=>`<option value="${esc(a.id)}"${a.id===v?' selected':''}>${esc(actoLbl(a))}</option>`).join('')}</select>`;
@@ -481,7 +483,7 @@ function openForm(col,id,preset,tab){
 }
 function closeForm(){$('#dlg').close();open=null}
 async function save(){
- const f=$('#frm');const bad=[...f.elements].find(el=>el.willValidate&&!el.checkValidity());if(bad){const p=bad.closest('.tabp');if(p)showTab(p.dataset.p);bad.reportValidity();return}const {col,id}=open;const o={};
+ if(open?.col==='actos'&&$('#frm').elements.tipo?.value==='__nuevo')$('#frm').elements.tipo.value='';const f=$('#frm');const bad=[...f.elements].find(el=>el.willValidate&&!el.checkValidity());if(bad){const p=bad.closest('.tabp');if(p)showTab(p.dataset.p);bad.reportValidity();return}const {col,id}=open;const o={};
  for(const [k,,t] of SCHEMA[col].f){let v=f.elements[k].value.trim();if(t==='number')v=v===''?null:Number(v.replace(',','.'));o[k]=v}
  if(col==='actos'&&o.cliente)o.cliente=canonDe(clientesCanon(id),o.cliente);if(col==='musicos'&&o.instrumento)o.instrumento=canonDe(instCanon(id),o.instrumento);
  const old=id?S[col].find(x=>x.id===id):null;const base={};if(old)for(const k in old)if(k!=='id')base[k]=old[k];
@@ -718,8 +720,8 @@ const filaDe=a=>({fecha:a.fecha||'',franja:franjaDe(a.hora),evento:`${a.titulo||
 const limpioNombre=s=>String(s||'').normalize('NFD').replace(/([nN])̃/g,'$1').replace(/[̀-ͯ]/g,'').replace(//g,'̃').normalize('NFC').replace(/[()"“”«»'’/\\:*?<>|#%&{}$!@+=`^~[\]]/g,' ').replace(/\s+/g,' ').trim().toUpperCase();
 let ed=null,dArm=null;
 
-function docRow(d){const nm=esc(d.nombre||'');
- return `<div class="drow"><div style="min-width:0"><b>${esc(DOC_T[d.tipo]||'Documento')}${d.num?' · '+esc(d.num):''}</b><br><span class="small muted" style="word-break:break-word">${nm}${d.fecha?' · '+esc(d.fecha.split('-').reverse().join('/')):''}${d.por?' · '+esc(d.por):''}</span></div>
+function docRow(d,a){const nm=esc(d.nombre||'');
+ return `<div class="drow"><div style="min-width:0"><b>${esc(d.num?docNom(d,a?.pueblo):(DOC_T[d.tipo]||'Documento'))}</b><br><span class="small muted" style="word-break:break-word">${nm}${d.fecha?' · '+esc(d.fecha.split('-').reverse().join('/')):''}${d.por?' · '+esc(d.por):''}</span></div>
  <div class="dbtns"><button type="button" class="btn" data-dver="${esc(d.id)}">Ver</button><button type="button" class="btn" data-ddes="${esc(d.id)}">Descargar</button>${puedeDocs()&&(d.tipo==='presupuesto'||d.tipo==='contrato')?`<button type="button" class="btn" data-dedit="${esc(d.id)}">Editar</button>`:''}${puedeDocs()&&d.tipo!=='factura'?`<button type="button" class="btn ghost" data-ddel="${esc(d.id)}" style="color:var(--red)">Borrar</button>`:''}</div></div>`}
 function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')return;
  const a=open.id&&S.actos.find(x=>x.id===open.id);
@@ -729,7 +731,7 @@ function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')retu
  const g=agr(),falta=!g.cif||!g.presidente||!g.nifPresidente;
  box.innerHTML=`<h3>Presupuestos y contratos</h3>
   ${falta&&puedeDocs()?`<p class="note" style="margin:8px 0">Para los contratos faltan los datos de la agrupación (CIF y presidente). ${Z.adm?'<button type="button" class="btn" data-agr style="margin-left:6px">Completar datos</button>':'Avisa a Alejandro Gandía.'}</p>`:''}
-  ${ds.length?`<div class="dl">${ds.map(docRow).join('')}</div>`:'<p class="muted small" style="margin:6px 0">Este acto todavía no tiene documentos.</p>'}
+  ${ds.length?`<div class="dl">${ds.map(d=>docRow(d,a)).join('')}</div>`:'<p class="muted small" style="margin:6px 0">Este acto todavía no tiene documentos.</p>'}
   ${puedeDocs()?`<div class="dacts"><button type="button" class="btn pri" data-dnew="presupuesto">+ Presupuesto</button><button type="button" class="btn pri" data-dnew="contrato">+ Contrato</button><button type="button" class="btn pri" data-fnew="${esc(a.id)}">+ Factura</button>
    <label class="btn" style="display:inline-flex;align-items:center">Adjuntar contrato firmado<input type="file" hidden data-dup="firmado" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label>
    <label class="btn" style="display:inline-flex;align-items:center">Adjuntar otro documento<input type="file" hidden data-dup="otro" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label></div>
@@ -1242,7 +1244,7 @@ function pCard(r){const d=pPpto(r),D=d?.datos||{},pe=puedeDocs(),h=r.hist||[],en
   :r.estado==='Borrador'?'<b class="warn">Sin enviar todavía</b>':fin?`Rechazado el ${fdmy(new Date(fin.fecha).toISOString())}`:'';
  return `<div class="card pcard"><div class="pch"><b>${esc(r.titulo||'Sin nombre')}</b><span class="badge ${P_CLS[r.estado]||''}">${P_TXT[r.estado]||esc(r.estado)}</span></div>
   <div class="small">${esc(r.pueblo||'')}${r.cliente?' · '+esc(r.cliente):''}${r.contacto?` · <span class="muted">${esc(r.contacto)}</span>`:''}</div>
-  <div class="small muted">${d?'Presupuesto '+esc(d.num)+' · ':''}${fechas.length?fechas.map(fdmy).join(', '):'sin fecha'}${D.total?` · <b style="color:var(--ink)">${eur(D.total)}</b>`:''}</div>
+  <div class="small muted">${d?esc(docNom(d,r.pueblo))+' · ':''}${fechas.length?fechas.map(fdmy).join(', '):'sin fecha'}${D.total?` · <b style="color:var(--ink)">${eur(D.total)}</b>`:''}</div>
   <div class="small" style="margin-top:4px">${linea}</div><div class="dbtns" style="margin-top:8px">${acc}</div></div>`}
 // aceptar: crea en la app un acto confirmado por cada fecha del presupuesto
 let pAc=null;
@@ -1304,7 +1306,7 @@ function rDocsTodos(){const L=$('#dList');if(!L)return;
   const tt=xs.map(x=>num(x.d.datos?.total)).filter(v=>v>0),rng=tt.length?(Math.min(...tt)===Math.max(...tt)?eur(tt[0]):`de ${eur(Math.min(...tt))} a ${eur(Math.max(...tt))}`):'';
   return `<div class="card dgrp"><h3>${esc(p)} <span class="small muted" style="font-weight:400">· ${xs.length} documento${xs.length===1?'':'s'}${rng?' · '+rng:''}</span></h3>${xs.map(({a,d})=>{
    const D=d.datos||{},fir=d.tipo==='contrato'?(a.docs||[]).find(x=>x.tipo==='firmado'):null,filas=(D.filas||[]).map(filaTxt).filter(Boolean);
-   return `<div class="drow dall"><div style="min-width:0;flex:1 1 260px"><b>${esc(DOC_T[d.tipo])}${d.num?' '+esc(d.num):''}</b> <span class="badge ${a.pp?P_CLS[a.pp.estado]:'st-'+esc(a.estado||'Pendiente')}">${a.pp?'Presupuesto '+P_TXT[a.pp.estado].toLowerCase():esc(a.estado||'Pendiente')}</span>${d.tipo==='contrato'?` <span class="badge ${fir?'st-Cobrado':'st-Pendiente'}">${fir?'Firmado':'Sin firmar'}</span>`:''}
+   return `<div class="drow dall"><div style="min-width:0;flex:1 1 260px"><b>${esc(d.num?docNom(d,a.pueblo):DOC_T[d.tipo])}</b> <span class="badge ${a.pp?P_CLS[a.pp.estado]:'st-'+esc(a.estado||'Pendiente')}">${a.pp?'Presupuesto '+P_TXT[a.pp.estado].toLowerCase():esc(a.estado||'Pendiente')}</span>${d.tipo==='contrato'?` <span class="badge ${fir?'st-Cobrado':'st-Pendiente'}">${fir?'Firmado':'Sin firmar'}</span>`:''}
     <br><span>${esc(fdmy(a.fecha))} · ${esc(a.titulo||'Acto')}</span>${D.entidad?`<br><span class="small muted">Cliente: ${esc(D.entidad)}${D.rep?' ('+esc(D.rep)+')':''}</span>`:''}
     ${filas.length?`<br><span class="small">${filas.slice(0,3).map(esc).join('<br>')}${filas.length>3?'<br>…':''}</span>`:''}</div>
     <div class="dtot">${D.total?`<b>${eur(D.total)}</b>`:'<span class="muted small">Sin importe</span>'}<div class="dbtns"><button type="button" class="btn" data-dall="${esc(a.id||'-')}|${esc(d.id)}">Ver PDF</button>${fir?`<button type="button" class="btn" data-dall="${esc(a.id)}|${esc(fir.id)}">Ver firmado</button>`:''}${a.id?`<button type="button" class="btn ghost" data-dacto="${esc(a.id)}">Abrir acto</button>`:''}</div></div></div>`}).join('')}</div>`}).join('')}
@@ -1442,7 +1444,7 @@ function aviso(txt,deshacer){let b=$('#aviso');if(!b){b=document.createElement('
  b.onclick=async e=>{const t=e.target.closest('[data-deshacer],[data-avcerrar]');if(!t)return;if(t.dataset.avcerrar!==undefined){b.hidden=true;return}
   t.disabled=true;t.textContent='Deshaciendo…';try{await deshacer();b.hidden=true;note('Deshecho: todo está como antes.')}catch(err){t.disabled=false;t.textContent='Deshacer';note('No se pudo deshacer ('+(err?.code||err?.message||'error')+').')}};
  avisoT=setTimeout(()=>{b.hidden=true},15000)}
-function rCob(){const L=$('#cbList');if(!L)return;const todos=S.actos.filter(a=>a.estado==='Cobrado');
+function rCob(){const L=$('#cbList');if(!L)return;const todos=S.actos.filter(a=>a.estado==='Cobrado'&&esActuacion(a));
  const ys=[...new Set([yr(TODAY),...todos.map(a=>yr(a.fecha)).filter(Boolean)])].sort().reverse(),yS=$('#cbY'),yv=yS.value||yr(TODAY);
  yS.innerHTML=ys.map(y=>`<option${y===yv?' selected':''}>${y}</option>`).join('');
  const cS=$('#cbCta');if(!cS.options.length)cS.innerHTML='<option value="">Todas las cuentas</option>'+CUENTAS.map(c=>`<option>${c}</option>`).join('')+'<option value="?">Sin cuenta apuntada</option>';
@@ -1482,6 +1484,37 @@ function sugMus(){const box=$('#addSug'),inp=$('#addName');if(!box||!inp)return;
 document.addEventListener('input',e=>{if(e.target.id==='addName'){sugMus();return}
  if(e.target.name==='cliente'&&e.target.form?.id==='frm'){const c=clientesCanon().get(normTxt(e.target.value)),ct=$('#frm').elements.contacto;if(c&&ct&&!ct.value.trim()&&!ct.disabled)ct.value=contactoDe(c)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-addsug]');if(!t||!eCua)return;const m=S.musicos.find(x=>x.id===t.dataset.addsug);if(!m)return;$('#addName').value=m.nombre;addMus();sugMus()});
+
+/* ---- Tipos de acto: los de siempre + los que crea el grupo (reunión, comida…) ---- */
+const tiposCfg=()=>S.config.find(x=>x.id==='tipos')?.lista||[];
+// lo que no es actuación no avisa de músicos, uniforme ni coches, y no cuenta en el dinero
+const esActuacion=a=>!tiposCfg().some(t=>t.actuacion===false&&normTxt(t.nombre)===normTxt(a?.tipo));
+function tiposLista(v){const L=[...TIPOS_ACTO];for(const t of tiposCfg())if(!L.some(x=>normTxt(x)===normTxt(t.nombre)))L.push(t.nombre);if(v&&!L.some(x=>normTxt(x)===normTxt(v)))L.push(v);return L}
+const noAct=o=>tiposCfg().some(t=>t.actuacion===false&&normTxt(t.nombre)===normTxt(o));
+function tipoField(v,ro){const L=tiposLista(v),nuevos=tiposCfg();
+ return `<label>Tipo<select name="tipo"${ro?' disabled':''} data-tipo data-antes="${esc(v??'')}">${['',...L].map(o=>`<option value="${esc(o)}"${o===(v??'')?' selected':''}>${esc(o||'—')}${noAct(o)?' (no es actuación)':''}</option>`).join('')}${ro?'':'<option value="__nuevo">＋ Crear un tipo nuevo…</option>'}</select></label>${ro?'':`<div class="full tiponew" id="tipoNew" hidden><b>Tipo nuevo</b>
+  <label>Nombre<input id="tnNom" placeholder="Reunión, Comida, Ensayo…" autocomplete="off"></label>
+  <label class="ck"><input type="checkbox" id="tnAct"> Es una actuación (lleva músicos, coches y dinero)</label>
+  <p class="small muted" style="margin:0">Si no es una actuación, no avisa de que faltan músicos, uniforme o coches, y no cuenta en el dinero ni en las estadísticas.</p>
+  ${nuevos.length?`<div class="small">Tipos creados: <span class="tnl">${nuevos.map((t,i)=>`<span class="badge tpb">${esc(t.nombre)}${t.actuacion===false?' · no es actuación':''} <button type="button" class="lnk" data-tndel="${i}" aria-label="Borrar el tipo ${esc(t.nombre)}" style="min-height:0;padding:0 2px">×</button></span>`).join('')}</span></div>`:''}
+  <div class="tnl"><button type="button" class="btn ghost" data-tncancel>Cancelar</button><button type="button" class="btn pri" data-tnok>Crear tipo</button></div></div>`}`}
+let tnArm=null;
+document.addEventListener('change',e=>{const s=e.target;if(!s.matches?.('select[data-tipo]'))return;const box=$('#tipoNew');if(!box)return;
+ box.hidden=s.value!=='__nuevo';if(!box.hidden){$('#tnNom').value='';$('#tnAct').checked=false;$('#tnNom').focus()}else s.dataset.antes=s.value});
+async function guardarTipos(lista){await db.doc('config/tipos').set({lista,upd:Date.now()})}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tnok],[data-tncancel],[data-tndel]');if(!t||!$('#fb')?.contains(t))return;e.preventDefault();
+ const sel=$('#frm').elements.tipo,box=$('#tipoNew');
+ if(t.dataset.tncancel!==undefined){sel.value=sel.dataset.antes||'';box.hidden=true;return}
+ if(t.dataset.tnok!==undefined){let nom=$('#tnNom').value.trim().replace(/\s+/g,' ');if(!nom){$('#tnNom').focus();return}nom=nom[0].toUpperCase()+nom.slice(1);
+  const ya=tiposLista().find(x=>normTxt(x)===normTxt(nom));
+  if(!ya){t.disabled=true;t.textContent='Guardando…';try{await guardarTipos([...tiposCfg(),{nombre:nom,actuacion:$('#tnAct').checked}])}catch(err){t.disabled=false;t.textContent='Crear tipo';note('No se pudo crear el tipo ('+(err?.message||'error')+').');return}}
+  t.disabled=false;t.textContent='Crear tipo';const v=ya||nom;if(![...sel.options].some(o=>o.value===v)){const o=new Option(v+(noAct(v)?' (no es actuación)':''),v);sel.add(o,sel.querySelector('option[value="__nuevo"]'))}
+  sel.value=v;sel.dataset.antes=v;box.hidden=true;note(ya?`El tipo «${v}» ya existía: queda elegido.`:`Tipo «${v}» creado.`);return}
+ if(t.dataset.tndel){const i=+t.dataset.tndel,L=tiposCfg(),x=L[i];if(!x)return;
+  if(tnArm!==i){tnArm=i;t.textContent='¿Borrar? Pulsa otra vez';setTimeout(()=>{if(tnArm===i){tnArm=null;if(t.isConnected)t.textContent='×'}},4000);return}
+  tnArm=null;try{await guardarTipos(L.filter((_,j)=>j!==i));t.closest('.small').remove();note(`Tipo «${x.nombre}» borrado de la lista. Los actos que ya lo tenían lo conservan.`)}catch(err){note('No se pudo borrar ('+(err?.message||'error')+').')}}});
+// nombre de un presupuesto o contrato en la app: «115/2026 · Presupuesto · Monforte del Cid»
+const docNom=(d,pueblo)=>[d.num,DOC_T[d.tipo]||'Documento',String(pueblo||'').trim()].filter(Boolean).join(' · ');
 
 function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso)}
 
