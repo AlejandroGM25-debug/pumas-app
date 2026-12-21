@@ -1579,7 +1579,7 @@ async function pushEstado(){
  if(Notification.permission==='denied')return 'bloqueado';
  const reg=await pushReg(),s=await reg?.pushManager?.getSubscription();return s?'activo':'apagado'}
 async function rPush(){const box=$('#pushBox');if(!box)return;const e=await pushEstado().catch(()=>'no');
- const T={activo:['✓ Los avisos están activados en este móvil. Te llegará una notificación cuando haya novedades, aunque la app esté cerrada.','<button type="button" class="btn ghost" data-pushoff>Desactivar en este móvil</button>'],
+ const T={activo:['✓ Los avisos están activados en este móvil. Te llegará una notificación cuando haya novedades, aunque la app esté cerrada.','<div class="dbtns"><button type="button" class="btn" data-pushtest>Enviarme un aviso de prueba</button><button type="button" class="btn ghost" data-pushoff>Desactivar en este móvil</button></div><p class="small" id="pushRes" style="margin:8px 0 0"></p>'],
   apagado:['Recibe una notificación en este móvil cuando haya novedades, aunque la app esté cerrada.','<button type="button" class="btn pri" data-pushon>🔔 Activar avisos en este móvil</button>'],
   bloqueado:['Los avisos están bloqueados en este navegador. Para activarlos, permite las notificaciones de app.pumasband.com en los ajustes del navegador o del móvil, y vuelve aquí.',''],
   iphone:['En iPhone los avisos solo funcionan con la app en la pantalla de inicio. Añádela (pasos en la guía), ábrela desde su icono y vuelve aquí para activarlos.',''],
@@ -1599,7 +1599,12 @@ async function desactivarPush(btn){btn.disabled=true;
   const c=S.config.find(x=>x.id===pushId());if(c&&ep){const {id,...r}=c;await db.doc('config/'+pushId()).set({...r,subs:(r.subs||[]).filter(x=>x.endpoint!==ep)})}note('Avisos desactivados en este móvil.')}
  catch(e){note('No se pudieron desactivar ('+(e?.message||'error')+').')}
  finally{rPush()}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pushon],[data-pushoff]');if(!t)return;if(t.dataset.pushon!==undefined)activarPush(t);else desactivarPush(t)});
+async function probarPush(btn){const out=$('#pushRes');btn.disabled=true;btn.textContent='Enviando…';out.textContent='';
+ try{const {data,error}=await sb.functions.invoke('avisos',{body:{accion:'prueba'}});if(error){let m=error.message;try{const b=await error.context?.json?.();if(b?.error)m=b.error}catch(_){}throw new Error(m)}
+  const r=data?.res||[];out.innerHTML=!r.length?'<b class="warn">No hay ningún móvil tuyo apuntado. Pulsa «Desactivar» y vuelve a activarlos.</b>':r.map(x=>x.status>=200&&x.status<300?`<span class="okc">✓ Enviado a ${esc(x.servicio)}. Debería llegarte en unos segundos.</span>`:`<b class="warn">✗ ${esc(x.servicio)} lo rechazó (${x.status}): ${esc(x.txt||'sin motivo')}</b>`).join('<br>')}
+ catch(e){out.innerHTML=`<b class="warn">No se pudo enviar la prueba: ${esc(e?.message||'error')}</b>`}
+ finally{btn.disabled=false;btn.textContent='Enviarme un aviso de prueba'}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pushon],[data-pushoff],[data-pushtest]');if(!t)return;if(t.dataset.pushon!==undefined)activarPush(t);else if(t.dataset.pushtest!==undefined)probarPush(t);else desactivarPush(t)});
 // número en el icono de la app (en los móviles que lo permiten)
 function badgeIcono(n){try{if('setAppBadge' in navigator){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}catch(e){}}
 // al tocar una notificación se abre la app en #novedades: se enseñan las novedades

@@ -86,7 +86,8 @@ async function vapid(endpoint, jwk, sub = 'mailto:pumasbandinfo@gmail.com') {
 async function enviar(s, datos, jwk, fetchFn = fetch) {
   const cuerpo = await cifrar(JSON.stringify(datos), s.keys.p256dh, s.keys.auth);
   const r = await fetchFn(s.endpoint, { method: 'POST', body: cuerpo, headers: { TTL: '86400', Urgency: 'normal', Topic: 'novedades', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapid(s.endpoint, jwk) } });
-  return r.status;
+  const txt = r.status >= 300 && r.text ? String(await r.text().catch(() => '')).slice(0, 300) : '';
+  return { status: r.status, txt };
 }
 
 // Una pasada: a quién avisar, qué mandar y qué guardar. «db» es un objeto con leer/guardar para poder probarlo sin Supabase.
@@ -104,8 +105,8 @@ async function pasada({ actos, presupuestos, config, TODAY, jwk, fetchFn, guarda
     if (L.length) {
       const datos = mensaje(L);
       for (const s of subs) {
-        try { const st = await enviar(s, datos, jwk, fetchFn); if (st === 404 || st === 410) muertas.add(s.endpoint); else if (st < 300) enviados++; }
-        catch (_) { /* se reintenta en la siguiente novedad */ }
+        try { const { status: st, txt } = await enviar(s, datos, jwk, fetchFn); if (st === 404 || st === 410) muertas.add(s.endpoint); else if (st < 300) enviados++; else console.log('aviso rechazado', nombre, new URL(s.endpoint).host, st, txt); }
+        catch (e) { console.log('aviso no enviado', nombre, String(e?.message || e)); }
       }
       if (muertas.size) await guardar(c.id, { ...c, id: undefined, subs: (c.subs || []).filter((s) => !muertas.has(s.endpoint)) });
     }
@@ -132,18 +133,37 @@ async function todo(db, tabla) {
   return r;
 }
 
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
-    if (!Deno.env.get('CRON_SECRET') || req.headers.get('x-cron') !== Deno.env.get('CRON_SECRET')) return json({ error: 'No autorizado' }, 401);
     const jwk = JSON.parse(Deno.env.get('VAPID_JWK') || 'null');
     if (!jwk?.d) return json({ error: 'Falta el secreto VAPID_JWK' }, 500);
     const db = createClient(Deno.env.get('SUPABASE_URL'), claveSecreta(), { auth: { persistSession: false } });
+    const esReloj = !!Deno.env.get('CRON_SECRET') && req.headers.get('x-cron') === Deno.env.get('CRON_SECRET');
+    if (!esReloj) {
+      // «Enviarme un aviso de prueba» desde la app: alguien del equipo con sesión iniciada, solo a sus propios móviles
+      const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      const { data } = await db.auth.getUser(jwt), email = (data?.user?.email || '').toLowerCase();
+      const { data: eq } = email ? await db.from('equipo').select('nombre').eq('email', email).maybeSingle() : { data: null };
+      if (!eq) return new Response(JSON.stringify({ error: 'No autorizado' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });
+      const { data: fila } = await db.from('config').select('data').eq('id', 'push-' + slug(eq.nombre)).maybeSingle();
+      const subs = (fila?.data?.subs || []), res = [];
+      for (const s of subs) {
+        try { const r = await enviar(s, { title: "Puma's Band · Prueba", body: 'Si ves esto, los avisos funcionan en este móvil 👍', n: 0, tag: 'prueba', url: '/#novedades' }, jwk); res.push({ servicio: new URL(s.endpoint).host, ...r }); }
+        catch (e) { res.push({ servicio: new URL(s.endpoint).host, status: 0, txt: String(e?.message || e) }); }
+      }
+      console.log('prueba de aviso', eq.nombre, JSON.stringify(res));
+      return new Response(JSON.stringify({ nombre: eq.nombre, moviles: subs.length, res }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
+    }
     const config = await todo(db, 'config');
     if (!config.some((x) => String(x.id).startsWith('push-'))) return json({ resumen: [] }); // nadie ha activado avisos
     const [actos, presupuestos] = await Promise.all([todo(db, 'actos'), todo(db, 'presupuestos').catch(() => [])]);
     const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
     const guardar = async (id, data) => { const { id: _, ...d } = data; const { error } = await db.from('config').upsert({ id, data: d, upd: new Date().toISOString() }); if (error) throw error; };
-    return json({ resumen: await pasada({ actos, presupuestos, config, TODAY, jwk, guardar }) });
+    const resumen = await pasada({ actos, presupuestos, config, TODAY, jwk, guardar });
+    if (resumen.some((r) => r.novedades || r.primera)) console.log('avisos', JSON.stringify(resumen));
+    return json({ resumen });
   } catch (e) {
     return json({ error: String(e?.message || e) }, 500);
   }
