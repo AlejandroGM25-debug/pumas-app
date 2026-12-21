@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-casa-musica">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-hora-nota">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -311,7 +311,7 @@ const EST_PAGO=['No pagado','Sobre hecho','Pagado'];
 const UNIFORMES=['','Chaqueta Sirfran','Camiseta roja (Sirfran)','Camiseta negra (Sirfran)','Camiseta algodón 2025','Sudadera','Libre'];
 const CATS_INV=['Instrumentos','Percusión','Uniformes','Equipos','Almacén','Otros'];
 const SCHEMA={
- actos:{t:'Acto',f:[['titulo','Acto','text',1],['fecha','Fecha','date',1],['hora','Hora del acto','time'],['llegada','Hora de quedada','time'],['pueblo','Pueblo','text'],['lugar','Lugar del acto','text'],['uniforme','Uniforme','select',0,UNIFORMES],['indicaciones','Indicaciones de ropa','text'],['tipo','Tipo','select',0,TIPOS_ACTO],['estado','Estado','select',0,ESTADOS],['cliente','Cliente / comisión','text'],['contacto','Contacto','text'],['importe','Importe del contrato (€)','number'],['bote','Bote (€)','number'],['gasolina','Gasolina / coches (€)','number'],['cobro','Cobrado en','select',0,['',...CUENTAS]],['notas','Notas','textarea']]},
+ actos:{t:'Acto',f:[['titulo','Acto','text',1],['fecha','Fecha','date',1],['hora','Hora del acto','time'],['horaNota','Especificaciones de la hora','text'],['llegada','Hora de quedada','time'],['pueblo','Pueblo','text'],['lugar','Lugar del acto','text'],['uniforme','Uniforme','select',0,UNIFORMES],['indicaciones','Indicaciones de ropa','text'],['tipo','Tipo','select',0,TIPOS_ACTO],['estado','Estado','select',0,ESTADOS],['cliente','Cliente / comisión','text'],['contacto','Contacto','text'],['importe','Importe del contrato (€)','number'],['bote','Bote (€)','number'],['gasolina','Gasolina / coches (€)','number'],['cobro','Cobrado en','select',0,['',...CUENTAS]],['notas','Notas','textarea']]},
  musicos:{t:'Músico',f:[['nombre','Nombre','text',1],['instrumento','Instrumento','text'],['telefono','Teléfono','tel'],['activo','Estado','select',0,['Activo','Baja']],['notas','Notas','textarea']]},
  movs:{t:'Movimiento',f:[['fecha','Fecha','date',1],['tipo','Tipo','select',0,TIPOS_MOV],['concepto','Concepto','text',1],['proveedor','Proveedor / tienda','text'],['importe','Importe total (€)','number',1],['categoria','Categoría del gasto','select',0,['',...CATS_GASTO]],['cuenta','Pagado con / cuenta','select',0,CUENTAS],['pagadoPor','Lo pagó de su bolsillo (vacío si pagó el grupo)','text'],['devEstado','Devolución','select',0,['Pendiente','Devuelto']],['devCuenta','Devuelto desde','select',0,['',...CUENTAS]],['devFecha','Fecha de la devolución','date'],['destino','Cuenta destino (solo traspasos)','select',0,['',...CUENTAS]],['ticket','Factura o ticket','file'],['musico','Músico (pagos y multas)','musico'],['acto','Acto relacionado','acto'],['notas','Notas','textarea']]},
  config:{t:'Saldos',f:[['fecha','Saldos a fecha de (normalmente hoy)','date',1],['Efectivo','Efectivo (€)','number',1],['Cajamar','Cuenta Cajamar (€)','number',1],['Cooperativa','Cuenta Cooperativa (€)','number',1]]},
@@ -453,7 +453,7 @@ function field([k,l,t,req,opts],v,ro){const dis=ro?' disabled':'',rq=req?' requi
  else if(t==='acto')inp=`<select name="${k}"${dis}><option value="">—</option>${[...S.actos].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(a=>`<option value="${esc(a.id)}"${a.id===v?' selected':''}>${esc(actoLbl(a))}</option>`).join('')}</select>`;
  else if(t==='textarea')inp=`<textarea name="${k}"${dis}>${esc(v)}</textarea>`;
  else if(t==='file')inp=`<input type="hidden" name="${k}" value="${esc(v)}"><span class="tk" id="tk-${k}">${v?`<a href="#" data-ticket="${esc(v)}">Ver ticket</a>`:'<span class="muted">Sin adjuntar</span>'}</span>${ro?'':(assets?`<input type="file" data-up="${k}" accept="image/jpeg,image/png,image/webp,application/pdf">`:'<span class="muted small">Adjuntar solo lo puede hacer la directiva</span>')}`;
- else inp=`<input name="${k}" type="${t}"${t==='number'?' step="0.01" inputmode="decimal"':''} value="${esc(v)}"${rq}${dis}${t==='text'&&LISTAS[k]&&!ro?` list="dl-${k}" autocomplete="off"`:''}>${t==='text'&&LISTAS[k]&&!ro?dl('dl-'+k,LISTAS[k]()):''}`;
+ else inp=`<input name="${k}" type="${t}"${t==='number'?' step="0.01" inputmode="decimal"':''} value="${esc(v)}"${rq}${dis}${t==='text'&&LISTAS[k]&&!ro?` list="dl-${k}" autocomplete="off"`:''}${k==='horaNota'&&!ro?' placeholder="Ej.: después de la misa, hora aproximada…"':''}>${t==='text'&&LISTAS[k]&&!ro?dl('dl-'+k,LISTAS[k]()):''}`;
  return `<label class="${full}">${esc(l)}${req?' *':''}${inp}</label>`}
 
 function openForm(col,id,preset,tab){
@@ -470,7 +470,7 @@ function openForm(col,id,preset,tab){
   const tabs=[['datos','Datos'],['musicos','Músicos y pagos'],['ropa','Ropa y material'],['coches','Coches'],['docs','Documentos']];
   h=`<div class="tabs full" role="tablist">${tabs.map(([k,l],i)=>`<button type="button" role="tab" class="tab" data-tab="${k}" aria-selected="${i===0}">${l}<span class="tc" id="tc-${k}"></span></button>`).join('')}</div>`;
   const nx=(k,l)=>editor?`<div class="full nxt"><button type="button" class="btn" data-tab="${k}">Siguiente: ${l} →</button></div>`:'';
-  h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar'].map(fh).join('')}${mapBox(o.mapa||'')}${ubicBox(o)}${['tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
+  h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','horaNota','llegada','pueblo','lugar'].map(fh).join('')}${mapBox(o.mapa||'')}${ubicBox(o)}${['tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
   h+=`<div class="tabp" data-p="musicos" hidden><div class="money full" id="cqTot"></div>${fh('importe')}<div class="full fcob" id="fcobBox"></div><input type="hidden" name="cobro" value="${esc(o.cobro||'')}"><input type="hidden" name="gasolina" value="${esc(o.gasolina??'')}"><div id="boteWrap">${fh('bote')}</div>
    <div class="full"><div class="bar2"><h3>Cuadrante · <span id="cnt"></span></h3>${eTes?'<span class="bulk small">Marcar a todos: <button type="button" class="chip2" data-bulk="Sobre hecho">Sobre hecho</button> <button type="button" class="chip2" data-entregar>Entregar sobres ✍</button></span>':''}</div>
    <p class="small muted" style="margin:2px 0 8px">Toca el estado de cada músico para cambiarlo: <b class="ep ep-0">No pagado</b> → <b class="ep ep-1">Sobre hecho</b> → <b class="ep ep-2">Pagado</b></p><div id="cq"></div>${dl('dl-inst',LISTAS.instrumento())}<div class="small" style="margin-top:6px"><button type="button" class="lnk" data-hojafirmas>Hoja de firmas de los sobres (PDF)</button></div>
@@ -645,7 +645,8 @@ function waActo(a){return waBuild(k=>k==='ubic'?a.ubic||{}:String(a[k]??'').trim
 function waBuild(v,cq,cc,alli=[]){const d=v('fecha')?pd(v('fecha')):null;
  const L=[`*${v('titulo').toUpperCase()}*`];
  if(d)L.push(`📅 ${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`);
- if(v('llegada'))L.push(`🕒 Hora de quedada: *${v('llegada')}*`+(v('hora')?` (empieza a las ${v('hora')})`:''));else if(v('hora'))L.push(`🕒 Hora del acto: *${v('hora')}*`);
+ const hn=v('horaNota');
+ if(v('llegada'))L.push(`🕒 Hora de quedada: *${v('llegada')}*`+(v('hora')?` (empieza a las ${v('hora')}${hn?`, ${hn}`:''})`:hn?` (${hn})`:''));else if(v('hora'))L.push(`🕒 Hora del acto: *${v('hora')}*${hn?` (${hn})`:''}`);else if(hn)L.push(`🕒 Hora del acto: ${hn}`);
  const lug=[v('lugar'),v('pueblo')].filter(Boolean).join(', ');if(lug)L.push(`Lugar: ${lug}`);if(v('mapa'))L.push(`📍 ${v('mapa')}`);
  for(const [k,t] of UBIC){const u=v('ubic')?.[k];if(u&&(u.lugar||u.mapa))L.push(`${t}: ${u.lugar||'ver mapa'}${u.mapa?` 📍 ${u.mapa}`:''}`)}
  if(v('uniforme')||v('indicaciones'))L.push(`👕 Uniforme: ${[v('uniforme'),v('indicaciones')].filter(Boolean).join('. ')}`);
