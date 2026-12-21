@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-anios">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-avisos">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -188,11 +188,13 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .ccpx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.ccpx select{flex:1 1 160px;min-height:36px;padding:4px 8px;font-size:15px}
 .tpb{background:var(--goldsoft);color:var(--golddk)}.tiponew{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tiponew[hidden]{display:none}.tiponew .ck{flex-direction:row!important;align-items:center;gap:8px;color:var(--ink)!important;font-weight:500!important}.tiponew .ck input{width:22px;min-height:22px}.tnl{display:flex;gap:6px;flex-wrap:wrap}
 .yrh{grid-column:1/-1;font:400 22px/1.2 var(--fd);color:var(--golddk);margin:10px 0 -2px;padding-bottom:4px;border-bottom:2px solid var(--gold)}
+.bell{position:relative;background:none;border:1.5px solid var(--gold);color:#fff;border-radius:99px;min-width:44px;min-height:36px;padding:0 10px;cursor:pointer;font-size:17px;display:inline-flex;align-items:center;gap:4px}.bell[hidden]{display:none}.bell.on{background:var(--red);border-color:#fff}.bell #bellN{font:700 14px var(--fb)}
+.novl{display:flex;flex-direction:column}.nov{grid-template-columns:30px minmax(0,1fr)!important;gap:8px!important}.nov .novi{font-size:20px;line-height:1.3}.nov.vista{opacity:.7}.nov:disabled{cursor:default}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
 <header class="top">
- <div class="brand"><h1><img src="logo.png" alt="" width="54" height="54">PUMA'S <b>BAND</b></h1><div class="who"><span id="whoName"></span><span class="role" id="role">Cargando…</span><button type="button" class="role" id="salir" hidden style="cursor:pointer">Salir</button></div></div>
+ <div class="brand"><h1><img src="logo.png" alt="" width="54" height="54">PUMA'S <b>BAND</b></h1><div class="who"><button type="button" class="bell" id="bell" hidden aria-label="Novedades"><span aria-hidden="true">🔔</span><span id="bellN"></span></button><span id="whoName"></span><span class="role" id="role">Cargando…</span><button type="button" class="role" id="salir" hidden style="cursor:pointer">Salir</button></div></div>
  <nav id="nav" hidden><a href="#calendario">Calendario</a><a href="#cuadrantes">Cuadrantes</a><a href="#presupuestos">Presupuestos</a><a href="#tesoreria">Tesorería</a><a href="#inventario">Inventario</a></nav>
 </header>
 <main>
@@ -287,6 +289,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   <div class="tblcard scroll"><table class="stack"><thead><tr><th>Artículo</th><th>Categoría</th><th class="num">Cant.</th><th>Estado</th><th>Dónde / quién</th><th>Notas</th></tr></thead><tbody id="iBody"></tbody></table></div>
  </section>
 </main>
+<dialog id="dlgNov" aria-labelledby="novT"><div class="dh"><h3 id="novT">Novedades</h3><button type="button" class="x" data-novclose aria-label="Cerrar">×</button></div><div style="padding:14px 20px" id="novB"></div><div class="df"><button type="button" class="btn pri" data-novclose>Entendido</button></div></dialog>
 <dialog id="dlgFac" aria-labelledby="fcT"><div class="dh"><h3 id="fcT"></h3><button type="button" class="x" data-fcclose aria-label="Cerrar">×</button></div><div class="fb" id="fcB"></div><div class="df" id="fcF"></div></dialog>
 <dialog id="dlgAcep" aria-labelledby="acT"><div class="dh"><h3 id="acT">Presupuesto aceptado</h3></div><div class="fb" id="acB"></div><div class="df"><button type="button" class="btn ghost" data-acno>Cancelar</button><button type="button" class="btn pri" data-acok>Aceptar y crear</button></div></dialog>
 <dialog id="dlgDoc"><div class="dh"><h3 id="ddT"></h3><button type="button" class="x" data-dclose aria-label="Cerrar">×</button></div><div class="fb" id="ddB"></div><div class="df" id="ddF"></div></dialog>
@@ -335,7 +338,7 @@ let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const VIEWS=['calendario','cuadrantes','presupuestos','documentos','plantilla','tesoreria','inventario'];
 const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'calendario';
 function route(){if(!sesion)return;const v=view();for(const x of VIEWS)$('#v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='plantilla'?'cuadrantes':v==='documentos'?'presupuestos':v));const cur=document.querySelector('nav#nav a[aria-current]');if(cur&&innerWidth<=600)cur.scrollIntoView({block:'nearest',inline:'nearest'});render()}
-function render(){if(!sesion)return;const vv=view();setEd(vv==='tesoreria'?Z.tes:vv==='inventario'?Z.inv:Z.cua);fillYears();({calendario:()=>{rCal();gInfo()},cuadrantes:rCua,presupuestos:rPpto,documentos:rDocsTodos,plantilla:rPl,tesoreria:rTes,inventario:rInv})[view()]()}
+function render(){if(!sesion)return;updBell();const vv=view();setEd(vv==='tesoreria'?Z.tes:vv==='inventario'?Z.inv:Z.cua);fillYears();({calendario:()=>{rCal();gInfo()},cuadrantes:rCua,presupuestos:rPpto,documentos:rDocsTodos,plantilla:rPl,tesoreria:rTes,inventario:rInv})[view()]()}
 
 function fillYears(){const ys=new Set([yr(TODAY)]);for(const a of S.actos)if(a.fecha)ys.add(yr(a.fecha));for(const m of S.movs)if(m.fecha)ys.add(yr(m.fecha));
  const opts=[...ys].sort().reverse();for(const id of ['#tYear','#plYear']){const s=$(id),v=s.value||yr(TODAY);s.innerHTML=opts.map(y=>`<option${y===v?' selected':''}>${esc(y)}</option>`).join('')}}
@@ -496,7 +499,7 @@ async function save(){
    const va=cq.filter(r=>r.cv!=='No puede');o.conv={};for(const r of cq)o.conv[r.id]={est:r.cv||'Confirmado',hist:r.hist||[]};o.mapa=($('#frm').elements.mapa?.value||'').trim();
    o.estPago={};for(const r of va)o.estPago[r.id]=r.est||'No pagado';o.pagadoMus=va.length&&va.every(r=>r.est==='Pagado')?'Sí':'No';
    o.musicos=va.map(r=>r.id);o.pagos={};o.inst={};for(const r of va){if(r.cobra!==''&&r.cobra!=null)o.pagos[r.id]=Number(String(r.cobra).replace(',','.'))||0;if(r.inst)o.inst[r.id]=canonDe(instCanon(),r.inst)}}
-  const ref=col==='config'?db.doc('config/saldos'):id?db.collection(col).doc(id):db.collection(col).doc();await ref.set({...base,...o,upd:Date.now()});
+  const ref=col==='config'?db.doc('config/saldos'):id?db.collection(col).doc(id):db.collection(col).doc();const ts=Date.now();if(col==='actos'){o.updPor=yoN();o.updT=ts;if(!id){o.creado=ts;o.creadoPor=yoN()}}await ref.set({...base,...o,upd:ts});
   if(col==='actos')await syncMultas(ref.id,o.fecha);closeForm()}
  catch(e){b.disabled=false;b.textContent='Guardar';note(e?.code==='permission_denied'?'No se pudo guardar: esto no es de tu zona. Avisa a quien lo lleva.':'No se pudo guardar ('+(e?.message||e?.code||'error')+'). Comprueba la conexión y vuelve a intentarlo.')}
 }
@@ -1161,7 +1164,7 @@ async function guardarFactura(btn){const f=faltaFac();if(f){note(f);return}btn.d
  catch(e){btn.disabled=false;btn.textContent='Guardar factura';note('No se pudo guardar la factura ('+(e?.message||'error')+').')}}
 async function facCobrada(fid,btn){const f=S.facturas.find(x=>x.id===fid);if(!f)return;btn.disabled=true;const yo=$('#whoName').textContent||'';
  try{const {id,...r}=f;await db.collection('facturas').doc(id).set({...r,estado:'Cobrada',cobrada:{fecha:TODAY,por:yo}});
-  for(const aid of f.actos||[]){const a=S.actos.find(x=>x.id===aid);if(!a||a.estado==='Cancelado'||(a.estado==='Cobrado'&&a.cobro))continue;const {id:_,...x}=a;await db.collection('actos').doc(aid).set({...x,estado:'Cobrado',cobro:x.cobro||'Cajamar',upd:Date.now()})}
+  for(const aid of f.actos||[]){const a=S.actos.find(x=>x.id===aid);if(!a||a.estado==='Cancelado'||(a.estado==='Cobrado'&&a.cobro))continue;const {id:_,...x}=a;await db.collection('actos').doc(aid).set({...x,estado:'Cobrado',cobro:x.cobro||'Cajamar',...(ts=>({updPor:yoN(),updT:ts,upd:ts}))(Date.now())})}
   note(`Factura ${f.num} cobrada.${(f.actos||[]).length?' Sus actos pasan a «Cobrado» en Cajamar.':''}`)}
  catch(e){btn.disabled=false;note('No se pudo guardar ('+(e?.message||'error')+').')}}
 function rFac(){const L=$('#fList');if(!L)return;$('#fNew').hidden=!puedeDocs()||facOk===false;
@@ -1261,7 +1264,7 @@ function rAceptar(){const {r,items}=pAc;
 async function confirmarAceptar(btn){const {r,items}=pAc;if(items.some(x=>!x.fecha||!String(x.titulo).trim())){note('Cada acto necesita fecha y nombre.');return}
  btn.disabled=true;btn.textContent='Creando…';const yo=$('#whoName').textContent||'',d=pPpto(r),ids=[];
  try{for(const x of items){const id='p-'+newId();ids.push(id);
-   await db.collection('actos').doc(id).set({titulo:String(x.titulo).trim(),fecha:x.fecha,hora:x.hora||'',llegada:'',pueblo:r.pueblo||'',lugar:'',uniforme:'',indicaciones:'',tipo:'',estado:'Confirmado',cliente:r.cliente||'',contacto:r.contacto||'',importe:num(String(x.importe).replace(',','.')),bote:0,gasolina:0,cobro:'',pagadoMus:'',notas:'',musicos:[],pagos:{},inst:{},estPago:{},coches:[],docs:d?[d]:[],ppto:r.id,origen:'Presupuesto',upd:Date.now()})}
+   await db.collection('actos').doc(id).set({creado:Date.now(),creadoPor:yoN(),titulo:String(x.titulo).trim(),fecha:x.fecha,hora:x.hora||'',llegada:'',pueblo:r.pueblo||'',lugar:'',uniforme:'',indicaciones:'',tipo:'',estado:'Confirmado',cliente:r.cliente||'',contacto:r.contacto||'',importe:num(String(x.importe).replace(',','.')),bote:0,gasolina:0,cobro:'',pagadoMus:'',notas:'',musicos:[],pagos:{},inst:{},estPago:{},coches:[],docs:d?[d]:[],ppto:r.id,origen:'Presupuesto',upd:Date.now()})}
   const {id,...x}=r;x.estado='Aceptado';x.actos=[...(x.actos||[]),...ids];x.hist=[...(x.hist||[]),{est:'Aceptado',por:yo,fecha:Date.now()}];
   await db.collection('presupuestos').doc(id).set(x);$('#dlgAcep').close();pAc=null;note(ids.length>1?`${ids.length} actos creados. Ahora puedes hacer el contrato.`:'Acto creado. Ahora puedes hacer el contrato.')}
  catch(e){btn.disabled=false;btn.textContent='Aceptar y crear';note('No se pudo crear ('+(e?.message||'error')+').')}}
@@ -1427,7 +1430,7 @@ function cobSum(a){const sel=cobSel[a.id]||{},ks=Object.keys(sel);if(ks.length==
  const s=ks.reduce((x,k)=>x+numE(sel[k]),0),d=Math.round((num(a.importe)-s)*100)/100;
  return d?`<b class="warn">${d>0?`Faltan ${eur(d)}`:`Sobran ${eur(-d)}`}</b> para llegar a ${eur(a.importe)}.`:ks.some(k=>!(numE(sel[k])>0))?'<b class="warn">Pon un importe en cada cuenta elegida.</b>':`Suma <b>${eur(s)}</b>: cuadra con el contrato.`}
 const sinId=a=>{const r={...a};delete r.id;return r};
-async function guardarActo(a){await db.collection('actos').doc(a.id).set({...sinId(a),upd:Date.now()})}
+async function guardarActo(a){const ts=Date.now();await db.collection('actos').doc(a.id).set({...sinId(a),updPor:yoN(),updT:ts,upd:ts})}
 async function confirmarCobro(id,btn){const a=S.actos.find(x=>x.id===id);if(!a||!cobCuadra(a))return;const sel=cobSel[id],ks=Object.keys(sel),prev={...a};
  const cobros=ks.length>1?Object.fromEntries(ks.map(k=>[k,Math.round(numE(sel[k])*100)/100])):null,cu=ks.length>1?ks.reduce((m,k)=>cobros[k]>cobros[m]?k:m,ks[0]):ks[0];
  btn.disabled=true;btn.textContent='Guardando…';
@@ -1522,6 +1525,46 @@ function yrSel(sel,anios,todos='Todos los años'){const el=$(sel);if(!el)return 
  el.innerHTML=`<option value="">${todos}</option>`+ys.map(y=>`<option${y===v?' selected':''}>${y}</option>`).join('');return el.value}
 const pAnio=r=>yr((pPpto(r)?.datos?.filas||[]).map(f=>f.fecha).filter(Boolean).sort()[0]||r.creado||pPpto(r)?.fecha||'');
 $('#cuY').onchange=rCua;$('#pY').onchange=rPpto;
+/* ---- Novedades (la campanita): qué ha cambiado desde la última vez que miraste, en cualquier móvil ---- */
+// Cada persona guarda en config/visto-<nombre> cuándo miró por última vez y cómo estaban los actos entonces.
+const visId=()=>'visto-'+(normTxt(yoN())||'sin-nombre').replace(/[^a-z0-9]+/g,'-');
+const huella=a=>[a.fecha||'',a.hora||'',a.estado||'',a.titulo||'',a.pueblo||''].join('|');
+const haceDias=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const enAlcance=a=>!!a.fecha&&a.fecha>=haceDias(30);
+const foto=()=>{const r={};for(const a of S.actos)if(enAlcance(a))r[a.id]=huella(a);return r};
+const pila=n=>String(n||'').split(' ')[0];
+function haceTxt(t){if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<1?'ahora mismo':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:m<10080?`hace ${Math.round(m/1440)} día${Math.round(m/1440)===1?'':'s'}`:'el '+fdmy(iso(new Date(t)))}
+function novedades(){const v=S.config.find(x=>x.id===visId());if(!v||!loaded||sinRed)return [];const yo=yoN(),snap=v.a||{},t=v.t||0,L=[];
+ const mio=a=>!!yo&&a.updPor===yo&&a.updT===a.upd;// lo último lo cambiaste tú desde la app
+ for(const a of S.actos){if(!enAlcance(a))continue;const h=snap[a.id];
+  if(h===undefined){if((a.creadoPor&&a.creadoPor===yo)||mio(a))continue;
+   L.push({t:a.creado||a.upd||0,ic:'🆕',txt:`Acto nuevo: ${actoLbl(a)}${a.pueblo?' · '+a.pueblo:''}`,por:a.creadoPor||(String(a.id).startsWith('g-')?'Google Calendar':''),acto:a.id});continue}
+  if(h===huella(a)||mio(a))continue;
+  const [f0,h0,e0]=h.split('|'),cs=[];
+  if(f0!==(a.fecha||''))cs.push(`cambia de fecha (antes el ${fdmy(f0)})`);
+  if(h0!==(a.hora||''))cs.push(`cambia de hora: ${h0||'sin hora'} → ${a.hora||'sin hora'}`);
+  if(e0!==(a.estado||''))cs.push(`ahora está ${a.estado||'Pendiente'}`);
+  if(!cs.length)cs.push('cambia el nombre o el pueblo');
+  L.push({t:typeof a.upd==='number'?a.upd:0,ic:a.estado==='Cancelado'?'✖️':'✏️',txt:`${actoLbl(a)}: ${cs.join(', ')}`,por:a.updT===a.upd?a.updPor:(String(a.id).startsWith('g-')?'Google Calendar':''),acto:a.id})}
+ const ids=new Set(S.actos.map(a=>a.id));
+ for(const [id,h] of Object.entries(snap)){if(ids.has(id))continue;const [f,,,tit,pue]=h.split('|');if(f>=TODAY)L.push({t:0,ic:'🗑️',txt:`Acto borrado: ${fdmy(f)} · ${tit||'Acto'}${pue?' · '+pue:''}`})}
+ for(const r of S.presupuestos)for(const x of r.hist||[])if(x.fecha>t&&x.por!==yo)L.push({t:x.fecha,ic:'📄',txt:`Presupuesto «${r.titulo||'sin nombre'}»${r.pueblo?' ('+r.pueblo+')':''}: ${x.est==='Borrador'?'nuevo':(P_TXT[x.est]||x.est).toLowerCase()}`,por:x.por,ppto:r.id});
+ return L.sort((a,b)=>b.t-a.t)}
+let novCreada=false,novVistas=null;
+function updBell(){const b=$('#bell');if(!b)return;b.hidden=!sesion||sinRed;if(b.hidden)return;
+ if(loaded&&!novCreada&&yoN()&&!S.config.find(x=>x.id===visId())){novCreada=true;marcarVisto().catch(()=>{novCreada=false})}// primera vez: empieza sin avisos
+ const n=novedades().length;$('#bellN').textContent=n?(n>99?'99+':n):'';b.classList.toggle('on',!!n);b.setAttribute('aria-label',n?`Novedades: ${n} sin ver`:'Novedades: nada nuevo')}
+async function marcarVisto(){await db.doc('config/'+visId()).set({t:Date.now(),a:foto(),nombre:yoN()})}
+function abrirNov(){const L=novedades();if(L.length||!novVistas)novVistas=L;
+ $('#novB').innerHTML=(L.length?'':`<p class="muted" style="margin:0 0 10px">No hay nada nuevo desde la última vez que miraste.${novVistas.length?' Esto es lo que viste la última vez:':''}</p>`)+
+  (novVistas.length?`<div class="novl">${novVistas.map(x=>`<button type="button" class="pa nov${L.length?'':' vista'}" ${x.acto?`data-novacto="${esc(x.acto)}"`:x.ppto?`data-novppto="${esc(x.ppto)}"`:'disabled'}><span class="novi" aria-hidden="true">${x.ic}</span><span><span class="t">${esc(x.txt)}</span><br><span class="small muted">${esc([x.por==='Google Calendar'?'Desde Google Calendar':x.por?'Por '+pila(x.por):'',haceTxt(x.t)].filter(Boolean).join(' · '))}</span></span></button>`).join('')}</div>`:'');
+ $('#dlgNov').showModal();if(L.length)marcarVisto().then(updBell).catch(()=>note('No se pudieron marcar las novedades como vistas. Comprueba la conexión.'))}
+document.addEventListener('click',e=>{const t=e.target.closest('#bell,[data-novclose],[data-novacto],[data-novppto]');if(!t)return;
+ if(t.id==='bell'){abrirNov();return}
+ $('#dlgNov').close();
+ if(t.dataset.novacto){if(S.actos.some(a=>a.id===t.dataset.novacto))openForm('actos',t.dataset.novacto);return}
+ if(t.dataset.novppto){const r=S.presupuestos.find(x=>x.id===t.dataset.novppto);location.hash='#presupuestos';if(r){$('#pE').value='';$('#pY').value='';$('#pq').value=r.titulo||'';rPpto()}}});
+
 function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso)}
 
 }

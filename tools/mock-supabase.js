@@ -3,7 +3,7 @@
 (function () {
   const DB = {}; const seed = window.__SEED || {};
   for (const t of ['actos', 'musicos', 'movs', 'inv', 'config', 'presupuestos', 'facturas']) DB[t] = (seed[t] || []).map(r => ({ id: r.id, data: (({ id, ...x }) => x)(r) }));
-  window.__DB = DB; window.__ESCRITURAS = 0;
+  window.__DB = DB; window.__ESCRITURAS = 0; window.__ESCRITURAS_T = {};
   const ok = (data) => Promise.resolve({ data, error: null });
   function query(t) {
     const st = { filtros: [] };
@@ -11,7 +11,7 @@
       select() { return q; }, eq(k, v) { st.filtros.push([k, v]); return q; },
       range(a, b) { return ok((DB[t] || []).slice(a, b + 1).map(r => ({ id: r.id, data: JSON.parse(JSON.stringify(r.data)) }))); },
       maybeSingle() { return ok(null); },
-      upsert(row) { window.__ESCRITURAS++; const L = DB[t] ??= []; const i = L.findIndex(r => r.id === row.id); const r = { id: row.id, data: JSON.parse(JSON.stringify(row.data)) }; if (i >= 0) L[i] = r; else L.push(r); return ok(null); },
+      upsert(row) { window.__ESCRITURAS++; window.__ESCRITURAS_T[t] = (window.__ESCRITURAS_T[t] || 0) + 1; const L = DB[t] ??= []; const i = L.findIndex(r => r.id === row.id); const r = { id: row.id, data: JSON.parse(JSON.stringify(row.data)) }; if (i >= 0) L[i] = r; else L.push(r); return ok(null); },
       delete() { return { eq(k, v) { window.__ESCRITURAS++; DB[t] = (DB[t] || []).filter(r => r[k] !== v); return ok(null); } }; },
       then(res, rej) { return ok([]).then(res, rej); }
     };

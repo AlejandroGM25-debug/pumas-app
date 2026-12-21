@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     c = pc(p, 'a1')
     c.locator('[data-cbsel$="|Cajamar"]').click()
     ver(pc(p, 'a1').locator('[data-cbsel$="|Cajamar"]').get_attribute('aria-pressed') == 'true', 'al tocar Cajamar se queda resaltado')
-    ver(p.evaluate('window.__ESCRITURAS') == 0 and db(p, 'a1')['estado'] == 'Confirmado', 'tocar una cuenta NO cobra todavía')
+    ver(p.evaluate('window.__ESCRITURAS_T.actos||0') == 0 and db(p, 'a1')['estado'] == 'Confirmado', 'tocar una cuenta NO cobra todavía')
     pc(p, 'a1').locator('[data-cbsel$="|Efectivo"]').click()
     ins = pc(p, 'a1').locator('[data-cbimp]')
     ver(ins.count() == 2, 'con dos cuentas salen dos importes')
