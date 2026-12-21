@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-quedada">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-emojis">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -644,13 +644,13 @@ function waText(){const f=$('#frm');return waBuild(k=>k==='ubic'?ubicLeer():(f.e
 function waActo(a){return waBuild(k=>k==='ubic'?a.ubic||{}:String(a[k]??'').trim(),(a.musicos||[]).map(mid=>({id:mid,inst:a.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cv:a.conv?.[mid]?.est||'Confirmado'})),a.coches||[],a.yaAlli||[])}
 function waBuild(v,cq,cc,alli=[]){const d=v('fecha')?pd(v('fecha')):null;
  const L=[`*${v('titulo').toUpperCase()}*`];
- if(d)L.push(`${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`);
- if(v('llegada'))L.push(`Hora de quedada: *${v('llegada')}*`+(v('hora')?` (empieza a las ${v('hora')})`:''));else if(v('hora'))L.push(`Hora del acto: *${v('hora')}*`);
+ if(d)L.push(`📅 ${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`);
+ if(v('llegada'))L.push(`🕒 Hora de quedada: *${v('llegada')}*`+(v('hora')?` (empieza a las ${v('hora')})`:''));else if(v('hora'))L.push(`🕒 Hora del acto: *${v('hora')}*`);
  const lug=[v('lugar'),v('pueblo')].filter(Boolean).join(', ');if(lug)L.push(`Lugar: ${lug}`);if(v('mapa'))L.push(`📍 ${v('mapa')}`);
  for(const [k,t] of UBIC){const u=v('ubic')?.[k];if(u&&(u.lugar||u.mapa))L.push(`${t}: ${u.lugar||'ver mapa'}${u.mapa?` 📍 ${u.mapa}`:''}`)}
- if(v('uniforme')||v('indicaciones'))L.push(`Uniforme: ${[v('uniforme'),v('indicaciones')].filter(Boolean).join('. ')}`);
+ if(v('uniforme')||v('indicaciones'))L.push(`👕 Uniforme: ${[v('uniforme'),v('indicaciones')].filter(Boolean).join('. ')}`);
  const g=[];for(const r of cq){const n=(r.id?mname(r.id):r.newName)+(r.cv==='Pendiente'?' (por confirmar)':''),i=(r.inst||'Otros').trim();let e=g.find(x=>x[0].toLowerCase()===i.toLowerCase());if(!e)g.push(e=[i,[]]);e[1].push(n)}
- if(g.length){L.push('',`*Cuadrante (${cq.length})*`);for(const [i,ns] of g)L.push(`${i}: ${ns.join(', ')}`)}
+ if(g.length){L.push('',`🎺 *Cuadrante (${cq.length})*`);for(const [i,ns] of g)L.push(`${i}: ${ns.join(', ')}`)}
  const cars=cc.filter(c=>c.cmid||c.conductor||c.salida||c.lleva||(c.pax||[]).length);
  if(cars.length){L.push('',`*Coches (${cars.length})*`);for(const c of cars){const sb=c.sube||{},pax=(c.pax||[]).filter(m=>!(sb[m]>0)).map(mname);L.push(`🚗 *${c.cmid?mname(c.cmid):(c.conductor||'¿?')}*${c.salida?` · sale de ${c.salida}`:''}${c.hora?` a las ${c.hora}`:''}${pax.length?` · ${pax.join(', ')}`:''}${(c.paradas||[]).map((x,j)=>{const ps=(c.pax||[]).filter(m=>sb[m]===j+1).map(mname);return ` → ${x.lugar||'parada'}${x.hora?` a las ${x.hora}`:''}${ps.length?`: ${ps.join(', ')}`:''}`}).join('')}${c.lleva?`: ${c.lleva}`:''}`)}
   }
