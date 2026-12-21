@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-ficha">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-adelantos">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -192,6 +192,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .novl{display:flex;flex-direction:column}.nov{grid-template-columns:30px minmax(0,1fr)!important;gap:8px!important}.nov .novi{font-size:20px;line-height:1.3}.nov.vista{opacity:.7}.nov:disabled{cursor:default}
 .pushbox{padding:12px 20px;border-top:1px solid var(--line)}.pushbox:empty{display:none}
 .fcob .flab{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-bottom:4px}
+.fb label[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -260,6 +261,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   <div class="tp" data-tp="pend">
    <div class="two"><div class="card"><h3>Por cobrar</h3><p class="small muted" style="margin:2px 0 0">Cuando os paguen, toca dónde ha entrado el dinero.</p><div id="porCobrar" style="margin-top:6px"></div></div>
     <div class="card"><h3>Por pagar a músicos</h3><p class="small muted" style="margin:2px 0 0">Toca un acto para marcar sobres y pagos.</p><div id="porPagar" style="margin-top:6px"></div></div></div>
+   <div class="card" id="devCard" hidden style="margin-bottom:20px"><h3>Por devolver a quien adelantó dinero</h3><p class="small muted" style="margin:2px 0 0">Compras que alguien pagó de su bolsillo. Cuando se le devuelva, toca de qué cuenta sale. <b id="devTot" style="color:var(--ink)"></b></p><div id="porDevolver" style="margin-top:6px"></div></div>
   </div>
   <div class="tp" data-tp="cob" hidden>
    <div class="bar"><h3 style="margin-right:auto">Actos cobrados</h3><input id="cbq" type="search" placeholder="Buscar acto, pueblo o cliente" style="max-width:240px" aria-label="Buscar"><select id="cbCta" style="width:auto" aria-label="Cuenta"></select><select id="cbY" style="width:auto" aria-label="Año"></select></div>
@@ -311,7 +313,7 @@ const CATS_INV=['Instrumentos','Percusión','Uniformes','Equipos','Almacén','Ot
 const SCHEMA={
  actos:{t:'Acto',f:[['titulo','Acto','text',1],['fecha','Fecha','date',1],['hora','Hora del acto','time'],['llegada','Hora de llegada','time'],['pueblo','Pueblo','text'],['lugar','Lugar / punto de encuentro','text'],['uniforme','Uniforme','select',0,UNIFORMES],['indicaciones','Indicaciones de ropa','text'],['tipo','Tipo','select',0,TIPOS_ACTO],['estado','Estado','select',0,ESTADOS],['cliente','Cliente / comisión','text'],['contacto','Contacto','text'],['importe','Importe del contrato (€)','number'],['bote','Bote (€)','number'],['gasolina','Gasolina / coches (€)','number'],['cobro','Cobrado en','select',0,['',...CUENTAS]],['notas','Notas','textarea']]},
  musicos:{t:'Músico',f:[['nombre','Nombre','text',1],['instrumento','Instrumento','text'],['telefono','Teléfono','tel'],['activo','Estado','select',0,['Activo','Baja']],['notas','Notas','textarea']]},
- movs:{t:'Movimiento',f:[['fecha','Fecha','date',1],['tipo','Tipo','select',0,TIPOS_MOV],['concepto','Concepto','text',1],['proveedor','Proveedor / tienda','text'],['importe','Importe total (€)','number',1],['categoria','Categoría del gasto','select',0,['',...CATS_GASTO]],['cuenta','Pagado con / cuenta','select',0,CUENTAS],['destino','Cuenta destino (solo traspasos)','select',0,['',...CUENTAS]],['ticket','Factura o ticket','file'],['musico','Músico (pagos y multas)','musico'],['acto','Acto relacionado','acto'],['notas','Notas','textarea']]},
+ movs:{t:'Movimiento',f:[['fecha','Fecha','date',1],['tipo','Tipo','select',0,TIPOS_MOV],['concepto','Concepto','text',1],['proveedor','Proveedor / tienda','text'],['importe','Importe total (€)','number',1],['categoria','Categoría del gasto','select',0,['',...CATS_GASTO]],['cuenta','Pagado con / cuenta','select',0,CUENTAS],['pagadoPor','Lo pagó de su bolsillo (vacío si pagó el grupo)','text'],['devEstado','Devolución','select',0,['Pendiente','Devuelto']],['devCuenta','Devuelto desde','select',0,['',...CUENTAS]],['devFecha','Fecha de la devolución','date'],['destino','Cuenta destino (solo traspasos)','select',0,['',...CUENTAS]],['ticket','Factura o ticket','file'],['musico','Músico (pagos y multas)','musico'],['acto','Acto relacionado','acto'],['notas','Notas','textarea']]},
  config:{t:'Saldos',f:[['fecha','Saldos a fecha de (normalmente hoy)','date',1],['Efectivo','Efectivo (€)','number',1],['Cajamar','Cuenta Cajamar (€)','number',1],['Cooperativa','Cuenta Cooperativa (€)','number',1]]},
  inv:{t:'Artículo',f:[['nombre','Artículo','text',1],['categoria','Categoría','select',0,CATS_INV],['cantidad','Cantidad','number'],['estado','Estado','select',0,['Bien','Revisar','Roto','Agotado','Prestado']],['prestadoA','Prestado a (nombre)','text'],['comprar','Hay que comprar','select',0,['No','Sí']],['notas','Notas','textarea']]}
 };
@@ -396,7 +398,7 @@ function rPl(){const y=$('#plYear').value,q=$('#plq').value.trim().toLowerCase()
  $('#plBody').innerHTML=ms.length?ms.map(m=>{const s=st[m.id];
   return `<tr data-open="musicos:${esc(m.id)}"><td><b>${esc(m.nombre)}</b></td><td>${esc(m.instrumento)}</td><td>${esc(m.telefono)}</td><td class="num">${s.n||''}</td><td>${m.activo==='Baja'?'<span class="badge st-Cancelado">Baja</span>':'<span class="badge st-Cobrado">Activo</span>'}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${loaded?(S.musicos.length?'Nadie coincide con la búsqueda.':'Aún no hay músicos. '+(editor?'Añade el primero con «+ Músico».':'')):'Cargando…'}</td></tr>`}
 
-function rTes(){rFac();rCob();const y=$('#tYear').value;
+function rTes(){rFac();rCob();rDev();const y=$('#tYear').value;
  const ac=S.actos.filter(a=>yr(a.fecha)===y&&a.estado!=='Cancelado'&&esActuacion(a)),mv=S.movs.filter(m=>yr(m.fecha)===y);
  const sum=(arr,f)=>arr.reduce((s,x)=>s+num(f(x)),0);
  const vol=sum(ac,a=>a.importe),cob=sum(ac.filter(a=>a.estado==='Cobrado'),a=>a.importe),bote=sum(ac,a=>a.bote);
@@ -413,19 +415,19 @@ function rTes(){rFac();rCob();const y=$('#tYear').value;
  $('#porPagar').innerHTML=pp.length?pp.map(a=>{const c={};let pend=0;for(const mid of a.musicos){const e=estDe(a,mid);c[e]=(c[e]||0)+1;if(e!=='Pagado')pend+=num(a.pagos?.[mid])-multaDe(a.id,mid)+gasDeA(a,mid)}return `<button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto" data-open="actos:${esc(a.id)}:musicos"><span><span class="t">${esc(actoLbl(a))}</span><br><span class="small muted">${c['No pagado']?c['No pagado']+' sin pagar':''}${c['No pagado']&&c['Sobre hecho']?' · ':''}${c['Sobre hecho']?c['Sobre hecho']+' con sobre hecho':''}</span></span><span class="num"><b>${eur(pend)}</b></span></button>`}).join(''):'<p class="muted">Todos los músicos están pagados.</p>';
  const lc=S.inv.filter(i=>i.comprar==='Sí').sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
  $('#compra').innerHTML=lc.length?lc.map(i=>`<button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto" data-open="inv:${esc(i.id)}"><span><span class="t">${esc(i.nombre)}</span><br><span class="small muted">${esc([i.estado,i.notas].filter(Boolean).join(' · '))}</span></span><span class="small muted">${esc(i.categoria||'')}</span></button>`).join(''):'<p class="muted">No hay nada marcado para comprar.</p>';
- $('#porCobrar').innerHTML=pc.length?pc.map(a=>`<div class="pc"><button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto;border:0;padding-bottom:4px" data-open="actos:${esc(a.id)}"><span><span class="t">${esc(actoLbl(a))}</span><br><span class="small muted">${esc(a.cliente||a.tipo||'')}${(a.docs||[]).filter(d=>d.tipo==='factura').map(d=>` · <b style="color:var(--ink)">Factura ${esc(d.num)}</b>`).join('')}</span></span><span class="num"><b>${eur(a.importe)}</b></span></button>${editor?cobBox(a):''}</div>`).join(''):'<p class="muted">Nada pendiente: todos los actos pasados están cobrados.</p>';$('#tcPend').textContent=(pc.length+pp.length)||'';
+ $('#porCobrar').innerHTML=pc.length?pc.map(a=>`<div class="pc"><button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto;border:0;padding-bottom:4px" data-open="actos:${esc(a.id)}"><span><span class="t">${esc(actoLbl(a))}</span><br><span class="small muted">${esc(a.cliente||a.tipo||'')}${(a.docs||[]).filter(d=>d.tipo==='factura').map(d=>` · <b style="color:var(--ink)">Factura ${esc(d.num)}</b>`).join('')}</span></span><span class="num"><b>${eur(a.importe)}</b></span></button>${editor?cobBox(a):''}</div>`).join(''):'<p class="muted">Nada pendiente: todos los actos pasados están cobrados.</p>';$('#tcPend').textContent=(pc.length+pp.length+porDevolver().length)||'';
  const pm=musStats(y);
  const rows=Object.entries(pm).filter(([,v])=>v.n||v.p||v.mu).sort((a,b)=>(b[1].p-b[1].mu)-(a[1].p-a[1].mu)).slice(0,showAllPm?999:15);
  $('#pmMore').hidden=showAllPm||Object.values(pm).filter(v=>v.n||v.p||v.mu).length<=15;
  const stT=musStats(y);$('#pmBody').innerHTML=rows.length?rows.map(([id,v])=>{const t=stT[id]||{};return `<tr data-open="musicos:${esc(id)}"><td><b>${esc(mname(id))}</b></td><td class="num">${v.n}</td><td class="num">${eur(v.p)}</td><td class="num">${[t.am?tjIco('am',t.am):'',t.ro?tjIco('ro',t.ro):''].filter(Boolean).join(' ')}${(t.am||t.ro)&&v.mu?' ':''}${v.mu?'−'+eur(v.mu):''}</td><td class="num"><b>${eur(v.p-v.mu)}</b></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">Sin pagos ni actos asignados este año.</td></tr>';
  const f=$('#mFilt').value;const list=mv.filter(m=>!f||m.tipo===f).sort((a,b)=>b.fecha.localeCompare(a.fecha));
- $('#mBody').innerHTML=list.length?list.map(m=>{const neg=m.tipo==='Gasto'||m.tipo==='Pago a músico';return `<tr data-open="movs:${esc(m.id)}"><td style="white-space:nowrap">${esc(m.fecha)}</td><td>${m.tipo==='Multa'&&tarjeta(m)?`<span class="badge tjb-${tarjeta(m)}"><i class="tj tj-${tarjeta(m)}"></i>${TJ[tarjeta(m)]}</span>`:`<span class="badge ${m.tipo==='Gasto'?'st-Pendiente':m.tipo==='Multa'?'st-Confirmado':m.tipo==='Ingreso extra'?'st-Cobrado':'st-Cancelado'}" style="text-decoration:none">${esc(m.tipo)}</span>`}</td><td>${esc(m.concepto)}${m.categoria&&m.tipo==='Gasto'?`<br><span class="small muted">${esc(m.categoria)}</span>`:''}</td><td>${esc(m.proveedor||mname(m.musico))}</td><td>${esc(m.tipo==='Traspaso'?`${m.cuenta||''} → ${m.destino||''}`:m.tipo==='Multa'?'':m.cuenta||'')}</td><td>${m.ticket?`<a href="#" data-ticket="${esc(m.ticket)}">Ver</a>`:''}</td><td class="num">${neg?'−':''}${eur(m.importe)}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${loaded?'Sin movimientos.':'Cargando…'}</td></tr>`}
+ $('#mBody').innerHTML=list.length?list.map(m=>{const neg=m.tipo==='Gasto'||m.tipo==='Pago a músico';return `<tr data-open="movs:${esc(m.id)}"><td style="white-space:nowrap">${esc(m.fecha)}</td><td>${m.tipo==='Multa'&&tarjeta(m)?`<span class="badge tjb-${tarjeta(m)}"><i class="tj tj-${tarjeta(m)}"></i>${TJ[tarjeta(m)]}</span>`:`<span class="badge ${m.tipo==='Gasto'?'st-Pendiente':m.tipo==='Multa'?'st-Confirmado':m.tipo==='Ingreso extra'?'st-Cobrado':'st-Cancelado'}" style="text-decoration:none">${esc(m.tipo)}</span>`}</td><td>${esc(m.concepto)}${m.categoria&&m.tipo==='Gasto'?`<br><span class="small muted">${esc(m.categoria)}</span>`:''}</td><td>${esc(m.proveedor||mname(m.musico))}${m.tipo==='Gasto'&&m.pagadoPor?`<br><span class="small">Lo pagó ${esc(m.pagadoPor)} · ${m.devEstado==='Devuelto'?'<span class="okc">devuelto</span>':'<b class="warn">pendiente de devolver</b>'}</span>`:''}</td><td>${esc(m.tipo==='Gasto'&&m.pagadoPor?(m.devEstado==='Devuelto'?m.devCuenta||'':'—'):m.tipo==='Traspaso'?`${m.cuenta||''} → ${m.destino||''}`:m.tipo==='Multa'?'':m.cuenta||'')}</td><td>${m.ticket?`<a href="#" data-ticket="${esc(m.ticket)}">Ver</a>`:''}</td><td class="num">${neg?'−':''}${eur(m.importe)}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${loaded?'Sin movimientos.':'Cargando…'}</td></tr>`}
 function saldos(){const c=S.config.find(x=>x.id==='saldos');if(!c)return null;const F=c.fecha||'',b={};for(const k of CUENTAS)b[k]=num(c[k]);let sobres=0;
  for(const a of S.actos){if(!a.fecha||a.fecha<F||a.estado==='Cancelado'||!esActuacion(a))continue;
   if(a.estado==='Cobrado')for(const [k,v] of Object.entries(repCobro(a)))b[k]+=v;
   if(a.estPago){for(const mid of a.musicos||[]){const neto=num(a.pagos?.[mid])-multaDe(a.id,mid)+gasDeA(a,mid),e=a.estPago[mid];if(e==='Pagado')b.Efectivo-=neto;else if(e==='Sobre hecho')sobres+=neto}
   if((a.musicos||[]).length&&(a.musicos||[]).every(mid=>a.estPago[mid]==='Pagado'))b.Efectivo-=gasRestoA(a)}}
- for(const m of S.movs){if(!m.fecha||m.fecha<F)continue;const cu=b[m.cuenta]!==undefined?m.cuenta:'Efectivo',v=num(m.importe);
+ for(const m of S.movs){if(m.tipo==='Gasto'&&String(m.pagadoPor||'').trim()){if(m.devEstado==='Devuelto'&&b[m.devCuenta]!==undefined&&(m.devFecha||m.fecha||'')>=F)b[m.devCuenta]-=num(m.importe);continue}if(!m.fecha||m.fecha<F)continue;const cu=b[m.cuenta]!==undefined?m.cuenta:'Efectivo',v=num(m.importe);
   if(m.tipo==='Gasto'||m.tipo==='Pago a músico')b[cu]-=v;else if(m.tipo==='Ingreso extra')b[cu]+=v;else if(m.tipo==='Traspaso'&&b[m.destino]!==undefined){b[cu]-=v;b[m.destino]+=v}}
  return {b,sobres,F}}
 function rSaldos(){const r=saldos(),el=$('#saldos');
@@ -485,13 +487,14 @@ function openForm(col,id,preset,tab){
  $('#fb').innerHTML=h;if(col==='actos'){fcobInit(o);rMt();rCc();rCq();rDocs();rMapa();rFcob();showTab(open.tab||'datos')}
  const wa=col==='actos'?'<button type="button" class="btn" id="wa">Copiar para WhatsApp</button>':'';
  $('#df').innerHTML=editor?`${id&&(col!=='actos'||eCua)?'<button type="button" class="btn ghost del" id="del">Borrar</button>':''}${wa}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn pri" id="save">Guardar</button>`:wa+'<button type="button" class="btn" id="cancel">Cerrar</button>';
- $('#dlg').showModal();
+ $('#dlg').showModal();devVis();
 }
 function closeForm(){$('#dlg').close();open=null}
 async function save(){
  if(open?.col==='actos'&&$('#frm').elements.tipo?.value==='__nuevo')$('#frm').elements.tipo.value='';if(open?.col==='actos'&&eTes&&!fcobCuadra()){showTab('musicos');note('El cobro repartido no cuadra con el importe del contrato: revisa «Cobrado en».');return}const f=$('#frm');const bad=[...f.elements].find(el=>el.willValidate&&!el.checkValidity());if(bad){const p=bad.closest('.tabp');if(p)showTab(p.dataset.p);bad.reportValidity();return}const {col,id}=open;const o={};
  for(const [k,,t] of SCHEMA[col].f){let v=f.elements[k].value.trim();if(t==='number')v=v===''?null:Number(v.replace(',','.'));o[k]=v}
  if(col==='actos'&&o.cliente)o.cliente=canonDe(clientesCanon(id),o.cliente);if(col==='musicos'&&o.instrumento)o.instrumento=canonDe(instCanon(id),o.instrumento);
+ if(col==='movs'){o.pagadoPor=o.tipo==='Gasto'?canonDe(LISTAS.pagadoPor&&listaCanon(LISTAS.pagadoPor()),o.pagadoPor||''):'';if(!o.pagadoPor){o.devEstado='';o.devCuenta='';o.devFecha=''}else if(o.devEstado==='Devuelto'){if(!o.devCuenta){note('Elige desde qué cuenta se le devolvió el dinero.');return}if(!o.devFecha)o.devFecha=TODAY}else{o.devEstado='Pendiente';o.devCuenta='';o.devFecha=''}}
  const old=id?S[col].find(x=>x.id===id):null;const base={};if(old)for(const k in old)if(k!=='id')base[k]=old[k];
  if(col==='actos'&&eTes){delete base.cobros;const ks=Object.keys(fcob);if(ks.length>1)o.cobros=Object.fromEntries(ks.map(k=>[k,Math.round(numE(fcob[k])*100)/100]))}
  const b=$('#save');b.disabled=true;b.textContent='Guardando…';
@@ -1635,6 +1638,30 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fcob]');if
 document.addEventListener('input',e=>{const t=e.target;if(!$('#fb')?.contains(t))return;
  if(t.dataset.fcimp){fcob[t.dataset.fcimp]=t.value;$('#fcobSum').innerHTML=fcobSum();$('#frm').elements.cobro.value=fcobPrincipal();return}
  if(t.name==='importe'&&$('#fcobSum'))$('#fcobSum').innerHTML=fcobSum()});
+
+/* ---- Compras que adelantó alguien de su bolsillo: «Por devolver» ---- */
+const porDevolver=()=>S.movs.filter(m=>m.tipo==='Gasto'&&String(m.pagadoPor||'').trim()&&m.devEstado!=='Devuelto').sort((a,b)=>String(a.fecha).localeCompare(b.fecha));
+const dvSel={};// id del gasto → cuenta elegida para devolver
+function rDev(){const box=$('#devCard');if(!box)return;const L=porDevolver();box.hidden=!L.length;if(!L.length){$('#porDevolver').innerHTML='';return}
+ const tot={};for(const m of L){const k=m.pagadoPor.trim();tot[k]=(tot[k]||0)+num(m.importe)}
+ $('#devTot').textContent=Object.entries(tot).map(([k,v])=>`${k}: ${eur(v)}`).join(' · ');
+ $('#porDevolver').innerHTML=L.map(m=>{const c=dvSel[m.id];return `<div class="pc"><button type="button" class="pa" style="grid-template-columns:minmax(0,1fr) auto;border:0;padding-bottom:4px" data-open="movs:${esc(m.id)}"><span><span class="t">${esc(m.concepto||'Compra')}</span><br><span class="small muted">${esc(fdmy(m.fecha))} · lo pagó <b style="color:var(--ink)">${esc(m.pagadoPor)}</b>${m.proveedor?' · '+esc(m.proveedor):''}</span></span><span class="num"><b>${eur(m.importe)}</b></span></button>${editor?`<div class="cob"><span class="small muted">Devolver desde:</span>${CUENTAS.map(k=>`<button type="button" class="chip2" data-dvsel="${esc(m.id)}|${k}" aria-pressed="${c===k}">${c===k?'✓ ':''}${k}</button>`).join('')}</div>${c?`<div class="cbok"><span class="small">Se apunta que a <b>${esc(m.pagadoPor)}</b> se le devuelven <b>${eur(m.importe)}</b> desde <b>${esc(c)}</b>.</span><span class="cbbt"><button type="button" class="btn ghost" data-dvclr="${esc(m.id)}">Cancelar</button><button type="button" class="btn pri" data-dvok="${esc(m.id)}">Confirmar devolución</button></span></div>`:''}`:''}</div>`}).join('')}
+async function guardarMov(m){const {id,...r}=m;await db.collection('movs').doc(id).set({...r,upd:Date.now()})}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-dvsel],[data-dvok],[data-dvclr]');if(!t||!$('#v-tesoreria').contains(t)||!Z.tes)return;const d=t.dataset;
+ if(d.dvsel){const [id,k]=d.dvsel.split('|');dvSel[id]=dvSel[id]===k?undefined:k;rDev();return}
+ if(d.dvclr){delete dvSel[d.dvclr];rDev();return}
+ if(d.dvok){const m=S.movs.find(x=>x.id===d.dvok),k=dvSel[d.dvok];if(!m||!k)return;const prev={...m};t.disabled=true;t.textContent='Guardando…';
+  try{await guardarMov({...m,devEstado:'Devuelto',devCuenta:k,devFecha:TODAY});delete dvSel[m.id];rTes();aviso(`Devuelto a ${m.pagadoPor}: ${eur(m.importe)} desde ${k}.`,()=>guardarMov(prev))}
+  catch(err){t.disabled=false;t.textContent='Confirmar devolución';note('No se pudo guardar ('+(err?.code||err?.message||'error')+').')}}});
+// en la ficha del gasto: los campos de la devolución solo se ven si lo pagó alguien
+function devVis(){const f=$('#frm');if(!f||open?.col!=='movs')return;const pp=String(f.elements.pagadoPor?.value||'').trim(),gasto=f.elements.tipo?.value==='Gasto';
+ for(const k of ['pagadoPor','devEstado','devCuenta','devFecha']){const l=f.elements[k]?.closest('label');if(l)l.hidden=!gasto||(k!=='pagadoPor'&&!pp)}
+ const cu=f.elements.cuenta?.closest('label');if(cu)cu.hidden=gasto&&!!pp;
+ const dc=f.elements.devCuenta?.closest('label'),df=f.elements.devFecha?.closest('label'),dev=f.elements.devEstado?.value==='Devuelto';if(dc&&pp)dc.hidden=!dev;if(df&&pp)df.hidden=!dev}
+document.addEventListener('input',e=>{if(['pagadoPor','tipo','devEstado'].includes(e.target.name)&&e.target.form?.id==='frm')devVis()});
+document.addEventListener('change',e=>{if(['tipo','devEstado'].includes(e.target.name)&&e.target.form?.id==='frm')devVis()});
+
+LISTAS.pagadoPor=()=>ordenados(listaCanon([yoN(),...S.musicos.map(m=>m.nombre),...S.movs.map(m=>m.pagadoPor)]));
 
 function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso);irNovedades()}
 

@@ -69,6 +69,8 @@ Deno.serve(async (req) => {
         }
       }
       for (const m of movs) {
+        // compras que alguien adelantó de su bolsillo: solo restan cuando se le devuelve, de la cuenta de la devolución
+        if (m.tipo === 'Gasto' && String(m.pagadoPor || '').trim()) { if (m.devEstado === 'Devuelto' && b[m.devCuenta] !== undefined && (m.devFecha || m.fecha || '') >= F) b[m.devCuenta] -= num(m.importe); continue; }
         if (!m.fecha || m.fecha < F) continue; const cu = b[m.cuenta] !== undefined ? m.cuenta : 'Efectivo', v = num(m.importe);
         if (m.tipo === 'Gasto' || m.tipo === 'Pago a músico') b[cu] -= v; else if (m.tipo === 'Ingreso extra') b[cu] += v; else if (m.tipo === 'Traspaso' && b[m.destino] !== undefined) { b[cu] -= v; b[m.destino] += v; }
       }
@@ -88,7 +90,7 @@ Deno.serve(async (req) => {
     const AI = Object.fromEntries(actos.map((a) => [a.id, nombreActo(a)]));
     for (const m of [...movs].sort((a, b) => String(b.fecha || '').localeCompare(a.fecha || ''))) {
       const neg = m.tipo === 'Gasto' || m.tipo === 'Pago a músico';
-      hMov.push([m.fecha || '', m.tipo || '', m.concepto || '', m.proveedor || quien(m.musico), m.tipo === 'Traspaso' ? `${m.cuenta || ''} → ${m.destino || ''}` : m.tipo === 'Multa' ? '' : m.cuenta || '', (neg ? -1 : 1) * num(m.importe), m.categoria || '', AI[m.acto] || '', m.notas || '']);
+      hMov.push([m.fecha || '', m.tipo || '', m.concepto || '', (m.proveedor || quien(m.musico)) + (m.tipo === 'Gasto' && m.pagadoPor ? ` (lo pagó ${m.pagadoPor}: ${m.devEstado === 'Devuelto' ? 'devuelto desde ' + (m.devCuenta || '?') : 'pendiente de devolver'})` : ''), m.tipo === 'Traspaso' ? `${m.cuenta || ''} → ${m.destino || ''}` : m.tipo === 'Multa' ? '' : m.cuenta || '', (neg ? -1 : 1) * num(m.importe), m.categoria || '', AI[m.acto] || '', m.notas || '']);
     }
     const hFir = [['Fecha del acto', 'Acto', 'Músico', 'Sobre (€)', 'Entregado el', 'Entregado por', 'Firma']];
     for (const a of ord) for (const [mid, f] of Object.entries(a.firmas || {})) {
