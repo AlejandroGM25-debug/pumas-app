@@ -32,15 +32,21 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenc
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/'
 
-def abrir(pw, seed):
+MOVIL = '''window.Notification={permission:'default',requestPermission:async()=>(window.Notification.permission='granted')};
+window.PushManager=function(){};let sub=null;
+const pm={getSubscription:async()=>sub,subscribe:async(o)=>{window.__clave=o.applicationServerKey;sub={endpoint:'https://push.prueba/movil1',toJSON(){return {endpoint:this.endpoint,keys:{p256dh:'P',auth:'A'}}},unsubscribe:async()=>{sub=null;return true}};return sub}};
+const reg={pushManager:pm};Object.defineProperty(navigator,'serviceWorker',{value:{getRegistration:async()=>reg,ready:Promise.resolve(reg),register:async()=>reg}});
+navigator.setAppBadge=async n=>{window.__badge=n};navigator.clearAppBadge=async()=>{window.__badge=0};'''
+
+def abrir(pw, seed, extra='', hash='#calendario'):
     b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(service_workers='block', viewport={'width': 1200, 'height': 900})
-    ctx.add_init_script(f'window.__SEED={json.dumps(seed)};window.__ZONAS=["cuadrantes"];try{{localStorage.clear()}}catch(e){{}}')
+    ctx.add_init_script(f'window.__SEED={json.dumps(seed)};window.__ZONAS=["cuadrantes"];try{{localStorage.clear()}}catch(e){{}}' + extra)
     ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
     ctx.route('**/supabase-js@*/**', lambda r: r.fulfill(body=MOCK, content_type='text/javascript'))
     p = ctx.new_page(); err = []
     p.on('pageerror', lambda e: err.append(str(e)))
-    p.goto(URL + '#calendario'); p.wait_for_selector('#bell:not([hidden])')
+    p.goto(URL + hash); p.wait_for_selector('#bell:not([hidden])')
     return b, p, err
 visto = lambda p: p.evaluate("(window.__DB.config.find(r=>r.id==='visto-prueba')||{}).data")
 
@@ -78,6 +84,29 @@ with sync_playwright() as pw:
     p.wait_for_function("!!window.__DB.config.find(r=>r.id==='visto-prueba')")
     ver(p.inner_text('#bellN') == '', 'la primera vez no salen avisos de todo lo anterior')
     ver(not err, 'sin errores en la página' + (': ' + ' | '.join(err) if err else ''))
+    b.close()
+    print('Avisos en el móvil')
+    b, p, err = abrir(pw, SEED, MOVIL, '#novedades')
+    p.wait_for_selector('#dlgNov[open]')
+    ver(True, 'al abrir la app desde una notificación (#novedades) salen las novedades')
+    p.wait_for_selector('#pushBox [data-pushon]')
+    ver('Activar avisos en este móvil' in p.inner_text('#pushBox'), 'en Novedades está el botón «Activar avisos en este móvil»')
+    p.click('#pushBox [data-pushon]'); p.wait_for_selector('#pushBox [data-pushoff]')
+    c = p.evaluate("(window.__DB.config.find(r=>r.id==='push-prueba')||{}).data")
+    ver(c and c['nombre'] == 'Prueba' and c['subs'][0]['endpoint'].endswith('movil1'), 'al activarlo se guarda este móvil para mandarle avisos')
+    ver(p.evaluate('window.__clave.length') == 65, 'el móvil se apunta con la clave pública de la app')
+    ver('activados' in p.inner_text('#pushBox'), 'y dice que están activados')
+    p.click('#pushBox [data-pushoff]'); p.wait_for_selector('#pushBox [data-pushon]')
+    ver(p.evaluate("window.__DB.config.find(r=>r.id==='push-prueba').data.subs.length") == 0, 'al desactivarlo se quita')
+    p.click('#dlgNov [data-novclose].btn')
+    ver(p.evaluate('window.__badge') == 0, 'con todo visto, el icono del móvil queda sin número')
+    ver(not err, 'sin errores en la página' + (': ' + ' | '.join(err) if err else ''))
+    b.close()
+    b, p, err = abrir(pw, SEED, MOVIL)
+    p.wait_for_function("document.querySelector('#bellN').textContent!==''")
+    ver(p.evaluate('window.__badge') == 4, 'el icono del móvil marca las 4 novedades pendientes')
+    p.evaluate("window.Notification.permission='denied'"); p.click('#bell'); p.wait_for_selector('#pushBox p')
+    ver('bloqueados' in p.inner_text('#pushBox'), 'si los avisos están bloqueados, explica cómo permitirlos')
     b.close()
 srv.shutdown()
 print('TODO OK' if not fallos else f'{len(fallos)} FALLO(S)'); sys.exit(1 if fallos else 0)

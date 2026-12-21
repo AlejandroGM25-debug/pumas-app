@@ -1,0 +1,17 @@
+# Pruebas automáticas de la app
+
+Ninguna toca datos reales: usan `mock-supabase.js` (un Supabase simulado) o un calendario simulado.
+Tras cada cambio, todas deben acabar en «TODO OK».
+
+| Prueba | Qué comprueba | Cómo se lanza |
+| --- | --- | --- |
+| `prueba_cobros.py` | Cobros con confirmación, repartidos, Deshacer, Cobrados; todas las pestañas abren | `python3 tools/prueba_cobros.py` |
+| `prueba_listas.py` | Clientes e instrumentos (sugerencias y forma única) | `python3 tools/prueba_listas.py` |
+| `prueba_coches.py` | Paradas de coches y «ya está en el pueblo» | `python3 tools/prueba_coches.py` |
+| `prueba_tipos.py` | Tipos de acto propios, pueblo en el nombre de documentos, borrar → CANCELADO | `python3 tools/prueba_tipos.py` |
+| `prueba_anios.py` | Filtro por año | `python3 tools/prueba_anios.py` |
+| `prueba_avisos.py` | Campanita, número en el icono y activar avisos en el móvil | `python3 tools/prueba_avisos.py` |
+| `prueba_calendario.mjs` | Ida y vuelta con Google Calendar (script + función + sincronización) | `TZ=Europe/Madrid node tools/prueba_calendario.mjs` |
+| `prueba_push.mjs` | Función «avisos»: cifrado, firma, a quién avisar; `web/sw.js` | `NODE_PATH=<carpeta con http_ece> node tools/prueba_push.mjs` (`npm i http_ece@1.2.0` en esa carpeta) |
+
+Las `.py` necesitan Playwright (`pip install playwright`) y Chrome en `/usr/bin/google-chrome`.

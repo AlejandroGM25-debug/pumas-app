@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-calendario">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-push">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -190,6 +190,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .yrh{grid-column:1/-1;font:400 22px/1.2 var(--fd);color:var(--golddk);margin:10px 0 -2px;padding-bottom:4px;border-bottom:2px solid var(--gold)}
 .bell{position:relative;background:none;border:1.5px solid var(--gold);color:#fff;border-radius:99px;min-width:44px;min-height:36px;padding:0 10px;cursor:pointer;font-size:17px;display:inline-flex;align-items:center;gap:4px}.bell[hidden]{display:none}.bell.on{background:var(--red);border-color:#fff}.bell #bellN{font:700 14px var(--fb)}
 .novl{display:flex;flex-direction:column}.nov{grid-template-columns:30px minmax(0,1fr)!important;gap:8px!important}.nov .novi{font-size:20px;line-height:1.3}.nov.vista{opacity:.7}.nov:disabled{cursor:default}
+.pushbox{padding:12px 20px;border-top:1px solid var(--line)}.pushbox:empty{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -289,7 +290,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   <div class="tblcard scroll"><table class="stack"><thead><tr><th>Artículo</th><th>Categoría</th><th class="num">Cant.</th><th>Estado</th><th>Dónde / quién</th><th>Notas</th></tr></thead><tbody id="iBody"></tbody></table></div>
  </section>
 </main>
-<dialog id="dlgNov" aria-labelledby="novT"><div class="dh"><h3 id="novT">Novedades</h3><button type="button" class="x" data-novclose aria-label="Cerrar">×</button></div><div style="padding:14px 20px" id="novB"></div><div class="df"><button type="button" class="btn pri" data-novclose>Entendido</button></div></dialog>
+<dialog id="dlgNov" aria-labelledby="novT"><div class="dh"><h3 id="novT">Novedades</h3><button type="button" class="x" data-novclose aria-label="Cerrar">×</button></div><div style="padding:14px 20px" id="novB"></div><div class="pushbox" id="pushBox"></div><div class="df"><button type="button" class="btn pri" data-novclose>Entendido</button></div></dialog>
 <dialog id="dlgFac" aria-labelledby="fcT"><div class="dh"><h3 id="fcT"></h3><button type="button" class="x" data-fcclose aria-label="Cerrar">×</button></div><div class="fb" id="fcB"></div><div class="df" id="fcF"></div></dialog>
 <dialog id="dlgAcep" aria-labelledby="acT"><div class="dh"><h3 id="acT">Presupuesto aceptado</h3></div><div class="fb" id="acB"></div><div class="df"><button type="button" class="btn ghost" data-acno>Cancelar</button><button type="button" class="btn pri" data-acok>Aceptar y crear</button></div></dialog>
 <dialog id="dlgDoc"><div class="dh"><h3 id="ddT"></h3><button type="button" class="x" data-dclose aria-label="Cerrar">×</button></div><div class="fb" id="ddB"></div><div class="df" id="ddF"></div></dialog>
@@ -1554,19 +1555,58 @@ function novedades(){const v=S.config.find(x=>x.id===visId());if(!v||!loaded||si
 let novCreada=false,novVistas=null;
 function updBell(){const b=$('#bell');if(!b)return;b.hidden=!sesion||sinRed;if(b.hidden)return;
  if(loaded&&!novCreada&&yoN()&&!S.config.find(x=>x.id===visId())){novCreada=true;marcarVisto().catch(()=>{novCreada=false})}// primera vez: empieza sin avisos
- const n=novedades().length;$('#bellN').textContent=n?(n>99?'99+':n):'';b.classList.toggle('on',!!n);b.setAttribute('aria-label',n?`Novedades: ${n} sin ver`:'Novedades: nada nuevo')}
+ const n=novedades().length;badgeIcono(n);$('#bellN').textContent=n?(n>99?'99+':n):'';b.classList.toggle('on',!!n);b.setAttribute('aria-label',n?`Novedades: ${n} sin ver`:'Novedades: nada nuevo')}
 async function marcarVisto(){await db.doc('config/'+visId()).set({t:Date.now(),a:foto(),nombre:yoN()})}
 function abrirNov(){const L=novedades();if(L.length||!novVistas)novVistas=L;
  $('#novB').innerHTML=(L.length?'':`<p class="muted" style="margin:0 0 10px">No hay nada nuevo desde la última vez que miraste.${novVistas.length?' Esto es lo que viste la última vez:':''}</p>`)+
   (novVistas.length?`<div class="novl">${novVistas.map(x=>`<button type="button" class="pa nov${L.length?'':' vista'}" ${x.acto?`data-novacto="${esc(x.acto)}"`:x.ppto?`data-novppto="${esc(x.ppto)}"`:'disabled'}><span class="novi" aria-hidden="true">${x.ic}</span><span><span class="t">${esc(x.txt)}</span><br><span class="small muted">${esc([x.por==='Google Calendar'?'Desde Google Calendar':x.por?'Por '+pila(x.por):'',haceTxt(x.t)].filter(Boolean).join(' · '))}</span></span></button>`).join('')}</div>`:'');
- $('#dlgNov').showModal();if(L.length)marcarVisto().then(updBell).catch(()=>note('No se pudieron marcar las novedades como vistas. Comprueba la conexión.'))}
+ $('#dlgNov').showModal();rPush();if(L.length)marcarVisto().then(updBell).catch(()=>note('No se pudieron marcar las novedades como vistas. Comprueba la conexión.'))}
 document.addEventListener('click',e=>{const t=e.target.closest('#bell,[data-novclose],[data-novacto],[data-novppto]');if(!t)return;
  if(t.id==='bell'){abrirNov();return}
  $('#dlgNov').close();
  if(t.dataset.novacto){if(S.actos.some(a=>a.id===t.dataset.novacto))openForm('actos',t.dataset.novacto);return}
  if(t.dataset.novppto){const r=S.presupuestos.find(x=>x.id===t.dataset.novppto);location.hash='#presupuestos';if(r){$('#pE').value='';$('#pY').value='';$('#pq').value=r.titulo||'';rPpto()}}});
 
-function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso)}
+/* ---- Avisos en el móvil (notificaciones aunque la app esté cerrada) ---- */
+const VAPID_PUB='BA45IXxVqk-13tKPkvHE9rPf8cSMmyiYLALHqA6-viPscF2M9-O69t614ZsG819MkG4e7jNCivJFhrouSC3acnY';
+const pushId=()=>'push-'+(normTxt(yoN())||'sin-nombre').replace(/[^a-z0-9]+/g,'-');
+const esIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const esAppInstalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const u8Clave=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushReg(){if(!('serviceWorker' in navigator))return null;return (await navigator.serviceWorker.getRegistration())||null}
+async function pushEstado(){
+ if(!('Notification' in window)||!('PushManager' in window)||!('serviceWorker' in navigator))return esIOS()&&!esAppInstalada()?'iphone':'no';
+ if(Notification.permission==='denied')return 'bloqueado';
+ const reg=await pushReg(),s=await reg?.pushManager?.getSubscription();return s?'activo':'apagado'}
+async function rPush(){const box=$('#pushBox');if(!box)return;const e=await pushEstado().catch(()=>'no');
+ const T={activo:['✓ Los avisos están activados en este móvil. Te llegará una notificación cuando haya novedades, aunque la app esté cerrada.','<button type="button" class="btn ghost" data-pushoff>Desactivar en este móvil</button>'],
+  apagado:['Recibe una notificación en este móvil cuando haya novedades, aunque la app esté cerrada.','<button type="button" class="btn pri" data-pushon>🔔 Activar avisos en este móvil</button>'],
+  bloqueado:['Los avisos están bloqueados en este navegador. Para activarlos, permite las notificaciones de app.pumasband.com en los ajustes del navegador o del móvil, y vuelve aquí.',''],
+  iphone:['En iPhone los avisos solo funcionan con la app en la pantalla de inicio. Añádela (pasos en la guía), ábrela desde su icono y vuelve aquí para activarlos.',''],
+  no:['Este navegador no permite avisos. Prueba con Chrome (Android) o con la app añadida a la pantalla de inicio (iPhone).','']}[e];
+ box.innerHTML=`<h4 style="margin:0 0 4px">Avisos en este móvil</h4><p class="small${e==='activo'?' okc':' muted'}" style="margin:0 0 8px">${T[0]}</p>${T[1]}`}
+async function activarPush(btn){btn.disabled=true;btn.textContent='Activando…';
+ try{const per=await Notification.requestPermission();if(per!=='granted'){note('No has dado permiso para los avisos. Si quieres activarlos, pulsa otra vez y elige «Permitir».');return}
+  const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8Clave(VAPID_PUB)});
+  const j=s.toJSON(),c=S.config.find(x=>x.id===pushId())||{},subs=(c.subs||[]).filter(x=>x.endpoint!==j.endpoint);
+  subs.push({endpoint:j.endpoint,keys:j.keys,movil:(navigator.userAgentData?.platform||navigator.platform||'').slice(0,40),fecha:Date.now()});
+  await db.doc('config/'+pushId()).set({nombre:yoN(),subs});note('Avisos activados en este móvil.')}
+ catch(e){note('No se pudieron activar los avisos ('+(e?.message||'error')+').')}
+ finally{rPush()}}
+async function desactivarPush(btn){btn.disabled=true;
+ try{const reg=await pushReg(),s=await reg?.pushManager?.getSubscription(),ep=s?.endpoint;if(s)await s.unsubscribe();
+  const c=S.config.find(x=>x.id===pushId());if(c&&ep){const {id,...r}=c;await db.doc('config/'+pushId()).set({...r,subs:(r.subs||[]).filter(x=>x.endpoint!==ep)})}note('Avisos desactivados en este móvil.')}
+ catch(e){note('No se pudieron desactivar ('+(e?.message||'error')+').')}
+ finally{rPush()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pushon],[data-pushoff]');if(!t)return;if(t.dataset.pushon!==undefined)activarPush(t);else desactivarPush(t)});
+// número en el icono de la app (en los móviles que lo permiten)
+function badgeIcono(n){try{if('setAppBadge' in navigator){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}catch(e){}}
+// al tocar una notificación se abre la app en #novedades: se enseñan las novedades
+function irNovedades(){if(location.hash!=='#novedades'||!loaded||!sesion)return;history.replaceState(null,'','#calendario');route();abrirNov()}
+addEventListener('hashchange',irNovedades);
+
+function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso);irNovedades()}
 
 }
 </script>
