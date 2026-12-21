@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-push">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-ficha">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -191,6 +191,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .bell{position:relative;background:none;border:1.5px solid var(--gold);color:#fff;border-radius:99px;min-width:44px;min-height:36px;padding:0 10px;cursor:pointer;font-size:17px;display:inline-flex;align-items:center;gap:4px}.bell[hidden]{display:none}.bell.on{background:var(--red);border-color:#fff}.bell #bellN{font:700 14px var(--fb)}
 .novl{display:flex;flex-direction:column}.nov{grid-template-columns:30px minmax(0,1fr)!important;gap:8px!important}.nov .novi{font-size:20px;line-height:1.3}.nov.vista{opacity:.7}.nov:disabled{cursor:default}
 .pushbox{padding:12px 20px;border-top:1px solid var(--line)}.pushbox:empty{display:none}
+.fcob .flab{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-bottom:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -468,7 +469,7 @@ function openForm(col,id,preset,tab){
   h=`<div class="tabs full" role="tablist">${tabs.map(([k,l],i)=>`<button type="button" role="tab" class="tab" data-tab="${k}" aria-selected="${i===0}">${l}<span class="tc" id="tc-${k}"></span></button>`).join('')}</div>`;
   const nx=(k,l)=>editor?`<div class="full nxt"><button type="button" class="btn" data-tab="${k}">Siguiente: ${l} →</button></div>`:'';
   h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar'].map(fh).join('')}${mapBox(o.mapa||'')}${['tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
-  h+=`<div class="tabp" data-p="musicos" hidden><div class="money full" id="cqTot"></div>${['importe','cobro','gasolina'].map(fh).join('')}${Object.keys(repCobro(o)).length>1&&o.estado==='Cobrado'?`<p class="full small" style="margin:-4px 0 0">Cobrado repartido: <b>${esc(txtCobro(o))}</b>. Si cambias el importe, el estado o «Cobrado en», el reparto se quita.</p>`:''}<div id="boteWrap">${fh('bote')}</div>
+  h+=`<div class="tabp" data-p="musicos" hidden><div class="money full" id="cqTot"></div>${fh('importe')}<div class="full fcob" id="fcobBox"></div><input type="hidden" name="cobro" value="${esc(o.cobro||'')}"><input type="hidden" name="gasolina" value="${esc(o.gasolina??'')}"><div id="boteWrap">${fh('bote')}</div>
    <div class="full"><div class="bar2"><h3>Cuadrante · <span id="cnt"></span></h3>${eTes?'<span class="bulk small">Marcar a todos: <button type="button" class="chip2" data-bulk="Sobre hecho">Sobre hecho</button> <button type="button" class="chip2" data-entregar>Entregar sobres ✍</button></span>':''}</div>
    <p class="small muted" style="margin:2px 0 8px">Toca el estado de cada músico para cambiarlo: <b class="ep ep-0">No pagado</b> → <b class="ep ep-1">Sobre hecho</b> → <b class="ep ep-2">Pagado</b></p><div id="cq"></div>${dl('dl-inst',LISTAS.instrumento())}<div class="small" style="margin-top:6px"><button type="button" class="lnk" data-hojafirmas>Hoja de firmas de los sobres (PDF)</button></div>
    ${eCua?`<div class="addm"><input id="addName" placeholder="Añadir músico: escribe su nombre o su instrumento" autocomplete="off" aria-label="Añadir músico"><button type="button" class="btn" id="addMus">Añadir</button></div><div id="addSug" class="ccchips"></div>`:''}</div>${nx('ropa','Ropa y material')}</div>`;
@@ -481,18 +482,18 @@ function openForm(col,id,preset,tab){
  if(col==='musicos'&&id){const hist=S.actos.filter(a=>(a.musicos||[]).includes(id)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   h+=`<div class="sub"><h3>Actuaciones</h3><p class="small" style="margin:6px 0">${hist.length} acto${hist.length===1?'':'s'} registrados · ${eur(hist.reduce((s,a)=>s+num(a.pagos?.[id]),0))} cobrados en total</p><div class="small">${hist.slice(0,10).map(a=>`<div>${esc(actoLbl(a))}${a.inst?.[id]?' · '+esc(a.inst[id]):''}${a.pagos?.[id]!=null?' · '+eur(a.pagos[id]):''}</div>`).join('')}${hist.length>10?'<div class="muted">…</div>':''}</div></div>`;
   if(Z.adm)h+=`<div class="sub"><h3>Fusionar duplicado</h3><p class="small muted" style="margin:6px 0">Si esta persona aparece con otro nombre, elige el registro bueno: sus actos, pagos, multas y material pasan a ese nombre y este se borra.</p><div class="addm"><select id="mergeTo"><option value="">Elegir músico…</option>${S.musicos.filter(m=>m.id!==id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select><button type="button" class="btn" id="mergeBtn">Fusionar</button></div></div>`}
- $('#fb').innerHTML=h;if(col==='actos'){rMt();rCc();rCq();rDocs();rMapa();showTab(open.tab||'datos')}
+ $('#fb').innerHTML=h;if(col==='actos'){fcobInit(o);rMt();rCc();rCq();rDocs();rMapa();rFcob();showTab(open.tab||'datos')}
  const wa=col==='actos'?'<button type="button" class="btn" id="wa">Copiar para WhatsApp</button>':'';
  $('#df').innerHTML=editor?`${id&&(col!=='actos'||eCua)?'<button type="button" class="btn ghost del" id="del">Borrar</button>':''}${wa}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn pri" id="save">Guardar</button>`:wa+'<button type="button" class="btn" id="cancel">Cerrar</button>';
  $('#dlg').showModal();
 }
 function closeForm(){$('#dlg').close();open=null}
 async function save(){
- if(open?.col==='actos'&&$('#frm').elements.tipo?.value==='__nuevo')$('#frm').elements.tipo.value='';const f=$('#frm');const bad=[...f.elements].find(el=>el.willValidate&&!el.checkValidity());if(bad){const p=bad.closest('.tabp');if(p)showTab(p.dataset.p);bad.reportValidity();return}const {col,id}=open;const o={};
+ if(open?.col==='actos'&&$('#frm').elements.tipo?.value==='__nuevo')$('#frm').elements.tipo.value='';if(open?.col==='actos'&&eTes&&!fcobCuadra()){showTab('musicos');note('El cobro repartido no cuadra con el importe del contrato: revisa «Cobrado en».');return}const f=$('#frm');const bad=[...f.elements].find(el=>el.willValidate&&!el.checkValidity());if(bad){const p=bad.closest('.tabp');if(p)showTab(p.dataset.p);bad.reportValidity();return}const {col,id}=open;const o={};
  for(const [k,,t] of SCHEMA[col].f){let v=f.elements[k].value.trim();if(t==='number')v=v===''?null:Number(v.replace(',','.'));o[k]=v}
  if(col==='actos'&&o.cliente)o.cliente=canonDe(clientesCanon(id),o.cliente);if(col==='musicos'&&o.instrumento)o.instrumento=canonDe(instCanon(id),o.instrumento);
  const old=id?S[col].find(x=>x.id===id):null;const base={};if(old)for(const k in old)if(k!=='id')base[k]=old[k];
- if(col==='actos'&&base.cobros&&(o.cobro!==old.cobro||o.estado!=='Cobrado'||num(o.importe)!==num(old.importe)))delete base.cobros;
+ if(col==='actos'&&eTes){delete base.cobros;const ks=Object.keys(fcob);if(ks.length>1)o.cobros=Object.fromEntries(ks.map(k=>[k,Math.round(numE(fcob[k])*100)/100]))}
  const b=$('#save');b.disabled=true;b.textContent='Guardando…';
  try{if(col==='actos'){for(const r of cq)if(!r.id){const mr=db.collection('musicos').doc();await mr.set({nombre:r.newName,instrumento:r.inst||'',telefono:'',activo:'Activo',notas:'',upd:Date.now()});r.id=mr.id}
    o.material=mt.filter(m=>m.inv).map(m=>({inv:m.inv,quien:(m.quien||'').trim()}));
@@ -738,7 +739,7 @@ function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')retu
  box.innerHTML=`<h3>Presupuestos y contratos</h3>
   ${falta&&puedeDocs()?`<p class="note" style="margin:8px 0">Para los contratos faltan los datos de la agrupación (CIF y presidente). ${Z.adm?'<button type="button" class="btn" data-agr style="margin-left:6px">Completar datos</button>':'Avisa a Alejandro Gandía.'}</p>`:''}
   ${ds.length?`<div class="dl">${ds.map(d=>docRow(d,a)).join('')}</div>`:'<p class="muted small" style="margin:6px 0">Este acto todavía no tiene documentos.</p>'}
-  ${puedeDocs()?`<div class="dacts"><button type="button" class="btn pri" data-dnew="presupuesto">+ Presupuesto</button><button type="button" class="btn pri" data-dnew="contrato">+ Contrato</button><button type="button" class="btn pri" data-fnew="${esc(a.id)}">+ Factura</button>
+  ${puedeDocs()?`<div class="dacts"><button type="button" class="btn pri" data-fnew="${esc(a.id)}">+ Factura</button>
    <label class="btn" style="display:inline-flex;align-items:center">Adjuntar contrato firmado<input type="file" hidden data-dup="firmado" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label>
    <label class="btn" style="display:inline-flex;align-items:center">Adjuntar otro documento<input type="file" hidden data-dup="otro" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"></label></div>
    <p class="small muted" style="margin:8px 0 0">El número se asigna al guardar y nunca se repite. Con «Editar» se corrige un documento sin cambiar su número.</p>`:''}
@@ -1610,6 +1611,30 @@ function badgeIcono(n){try{if('setAppBadge' in navigator){n?navigator.setAppBadg
 // al tocar una notificación se abre la app en #novedades: se enseñan las novedades
 function irNovedades(){if(location.hash!=='#novedades'||!loaded||!sesion)return;history.replaceState(null,'','#calendario');route();abrirNov()}
 addEventListener('hashchange',irNovedades);
+
+/* ---- «Cobrado en» de la ficha del acto: una o varias cuentas, como en Tesorería ---- */
+let fcob={};// cuenta → importe escrito
+function fcobInit(o){const r=repCobro(o);fcob=Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(Math.round(v*100)/100).replace('.',',')]))}
+const fImporte=()=>numE($('#frm')?.elements.importe?.value);
+function fcobCuadra(){const ks=Object.keys(fcob);if(ks.length<2)return true;return ks.every(k=>numE(fcob[k])>0)&&Math.abs(ks.reduce((s,k)=>s+numE(fcob[k]),0)-fImporte())<0.005}
+function fcobSum(){const ks=Object.keys(fcob);if(!ks.length)return '<span class="muted">Sin cobrar. Toca la cuenta donde ha entrado el dinero (puedes elegir varias).</span>';if(ks.length===1)return `Cobrado en <b>${esc(ks[0])}</b>.`;
+ const s=ks.reduce((x,k)=>x+numE(fcob[k]),0),d=Math.round((fImporte()-s)*100)/100;
+ return d?`<b class="warn">${d>0?`Faltan ${eur(d)}`:`Sobran ${eur(-d)}`} para llegar al contrato (${eur(fImporte())}).</b>`:ks.some(k=>!(numE(fcob[k])>0))?'<b class="warn">Pon un importe en cada cuenta elegida.</b>':`Repartido: <b>${ks.map(k=>`${eur(numE(fcob[k]))} en ${esc(k)}`).join(' + ')}</b>.`}
+function fcobRepartir(){const ks=CUENTAS.filter(k=>k in fcob),t=fImporte(),p=Math.floor(t/ks.length*100)/100;ks.forEach((k,i)=>fcob[k]=String(i===ks.length-1?Math.round((t-p*(ks.length-1))*100)/100:p).replace('.',','))}
+function fcobPrincipal(){const ks=Object.keys(fcob);return ks.length?ks.reduce((m,k)=>numE(fcob[k])>numE(fcob[m])?k:m,ks[0]):''}
+function rFcob(){const box=$('#fcobBox');if(!box)return;const ro=eTes?'':' disabled',ks=CUENTAS.filter(k=>k in fcob);
+ box.innerHTML=`<span class="flab">Cobrado en</span><div class="cob">${CUENTAS.map(c=>`<button type="button" class="chip2" data-fcob="${c}" aria-pressed="${c in fcob}"${ro}>${c in fcob?'✓ ':''}${c}</button>`).join('')}</div>
+  ${ks.length>1?`<div class="cbrep">${ks.map(k=>`<label>${k}<input data-fcimp="${k}" value="${esc(fcob[k])}" inputmode="decimal" aria-label="Importe en ${k}"${ro}></label>`).join('')}</div>`:''}
+  <p class="small" id="fcobSum" style="margin:6px 0 0">${fcobSum()}</p>`;
+ const h=$('#frm').elements.cobro;if(h)h.value=fcobPrincipal()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fcob]');if(!t||!$('#fb')?.contains(t)||!eTes)return;const c=t.dataset.fcob;
+ if(c in fcob)delete fcob[c];else fcob[c]='';if(Object.keys(fcob).length>1)fcobRepartir();
+ const est=$('#frm').elements.estado;// elegir dónde se cobró = cobrado; quitarlo todo = vuelve a confirmado
+ if(est&&!est.disabled){if(Object.keys(fcob).length&&est.value!=='Cancelado')est.value='Cobrado';else if(!Object.keys(fcob).length&&est.value==='Cobrado')est.value='Confirmado'}
+ rFcob();cqTot()});
+document.addEventListener('input',e=>{const t=e.target;if(!$('#fb')?.contains(t))return;
+ if(t.dataset.fcimp){fcob[t.dataset.fcimp]=t.value;$('#fcobSum').innerHTML=fcobSum();$('#frm').elements.cobro.value=fcobPrincipal();return}
+ if(t.name==='importe'&&$('#fcobSum'))$('#fcobSum').innerHTML=fcobSum()});
 
 function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso);irNovedades()}
 
