@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-confirmado-azul">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-borrar-presupuestos">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -665,8 +665,10 @@ async function copyWa(btn){const t=waText();try{await navigator.clipboard.writeT
  catch(e){let ta=$('#waTxt');if(!ta){ta=document.createElement('textarea');ta.id='waTxt';ta.className='full';ta.style.cssText='grid-column:1/-1;min-height:220px';ta.setAttribute('aria-label','Texto para WhatsApp');$('#fb').appendChild(ta)}ta.value=t;ta.focus();ta.select();ta.scrollIntoView({block:'center'});btn.textContent='Selecciona y copia el texto'}}
 let delArm=0;
 async function del(btn){if(!delArm){delArm=1;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{delArm=0;if(btn.isConnected)btn.textContent='Borrar'},4000);return}
- delArm=0;try{const ga=open.col==='actos'?S.actos.find(x=>x.id===open.id)?.gcal:null;await db.collection(open.col).doc(open.id).delete();if(ga){const c=S.config.find(x=>x.id==='gcal')||{};const {id,...r}=c;await db.doc('config/gcal').set({...r,ignore:[...new Set([...(r.ignore||[]),ga])]})}
- if(ga){const c=S.config.find(x=>x.id==='calsync')||{};const {id,...r}=c;await db.doc('config/calsync').set({...r,cancelar:[...new Set([...(r.cancelar||[]),ga])]})}closeForm()}catch(e){note('No se pudo borrar ('+(e?.code||'error')+').')}}
+ delArm=0;try{if(open.col==='actos')await borrarActo(open.id);else await db.collection(open.col).doc(open.id).delete();closeForm()}catch(e){note('No se pudo borrar ('+(e?.code||'error')+').')}}
+// borra un acto; si estaba en Google Calendar, allí queda «CANCELADO» y no vuelve a entrar
+async function borrarActo(aid){const ga=S.actos.find(x=>x.id===aid)?.gcal;await db.collection('actos').doc(aid).delete();if(ga){const c=S.config.find(x=>x.id==='gcal')||{};const {id,...r}=c;await db.doc('config/gcal').set({...r,ignore:[...new Set([...(r.ignore||[]),ga])]})}
+ if(ga){const c=S.config.find(x=>x.id==='calsync')||{};const {id,...r}=c;await db.doc('config/calsync').set({...r,cancelar:[...new Set([...(r.cancelar||[]),ga])]})}}
 async function setAv(k,btn){const {id}=open,mine=S.disp[uid]||{a:{}},a={...(mine.a||{})};
  if(a[id]===k)delete a[id];else a[id]=k;
  for(const b of document.querySelectorAll('[data-av]'))b.disabled=true;
@@ -1252,7 +1254,7 @@ function pCard(r){const d=pPpto(r),D=d?.datos||{},pe=puedeDocs(),h=r.hist||[],en
  if(r.estado==='Aceptado'){if(actos[0])acc+=B(`data-dacto="${esc(actos[0].id)}"`,actos.length>1?`Abrir actos (${actos.length})`:'Abrir acto');
   if(cto)acc+=B(`data-pcver="${esc(cto.a.id)}|${esc(cto.x.id)}"`,'Ver contrato');else if(pe&&actos[0])acc+=B(`data-pcto="${esc(actos[0].id)}"`,'Hacer contrato','btn pri');
   const fac=actos.flatMap(a=>(a.docs||[]).filter(x=>x.tipo==='factura'))[0];if(fac)acc+=B(`data-pcver="${esc(actos.find(a=>(a.docs||[]).includes(fac)).id)}|${esc(fac.id)}"`,'Ver factura '+esc(fac.num));else if(pe&&actos[0]&&facOk!==false)acc+=B(`data-pfac="${esc(r.id)}"`,'Hacer factura')}
- if(pe&&(r.estado==='Borrador'||r.estado==='Rechazado'))acc+=B(`data-pdel="${esc(r.id)}"`,'Borrar','btn ghost');
+ if(pe)acc+=B(`data-pdel="${esc(r.id)}"`,'Borrar','btn ghost');
  const linea=r.estado==='Enviado'&&env?`Enviado el ${fdmy(new Date(env.fecha).toISOString())}${env.por?' por '+esc(env.por.split(' ')[0]):''} · <b class="${diasDesde(env.fecha)>=7?'warn':''}">hace ${diasDesde(env.fecha)} día${diasDesde(env.fecha)===1?'':'s'}</b>`
   :r.estado==='Aceptado'?`Aceptado el ${fin?fdmy(new Date(fin.fecha).toISOString()):''} · ${cto?`Contrato ${esc(cto.x.num)} · ${fir?'<b class="okc">firmado</b>':'<b class="warn">sin firmar</b>'}`:'<b class="warn">falta el contrato</b>'}`
   :r.estado==='Borrador'?'<b class="warn">Sin enviar todavía</b>':fin?`Rechazado el ${fdmy(new Date(fin.fecha).toISOString())}`:'';
@@ -1280,9 +1282,23 @@ async function confirmarAceptar(btn){const {r,items}=pAc;if(items.some(x=>!x.fec
  catch(e){btn.disabled=false;btn.textContent='Aceptar y crear';note('No se pudo crear ('+(e?.message||'error')+').')}}
 let pArm=null;
 async function borrarPpto(btn,pid){if(pArm!==pid){pArm=pid;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(pArm===pid){pArm=null;if(btn.isConnected)btn.textContent='Borrar'}},4000);return}
- pArm=null;const r=S.presupuestos.find(x=>x.id===pid);if(!r)return;btn.disabled=true;
- for(const d of r.docs||[])if(!S.actos.some(a=>(a.docs||[]).some(x=>x.path===d.path)))await sb.storage.from('documentos').remove([d.path]).catch(()=>{});
- try{await db.collection('presupuestos').doc(pid).delete();note('Presupuesto borrado.')}catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
+ pArm=null;const r=S.presupuestos.find(x=>x.id===pid);if(!r)return;
+ // si ya se aceptó: se quitan también el presupuesto y el contrato de sus actos; los actos, solo si se dice que sí
+ const actos=(r.actos||[]).map(id=>S.actos.find(a=>a.id===id)).filter(Boolean),pps=new Set((r.docs||[]).map(d=>d.path));
+ let borrarActos=false;
+ if(actos.length){const conFac=actos.filter(a=>(a.docs||[]).some(x=>x.tipo==='factura'));
+  borrarActos=confirm(`Este presupuesto creó ${actos.length===1?'el acto':actos.length+' actos'}: ${actos.map(a=>`«${a.titulo||'Acto'}» (${fdmy(a.fecha)})`).join(', ')}.\n\n¿Borrar también ${actos.length===1?'ese acto':'esos actos'}?\n\nAceptar: se borra${actos.length===1?'':'n'} (si estaba en Google Calendar, allí queda como CANCELADO).\nCancelar: ${actos.length===1?'el acto se queda':'los actos se quedan'}; solo se quitan el presupuesto y el contrato.${conFac.length?'\n\nOjo: '+conFac.map(a=>'«'+(a.titulo||'Acto')+'»').join(', ')+' tiene factura; ese acto no se borra.':''}`);}
+ btn.disabled=true;
+ try{const quitar=[];
+  for(const a of actos){const fresh=S.actos.find(x=>x.id===a.id)||a,tieneFac=(fresh.docs||[]).some(x=>x.tipo==='factura');
+   if(borrarActos&&!tieneFac){quitar.push(...(fresh.docs||[]).filter(x=>x.tipo!=='factura'));await borrarActo(fresh.id);continue}
+   const fuera=(fresh.docs||[]).filter(x=>pps.has(x.path)||x.tipo==='presupuesto'||x.tipo==='contrato'||x.tipo==='firmado');
+   if(fuera.length){quitar.push(...fuera);await guardarDocs(fresh,(fresh.docs||[]).filter(x=>!fuera.includes(x)))}}
+  await db.collection('presupuestos').doc(pid).delete();
+  const ids=new Set(actos.map(a=>a.id)),enUso=pt=>S.actos.some(x=>!ids.has(x.id)&&(x.docs||[]).some(y=>y.path===pt))||S.presupuestos.some(y=>y.id!==pid&&(y.docs||[]).some(z=>z.path===pt));
+  for(const d of [...(r.docs||[]),...quitar])if(d.path&&!enUso(d.path))await sb.storage.from('documentos').remove([d.path]).catch(()=>{});
+  note(borrarActos?'Presupuesto y actos borrados.':'Presupuesto borrado.')}
+ catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
 document.addEventListener('input',e=>{const i=e.target.dataset?.ac;if(i==null||!pAc)return;pAc.items[+i][e.target.dataset.acf]=e.target.value});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pver],[data-pedit],[data-pest],[data-pacep],[data-pdel],[data-pcto],[data-pcver],[data-acok],[data-acno]');if(!t)return;const d=t.dataset;
  if(d.acno!==undefined){$('#dlgAcep').close();pAc=null;return}
@@ -1298,6 +1314,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pver],[dat
  if(d.pcver){const [aid,did]=d.pcver.split('|'),a=S.actos.find(x=>x.id===aid),x=(a?.docs||[]).find(y=>y.id===did);if(x)abrirDoc(x,false)}});
 document.addEventListener('DOMContentLoaded',()=>{});
 
+let dlArm=null;
+async function borrarDocLista(btn){const k=btn.dataset.dalldel;if(dlArm!==k){dlArm=k;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(dlArm===k){dlArm=null;if(btn.isConnected)btn.textContent='Borrar'}},4000);return}
+ dlArm=null;const [aid,did]=k.split('|'),a=S.actos.find(x=>x.id===aid),d=(a?.docs||[]).find(x=>x.id===did);if(!a||!d||!puedeDocs())return;btn.disabled=true;
+ // un contrato se lleva con él su copia firmada
+ const fuera=(a.docs||[]).filter(x=>x.id===did||(d.tipo==='contrato'&&x.tipo==='firmado'));
+ try{await guardarDocs(a,(a.docs||[]).filter(x=>!fuera.includes(x)));for(const x of fuera)if(x.path&&!pathEnUso(x.path,a.id))await sb.storage.from('documentos').remove([x.path]).catch(()=>{});note(d.tipo==='contrato'?'Contrato borrado.':'Presupuesto borrado.')}
+ catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
 /* ---- Cuadrantes › Presupuestos y contratos: todos los documentos, agrupados por pueblo para comparar ---- */
 const fdmy=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
 function filaTxt(f){return [f.evento,f.duracion,f.musicos?(/\D/.test(String(f.musicos))?f.musicos:f.musicos+' músicos'):'',f.franja].filter(Boolean).map(String).join(' · ')}
@@ -1323,8 +1346,9 @@ function rDocsTodos(){const L=$('#dList');if(!L)return;
    return `<div class="drow dall"><div style="min-width:0;flex:1 1 260px"><b>${esc(d.num?docNom(d,a.pueblo):DOC_T[d.tipo])}</b> <span class="badge ${a.pp?P_CLS[a.pp.estado]:'st-'+esc(a.estado||'Pendiente')}">${a.pp?'Presupuesto '+P_TXT[a.pp.estado].toLowerCase():esc(a.estado||'Pendiente')}</span>${d.tipo==='contrato'?` <span class="badge ${fir?'st-Cobrado':'st-Pendiente'}">${fir?'Firmado':'Sin firmar'}</span>`:''}
     <br><span>${esc(fdmy(a.fecha))} · ${esc(a.titulo||'Acto')}</span>${D.entidad?`<br><span class="small muted">Cliente: ${esc(D.entidad)}${D.rep?' ('+esc(D.rep)+')':''}</span>`:''}
     ${filas.length?`<br><span class="small">${filas.slice(0,3).map(esc).join('<br>')}${filas.length>3?'<br>…':''}</span>`:''}</div>
-    <div class="dtot">${D.total?`<b>${eur(D.total)}</b>`:'<span class="muted small">Sin importe</span>'}<div class="dbtns"><button type="button" class="btn" data-dall="${esc(a.id||'-')}|${esc(d.id)}">Ver PDF</button>${fir?`<button type="button" class="btn" data-dall="${esc(a.id)}|${esc(fir.id)}">Ver firmado</button>`:''}${a.id?`<button type="button" class="btn ghost" data-dacto="${esc(a.id)}">Abrir acto</button>`:''}</div></div></div>`}).join('')}</div>`}).join('')}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-dall],[data-dacto]');if(!t||!($('#v-documentos')?.contains(t)||$('#v-presupuestos')?.contains(t)))return;
+    <div class="dtot">${D.total?`<b>${eur(D.total)}</b>`:'<span class="muted small">Sin importe</span>'}<div class="dbtns"><button type="button" class="btn" data-dall="${esc(a.id||'-')}|${esc(d.id)}">Ver PDF</button>${fir?`<button type="button" class="btn" data-dall="${esc(a.id)}|${esc(fir.id)}">Ver firmado</button>`:''}${a.id?`<button type="button" class="btn ghost" data-dacto="${esc(a.id)}">Abrir acto</button>`:''}${a.id&&puedeDocs()?`<button type="button" class="btn ghost" data-dalldel="${esc(a.id)}|${esc(d.id)}" style="color:var(--red)">Borrar</button>`:''}</div></div></div>`}).join('')}</div>`}).join('')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dall],[data-dacto],[data-dalldel]');if(!t||!($('#v-documentos')?.contains(t)||$('#v-presupuestos')?.contains(t)))return;
+ if(t.dataset.dalldel){borrarDocLista(t);return}
  if(t.dataset.dacto){openForm('actos',t.dataset.dacto,null,'docs');return}
  const [aid,did]=t.dataset.dall.split('|'),a=S.actos.find(x=>x.id===aid)||{docs:S.presupuestos.flatMap(r=>r.docs||[])},d=(a?.docs||[]).find(x=>x.id===did);if(d)abrirDoc(d,false)});
 
