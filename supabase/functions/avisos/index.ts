@@ -85,7 +85,7 @@ async function vapid(endpoint, jwk, sub = 'mailto:pumasbandinfo@gmail.com') {
 }
 async function enviar(s, datos, jwk, fetchFn = fetch) {
   const cuerpo = await cifrar(JSON.stringify(datos), s.keys.p256dh, s.keys.auth);
-  const r = await fetchFn(s.endpoint, { method: 'POST', body: cuerpo, headers: { TTL: '86400', Urgency: 'normal', Topic: 'novedades', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapid(s.endpoint, jwk) } });
+  const r = await fetchFn(s.endpoint, { method: 'POST', body: cuerpo, headers: { TTL: '86400', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapid(s.endpoint, jwk) } });
   const txt = r.status >= 300 && r.text ? String(await r.text().catch(() => '')).slice(0, 300) : '';
   return { status: r.status, txt };
 }
