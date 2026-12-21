@@ -35,18 +35,20 @@ Deno.serve(async (req) => {
     const quien = (x) => M[x] || x || '';
     const multaDe = (aid, mid) => movs.filter((m) => m.tipo === 'Multa' && num(m.importe) > 0 && m.acto === aid && m.musico === mid).reduce((s, m) => s + num(m.importe), 0);
     const estDe = (a, mid) => a.estPago?.[mid] || (a.pagadoMus === 'Sí' ? 'Pagado' : 'No pagado');
+    // cobro repartido entre cuentas (a.cobros); si no cuadra con el contrato, todo en «Cobrado en»
+    const repCobro = (a) => { const t = num(a.importe), c = a.cobros; if (c && typeof c === 'object') { const e = Object.entries(c).filter(([k, v]) => CUENTAS.includes(k) && num(v) > 0); if (e.length > 1 && Math.abs(e.reduce((s, [, v]) => s + num(v), 0) - t) < 0.005) return Object.fromEntries(e.map(([k, v]) => [k, num(v)])); } return CUENTAS.includes(a.cobro) ? { [a.cobro]: t } : {}; };
     const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
     const ord = [...actos].sort((a, b) => String(b.fecha || '').localeCompare(a.fecha || '') || String(a.hora || '').localeCompare(b.hora || ''));
     const nombreActo = (a) => `${a.fecha || 'sin fecha'} · ${a.titulo || 'Acto'}${a.pueblo ? ' · ' + a.pueblo : ''}`;
     const carpetaActo = (a) => `${String(a.fecha || '').slice(0, 4) || 'Sin fecha'}/${limpio(`${a.fecha || ''} ${a.pueblo || ''} - ${a.titulo || 'Acto'}`)}`;
 
     // ---- 1 · Actos y cuadrantes
-    const hActos = [['Fecha', 'Hora', 'Llegada', 'Acto', 'Pueblo', 'Lugar / punto de encuentro', 'Tipo', 'Estado', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
+    const hActos = [['Fecha', 'Hora', 'Llegada', 'Acto', 'Pueblo', 'Lugar / punto de encuentro', 'Tipo', 'Estado', 'Cobrado en', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
     const hMus = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Instrumento', 'Cobra (€)', 'Multa (€)', 'Sobre (€)', 'Estado del pago', 'Firma']];
     for (const a of ord) {
       const coches = (a.coches || []).filter((c) => c.cmid || c.conductor || c.salida || c.lleva || (c.pax || []).length).map((c) => `${c.cmid ? quien(c.cmid) : quien(c.conductor) || '?'}${c.salida ? ' (sale de ' + c.salida + (c.hora ? ' a las ' + c.hora : '') + ')' : ''}${(c.pax || []).length ? ': ' + c.pax.map(quien).join(', ') : ''}${c.lleva ? ' lleva a ' + c.lleva : ''}`).join(' | ');
       const mat = (a.material || []).map((m) => `${I[m.inv] || m.inv}${m.quien ? ' → ' + quien(m.quien) : ''}`).join(' | ');
-      hActos.push([a.fecha || '', a.hora || '', a.llegada || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.tipo || '', a.estado || '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
+      hActos.push([a.fecha || '', a.hora || '', a.llegada || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.tipo || '', a.estado || '', a.estado === 'Cobrado' ? Object.entries(repCobro(a)).map(([k, v]) => Object.keys(repCobro(a)).length > 1 ? `${k} ${v} €` : k).join(' + ') : '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
       for (const mid of a.musicos || []) {
         const cobra = num(a.pagos?.[mid]), mu = multaDe(a.id, mid), f = a.firmas?.[mid];
         hMus.push([a.fecha || '', a.titulo || '', a.pueblo || '', quien(mid), a.inst?.[mid] || '', cobra, mu || '', cobra - mu, estDe(a, mid), f ? (f.sin ? 'Pagado sin firma' : 'Firmado') : '']);
@@ -60,7 +62,7 @@ Deno.serve(async (req) => {
       const F = c.fecha || '', b = {}; for (const k of CUENTAS) b[k] = num(c[k]); let sobres = 0;
       for (const a of actos) {
         if (!a.fecha || a.fecha < F || a.estado === 'Cancelado') continue;
-        if (a.estado === 'Cobrado' && b[a.cobro] !== undefined) b[a.cobro] += num(a.importe);
+        if (a.estado === 'Cobrado') for (const [k, v] of Object.entries(repCobro(a))) b[k] += v;
         if (a.estPago) {
           for (const mid of a.musicos || []) { const neto = num(a.pagos?.[mid]) - multaDe(a.id, mid), e = a.estPago[mid]; if (e === 'Pagado') b.Efectivo -= neto; else if (e === 'Sobre hecho') sobres += neto; }
           if ((a.musicos || []).length && (a.musicos || []).every((mid) => a.estPago[mid] === 'Pagado')) b.Efectivo -= num(a.gasolina);
