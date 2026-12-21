@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-tipos">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-anios">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -187,6 +187,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .ccpar{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:6px;align-items:end;margin-top:8px}.ccpar label{font-size:13px;color:var(--mut);display:grid;gap:2px}.ccpar input{min-height:38px}
 .ccpx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.ccpx select{flex:1 1 160px;min-height:36px;padding:4px 8px;font-size:15px}
 .tpb{background:var(--goldsoft);color:var(--golddk)}.tiponew{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tiponew[hidden]{display:none}.tiponew .ck{flex-direction:row!important;align-items:center;gap:8px;color:var(--ink)!important;font-weight:500!important}.tiponew .ck input{width:22px;min-height:22px}.tnl{display:flex;gap:6px;flex-wrap:wrap}
+.yrh{grid-column:1/-1;font:400 22px/1.2 var(--fd);color:var(--golddk);margin:10px 0 -2px;padding-bottom:4px;border-bottom:2px solid var(--gold)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -220,14 +221,14 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
  </section>
  <section id="v-cuadrantes" hidden>
   <div class="seg"><a href="#cuadrantes" aria-current>Actos y cuadrantes</a><a href="#plantilla">Músicos</a></div>
-  <div class="bar"><h2>Cuadrantes</h2><input id="cuq" type="search" placeholder="Buscar acto, pueblo o cliente" style="max-width:240px"><select id="cuF" style="width:auto" aria-label="Qué actos ver"><option value="prox">Próximos</option><option value="pas">Ya pasados</option><option value="all">Todos</option></select><button class="btn pri ed" data-new="actos">+ Nuevo cuadrante</button></div>
+  <div class="bar"><h2>Cuadrantes</h2><input id="cuq" type="search" placeholder="Buscar acto, pueblo o cliente" style="max-width:240px"><select id="cuF" style="width:auto" aria-label="Qué actos ver"><option value="prox">Próximos</option><option value="pas">Ya pasados</option><option value="all">Todos</option></select><select id="cuY" style="width:auto" aria-label="Año"></select><button class="btn pri ed" data-new="actos">+ Nuevo cuadrante</button></div>
   <p class="muted small" id="cuInfo" style="margin-top:-8px"></p>
   <div class="fchips" id="cuFolds"></div>
   <div class="cqlist" id="cuList"></div>
  </section>
  <section id="v-presupuestos" hidden>
   <div class="seg"><a href="#presupuestos" aria-current>Presupuestos</a><a href="#documentos">Comparar precios</a></div>
-  <div class="bar"><h2>Presupuestos</h2><input id="pq" type="search" placeholder="Buscar pueblo, cliente o acto" style="max-width:240px" aria-label="Buscar"><select id="pE" style="width:auto" aria-label="Qué presupuestos"><option value="vivos">Sin enviar y esperando respuesta</option><option value="Aceptado">Aceptados</option><option value="Rechazado">Rechazados</option><option value="">Todos</option></select><button type="button" class="btn pri" id="pNew" hidden>+ Nuevo presupuesto</button></div>
+  <div class="bar"><h2>Presupuestos</h2><input id="pq" type="search" placeholder="Buscar pueblo, cliente o acto" style="max-width:240px" aria-label="Buscar"><select id="pE" style="width:auto" aria-label="Qué presupuestos"><option value="vivos">Sin enviar y esperando respuesta</option><option value="Aceptado">Aceptados</option><option value="Rechazado">Rechazados</option><option value="">Todos</option></select><select id="pY" style="width:auto" aria-label="Año"></select><button type="button" class="btn pri" id="pNew" hidden>+ Nuevo presupuesto</button></div>
   <div id="pList"></div>
  </section>
  <section id="v-documentos" hidden>
@@ -368,13 +369,13 @@ function cuaGroups(L){const by={};for(const a of L){const k=pueKey(a.pueblo);if(
  return items}
 const rango=(d1,d2)=>{const a=pd(d1),b=pd(d2),m=x=>MESES[x.getMonth()].slice(0,3);return d1===d2?`${a.getDate()} ${m(a)} ${a.getFullYear()}`:a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${m(b)} ${b.getFullYear()}`:`${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)} ${b.getFullYear()}`};
 function rCua(){const f=$('#cuF').value,q=$('#cuq').value.trim().toLowerCase();
- const L=S.actos.filter(a=>a.estado!=='Cancelado'||f==='all').filter(a=>f==='all'||(f==='prox'?a.fecha>=TODAY:a.fecha<TODAY)).filter(a=>!q||normTxt([a.titulo,a.pueblo,a.lugar,a.cliente].join(' ')).includes(normTxt(q)));
+ const yv=yrSel('#cuY',S.actos.map(a=>yr(a.fecha))),L=S.actos.filter(a=>(!yv||yr(a.fecha)===yv)&&(a.estado!=='Cancelado'||f==='all')).filter(a=>f==='all'||(f==='prox'?a.fecha>=TODAY:a.fecha<TODAY)).filter(a=>!q||normTxt([a.titulo,a.pueblo,a.lugar,a.cliente].join(' ')).includes(normTxt(q)));
  let items=cuaGroups(L).sort((a,b)=>a.d1.localeCompare(b.d1));if(f!=='prox')items.reverse();const tot=items.length;items=items.slice(0,50);
  const nf=items.filter(g=>g.acts.length>1).length;
  $('#cuInfo').textContent=loaded?`${L.length} acto${L.length===1?'':'s'}${nf?` · los de un mismo pueblo en pocos días van juntos en una carpeta`:''}${tot>50?' · usa el buscador para ver más':''}`:'';
- $('#cuList').innerHTML=items.length?items.map(g=>{if(g.acts.length===1)return cuaCard(g.acts[0]);
+ const nY=new Set(items.map(x=>yr(x.d1))).size;$('#cuList').innerHTML=items.length?items.map((g,i)=>{const sep=!yv&&nY>1&&(i===0||yr(items[i-1].d1)!==yr(g.d1))?`<h3 class="yrh">${yr(g.d1)}</h3>`:'';if(g.acts.length===1)return sep+cuaCard(g.acts[0]);
   const op=openFolds.has(g.id)||!!q,fut=g.d2>=TODAY,pend=g.acts.filter(a=>esActuacion(a)&&(!(a.musicos||[]).length||!a.uniforme||!(a.coches||[]).some(c=>c.conductor))).length,last=g.acts[g.acts.length-1];
-  return `<section class="fold${op?' open':''}" data-fid="${esc(g.id)}"><div class="fh"><button type="button" class="fbtn" data-fold="${esc(g.id)}" aria-expanded="${op}"><span class="fic" aria-hidden="true"></span><span><span class="t">${esc(g.name)}</span><br><span class="small muted">${g.acts.length} actos · ${rango(g.d1,g.d2)}</span>${fut&&pend?`<br><span class="small warn">${pend} acto${pend>1?'s':''} sin terminar</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>
+  return sep+`<section class="fold${op?' open':''}" data-fid="${esc(g.id)}"><div class="fh"><button type="button" class="fbtn" data-fold="${esc(g.id)}" aria-expanded="${op}"><span class="fic" aria-hidden="true"></span><span><span class="t">${esc(g.name)}</span><br><span class="small muted">${g.acts.length} actos · ${rango(g.d1,g.d2)}</span>${fut&&pend?`<br><span class="small warn">${pend} acto${pend>1?'s':''} sin terminar</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>
    <div class="facts"><button type="button" class="btn" data-wafold="${esc(g.id)}">Copiar todos WhatsApp</button>${editor?`<button type="button" class="btn" data-new="actos" data-pueblo="${esc(last.pueblo)}" data-fecha="${esc(last.fecha)}">+ Acto aquí</button>`:''}</div></div>
    ${op?`<div class="cqlist fin">${g.acts.map(cuaCard).join('')}</div>`:`<div class="fmini">${g.acts.map(a=>{const d=pd(a.fecha);return `<button type="button" class="fm" data-open="actos:${esc(a.id)}:musicos"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}</b> ${esc(a.titulo||'Acto')}</button>`}).join('')}</div>`}</section>`}).join(''):`<p class="muted">${loaded?(f==='prox'?'No hay actos próximos. '+(editor?'Crea uno con «+ Nuevo cuadrante».':''):'Nada que mostrar.'):'Cargando…'}</p>`;
  const fs=items.filter(g=>g.acts.length>1);$('#cuFolds').innerHTML=fs.length?`<span class="small muted">Carpetas:</span>${fs.map(g=>`<button type="button" class="fchip" data-goto="${esc(g.id)}"><span class="fic s" aria-hidden="true"></span>${esc(g.name)} <small>${rango(g.d1,g.d2)}</small></button>`).join('')}`:'';
@@ -1219,7 +1220,7 @@ async function pEstado(r,est){const {id,...x}=r;x.estado=est;x.hist=[...(x.hist|
 function rPpto(){const L=$('#pList');if(!L)return;$('#pNew').hidden=!puedeDocs()||pptoOk===false;
  if(pptoOk===false){L.innerHTML=`<div class="card"><p style="margin:0"><b>Falta un paso de instalación.</b> ${Z.adm?'Ejecuta en Supabase el archivo «06-presupuestos.sql» (SQL Editor → Run) y recarga la página.':'Avisa a Alejandro Gandía para que lo active.'}</p></div>`;return}
  const q=($('#pq').value||'').trim().toLowerCase(),f=$('#pE').value;
- const xs=S.presupuestos.filter(r=>(f==='vivos'?['Borrador','Enviado'].includes(r.estado):!f||r.estado===f)&&(!q||[r.titulo,r.pueblo,r.cliente,pPpto(r)?.num].filter(Boolean).join(' ').toLowerCase().includes(q)))
+ const yv=yrSel('#pY',S.presupuestos.map(pAnio)),xs=S.presupuestos.filter(r=>(!yv||pAnio(r)===yv)&&(f==='vivos'?['Borrador','Enviado'].includes(r.estado):!f||r.estado===f)&&(!q||[r.titulo,r.pueblo,r.cliente,pPpto(r)?.num].filter(Boolean).join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>P_EST.indexOf(a.estado)-P_EST.indexOf(b.estado)||String((pPpto(a)?.datos?.filas||[])[0]?.fecha||'').localeCompare((pPpto(b)?.datos?.filas||[])[0]?.fecha||''));
  if(!S.presupuestos.length){L.innerHTML=`<div class="card"><p style="margin:0">Todavía no hay presupuestos. ${puedeDocs()?'Pulsa «+ Nuevo presupuesto» para hacer el primero.':''}</p></div>`;return}
  if(!xs.length){L.innerHTML='<div class="card"><p class="muted" style="margin:0">No hay presupuestos con ese filtro.</p></div>';return}
@@ -1516,6 +1517,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-tnok
 // nombre de un presupuesto o contrato en la app: «115/2026 · Presupuesto · Monforte del Cid»
 const docNom=(d,pueblo)=>[d.num,DOC_T[d.tipo]||'Documento',String(pueblo||'').trim()].filter(Boolean).join(' · ');
 
+/* ---- filtro por año (Cuadrantes y Presupuestos) ---- */
+function yrSel(sel,anios,todos='Todos los años'){const el=$(sel);if(!el)return '';const v=el.value,ys=[...new Set([yr(TODAY),...anios.filter(y=>/^\d{4}$/.test(y||''))])].sort().reverse();
+ el.innerHTML=`<option value="">${todos}</option>`+ys.map(y=>`<option${y===v?' selected':''}>${y}</option>`).join('');return el.value}
+const pAnio=r=>yr((pPpto(r)?.datos?.filas||[]).map(f=>f.fecha).filter(Boolean).sort()[0]||r.creado||pPpto(r)?.fecha||'');
+$('#cuY').onchange=rCua;$('#pY').onchange=rPpto;
 function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso)}
 
 }
