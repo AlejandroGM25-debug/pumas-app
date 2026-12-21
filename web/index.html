@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-borrar-presupuestos">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-sobres">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -100,7 +100,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin:-6px 0 4px;position:sticky;top:76px;background:var(--card);z-index:1}
 .tab{flex:none;min-height:44px;padding:0 14px;border:0;background:none;font:700 16px var(--fb);color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
-.tab[aria-selected=true]{color:var(--ink);border-color:var(--gold)}.tc{color:var(--red);margin-left:2px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--gold)}.tc{color:var(--red);margin-left:2px}.sbck{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.sbck input{width:20px;height:20px;flex:none}.sbck .t{flex:1;min-width:0}.sbbil{font-size:14px;color:var(--ink)}.sbbil b{font-weight:700}.sbmus td{vertical-align:top}
 .tabp{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}.tabp[hidden]{display:none}.tabp .full,.tabp h3{grid-column:1/-1}
 .money{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--wine);color:#fff;border-radius:12px;padding:12px}
 .mb{display:flex;flex-direction:column;gap:2px}.mb span{font-size:13px;color:#ecd3d3}.mb b{font:400 17px/1.3 var(--fd);white-space:nowrap}.mb.tot b{color:var(--gold)}
@@ -257,7 +257,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
    <button type="button" class="qb" data-new="movs" data-tipo="Traspaso">⇄ Traspaso<small>entre caja y cuentas</small></button>
    <button type="button" class="qb" data-saldos>Ajustar saldos<small>si no cuadra</small></button>
   </div>
-  <div class="seg" id="tSeg"><button type="button" data-tseg="pend" aria-pressed="true">Pendiente <span class="tc" id="tcPend"></span></button><button type="button" data-tseg="cob" aria-pressed="false">Cobrados</button><button type="button" data-tseg="movs" aria-pressed="false">Compras y gastos</button><button type="button" data-tseg="mus" aria-pressed="false">Por músico</button><button type="button" data-tseg="fac" aria-pressed="false">Facturas <span class="tc" id="tcFac"></span></button><button type="button" data-tseg="res" aria-pressed="false">Resumen del año</button></div>
+  <div class="seg" id="tSeg"><button type="button" data-tseg="pend" aria-pressed="true">Pendiente <span class="tc" id="tcPend"></span></button><button type="button" data-tseg="cob" aria-pressed="false">Cobrados</button><button type="button" data-tseg="movs" aria-pressed="false">Compras y gastos</button><button type="button" data-tseg="sob" aria-pressed="false">Sobres</button><button type="button" data-tseg="mus" aria-pressed="false">Por músico</button><button type="button" data-tseg="fac" aria-pressed="false">Facturas <span class="tc" id="tcFac"></span></button><button type="button" data-tseg="res" aria-pressed="false">Resumen del año</button></div>
   <div class="tp" data-tp="pend">
    <div class="two"><div class="card"><h3>Por cobrar</h3><p class="small muted" style="margin:2px 0 0">Cuando os paguen, toca dónde ha entrado el dinero.</p><div id="porCobrar" style="margin-top:6px"></div></div>
     <div class="card"><h3>Por pagar a músicos</h3><p class="small muted" style="margin:2px 0 0">Toca un acto para marcar sobres y pagos.</p><div id="porPagar" style="margin-top:6px"></div></div></div>
@@ -271,6 +271,12 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
    <div class="card" style="margin-bottom:16px"><h3>Lista de compra (del inventario)</h3><div id="compra" style="margin-top:6px"></div></div>
    <div class="bar"><h3 style="margin-right:auto">Compras, gastos y movimientos</h3><select id="mFilt" style="width:auto" aria-label="Tipo de movimiento"><option value="">Todos</option></select></div>
    <div class="tblcard scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Proveedor / músico</th><th>Cuenta</th><th>Ticket</th><th class="num">Importe</th></tr></thead><tbody id="mBody"></tbody></table></div>
+  </div>
+  <div class="tp" data-tp="sob" hidden>
+   <div class="card" style="margin-bottom:16px"><h3>Preparar sobres</h3><p class="small muted" style="margin:2px 0 8px">Marca uno o varios actos. Abajo sale cuánto va en el sobre de cada músico y en qué billetes, y cuánto hay que sacar en total. No cuenta a quien ya está «Pagado».</p>
+    <div class="dbtns" style="margin-bottom:6px"><button type="button" class="btn" data-sball>Marcar los pasados sin pagar</button><button type="button" class="btn ghost" data-sbnone>Quitar todos</button></div>
+    <div id="sbActos"></div></div>
+   <div id="sbRes"></div>
   </div>
   <div class="tp" data-tp="mus" hidden>
    <div class="tblcard scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>Músico</th><th class="num">Actos</th><th class="num">Pagado</th><th class="num">Tarjetas y multas</th><th class="num">Neto</th></tr></thead><tbody id="pmBody"></tbody></table></div>
@@ -398,7 +404,7 @@ function rPl(){const y=$('#plYear').value,q=$('#plq').value.trim().toLowerCase()
  $('#plBody').innerHTML=ms.length?ms.map(m=>{const s=st[m.id];
   return `<tr data-open="musicos:${esc(m.id)}"><td><b>${esc(m.nombre)}</b></td><td>${esc(m.instrumento)}</td><td>${esc(m.telefono)}</td><td class="num">${s.n||''}</td><td>${m.activo==='Baja'?'<span class="badge st-Cancelado">Baja</span>':'<span class="badge st-Cobrado">Activo</span>'}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${loaded?(S.musicos.length?'Nadie coincide con la búsqueda.':'Aún no hay músicos. '+(editor?'Añade el primero con «+ Músico».':'')):'Cargando…'}</td></tr>`}
 
-function rTes(){rFac();rCob();rDev();const y=$('#tYear').value;
+function rTes(){rFac();rCob();rDev();rSob();const y=$('#tYear').value;
  const ac=S.actos.filter(a=>yr(a.fecha)===y&&a.estado!=='Cancelado'&&esActuacion(a)),mv=S.movs.filter(m=>yr(m.fecha)===y);
  const sum=(arr,f)=>arr.reduce((s,x)=>s+num(f(x)),0);
  const vol=sum(ac,a=>a.importe),cob=sum(ac.filter(a=>a.estado==='Cobrado'),a=>a.importe),bote=sum(ac,a=>a.bote);
@@ -962,6 +968,30 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dnew],[dat
  if(d.drowdel!==undefined){ed.datos.filas.splice(+d.drowdel,1);rEditor();return}
  if(d.dadd!==undefined){const a=S.actos.find(x=>x.id===ed.actoId)||{};ed.datos.filas.push({...filaDe(a),fecha:''});rEditor();return}
  if(d.agrsave!==undefined){(async()=>{t.disabled=true;try{const {sello,...r}=ed.datos;await db.doc('config/agrupacion').set({...r,sello,upd:Date.now()});$('#dlgDoc').close();ed=null;note('Datos de la agrupación guardados.');rDocs()}catch(err){t.disabled=false;note('No se pudo guardar ('+(err?.message||'error')+').')}})();return}});
+
+/* ---------- Tesorería › Sobres: cuánto va en cada sobre y en qué billetes ---------- */
+const BILLETES=[5000,2000,1000,500,200,100,50,20,10,5,2,1]; // en céntimos: billetes de 50, 20, 10 y 5; monedas de 2 €, 1 €, 50, 20, 10, 5, 2 y 1 céntimo
+const nomBil=c=>c>=500?`${c/100} €`:c>=100?`moneda de ${c/100} €`:`${c} cts`;
+function desglose(eu){let c=Math.round(num(eu)*100);const r=[];if(c<=0)return r;for(const v of BILLETES){const n=Math.floor(c/v);if(n){r.push([v,n]);c-=n*v}}return r}
+const txtBil=r=>r.map(([v,n])=>`<b>${n}</b> × ${nomBil(v)}`).join(' · ');
+let sbSel=new Set(),sbIni=false;
+const sbActos=()=>S.actos.filter(a=>esActuacion(a)&&a.estado!=='Cancelado'&&(a.musicos||[]).length&&(a.musicos||[]).some(mid=>estDe(a,mid)!=='Pagado')).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+const sbNeto=(a,mid)=>num(a.pagos?.[mid])-multaDe(a.id,mid)+gasDeA(a,mid);
+function rSob(){const box=$('#sbActos');if(!box)return;const L=sbActos();
+ if(!sbIni&&S.actos.length){sbIni=true;for(const a of L)if(a.fecha<=TODAY)sbSel.add(a.id)}
+ for(const id of [...sbSel])if(!L.some(a=>a.id===id))sbSel.delete(id);
+ box.innerHTML=L.length?L.map(a=>{const pend=(a.musicos||[]).filter(mid=>estDe(a,mid)!=='Pagado');return `<label class="sbck"><input type="checkbox" data-sbck="${esc(a.id)}"${sbSel.has(a.id)?' checked':''}><span class="t"><b>${esc(actoLbl(a))}</b>${a.fecha>TODAY?' <span class="badge st-Pendiente">Todavía no</span>':''}<br><span class="small muted">${pend.length} sobre${pend.length===1?'':'s'} por hacer</span></span><span class="num"><b>${eur(pend.reduce((t,mid)=>t+sbNeto(a,mid),0))}</b></span></label>`}).join(''):'<p class="muted" style="margin:0">No hay actos con músicos sin pagar.</p>';
+ const sel=L.filter(a=>sbSel.has(a.id)),M={};
+ for(const a of sel)for(const mid of a.musicos||[]){if(estDe(a,mid)==='Pagado')continue;const v=sbNeto(a,mid);(M[mid]??={tot:0,det:[]}).tot+=v;M[mid].det.push([a,v])}
+ const ms=Object.entries(M).sort((x,y)=>mname(x[0]).localeCompare(mname(y[0]),'es'));
+ if(!sel.length){$('#sbRes').innerHTML='<div class="card"><p class="muted" style="margin:0">Marca al menos un acto.</p></div>';return}
+ const total=ms.reduce((t,[,m])=>t+Math.max(0,m.tot),0),tb={};for(const [,m] of ms)for(const [v,n] of desglose(m.tot))tb[v]=(tb[v]||0)+n;
+ const tbr=BILLETES.filter(v=>tb[v]).map(v=>[v,tb[v]]);
+ $('#sbRes').innerHTML=`<div class="kpis"><div class="kpi main"><div class="v">${eur(total)}</div><div class="l">Total en sobres · ${ms.length} músico${ms.length===1?'':'s'} · ${sel.length} acto${sel.length===1?'':'s'}</div></div></div>
+  <div class="card" style="margin-bottom:16px"><h3>Hay que sacar</h3><p class="sbbil" style="margin:6px 0 0">${tbr.length?txtBil(tbr):'Nada.'}</p><p class="small muted" style="margin:6px 0 0">Ya contado para que cada sobre vaya exacto, sin tener que dar cambio.</p></div>
+  <div class="tblcard scroll"><table class="stack sbmus"><thead><tr><th>Músico</th><th class="num">En el sobre</th><th>Billetes y monedas</th></tr></thead><tbody>${ms.map(([mid,m])=>`<tr><td><b>${esc(mname(mid))}</b>${m.det.length>1||sel.length>1?`<br><span class="small muted">${m.det.map(([a,v])=>`${esc(+a.fecha.slice(8,10)+' '+MESES[+a.fecha.slice(5,7)-1].slice(0,3))} · ${esc(a.titulo||'Acto')}: ${eur(v)}`).join('<br>')}</span>`:''}</td><td class="num"><b>${eur(m.tot)}</b></td><td class="sbbil">${m.tot>0?txtBil(desglose(m.tot)):m.tot<0?`<span class="warn">Debe ${eur(-m.tot)} (multas)</span>`:'—'}</td></tr>`).join('')}</tbody></table></div>`}
+document.addEventListener('change',e=>{const id=e.target.dataset?.sbck;if(id===undefined)return;e.target.checked?sbSel.add(id):sbSel.delete(id);rSob()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sball],[data-sbnone]');if(!t)return;sbSel=new Set(t.dataset.sball!==undefined?sbActos().filter(a=>a.fecha<=TODAY).map(a=>a.id):[]);rSob()});
 
 /* ---------- entrega de sobres con firma ---------- */
 let fq=[],fi=-1,fTrazo=false,fHay=false,fModo='';

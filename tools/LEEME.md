@@ -14,6 +14,7 @@ Tras cada cambio, todas deben acabar en «TODO OK».
 | `prueba_ubicaciones.py` | «Más ubicaciones» del acto: quedada, aparcamiento y comienzo | `python3 tools/prueba_ubicaciones.py` |
 | `prueba_devoluciones_sql.mjs` | Regla de la base de datos: solo «devoluciones» marca una compra como devuelta | `NODE_PATH=<carpeta con @electric-sql/pglite> node tools/prueba_devoluciones_sql.mjs` (`npm i @electric-sql/pglite@0.2`) |
 | `prueba_borrar_presupuestos.py` | Borrar presupuestos (también aceptados, con o sin su acto) y contratos | `python3 tools/prueba_borrar_presupuestos.py` |
+| `prueba_sobres.py` | Tesorería › Sobres: importe de cada sobre, varios actos y desglose en billetes | `python3 tools/prueba_sobres.py` |
 | `prueba_avisos.py` | Campanita, número en el icono y activar avisos en el móvil | `python3 tools/prueba_avisos.py` |
 | `prueba_calendario.mjs` | Ida y vuelta con Google Calendar (script + función + sincronización) | `TZ=Europe/Madrid node tools/prueba_calendario.mjs` |
 | `prueba_push.mjs` | Función «avisos»: cifrado, firma, a quién avisar; `web/sw.js` | `NODE_PATH=<carpeta con http_ece> node tools/prueba_push.mjs` (`npm i http_ece@1.2.0` en esa carpeta) |
