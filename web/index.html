@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-sobres">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-sobre-hecho">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -986,11 +986,20 @@ function rSob(){const box=$('#sbActos');if(!box)return;const L=sbActos();
  const ms=Object.entries(M).sort((x,y)=>mname(x[0]).localeCompare(mname(y[0]),'es'));
  if(!sel.length){$('#sbRes').innerHTML='<div class="card"><p class="muted" style="margin:0">Marca al menos un acto.</p></div>';return}
  const total=ms.reduce((t,[,m])=>t+Math.max(0,m.tot),0),tb={};for(const [,m] of ms)for(const [v,n] of desglose(m.tot))tb[v]=(tb[v]||0)+n;
- const tbr=BILLETES.filter(v=>tb[v]).map(v=>[v,tb[v]]);
+ const tbr=BILLETES.filter(v=>tb[v]).map(v=>[v,tb[v]]),nSin=sel.reduce((t,a)=>t+(a.musicos||[]).filter(mid=>estDe(a,mid)==='No pagado').length,0);
  $('#sbRes').innerHTML=`<div class="kpis"><div class="kpi main"><div class="v">${eur(total)}</div><div class="l">Total en sobres · ${ms.length} músico${ms.length===1?'':'s'} · ${sel.length} acto${sel.length===1?'':'s'}</div></div></div>
-  <div class="card" style="margin-bottom:16px"><h3>Hay que sacar</h3><p class="sbbil" style="margin:6px 0 0">${tbr.length?txtBil(tbr):'Nada.'}</p><p class="small muted" style="margin:6px 0 0">Ya contado para que cada sobre vaya exacto, sin tener que dar cambio.</p></div>
+  <div class="card" style="margin-bottom:16px"><h3>Hay que sacar</h3><p class="sbbil" style="margin:6px 0 0">${tbr.length?txtBil(tbr):'Nada.'}</p><p class="small muted" style="margin:6px 0 0">Ya contado para que cada sobre vaya exacto, sin tener que dar cambio.</p>${Z.tes&&nSin?`<div class="dbtns" style="margin-top:10px"><button type="button" class="btn pri" data-sbhecho>✉ Marcar como «Sobre hecho» (${nSin})</button></div><p class="small muted" style="margin:4px 0 0">Cuando tengas los sobres preparados: a todos los de estos actos que estén «No pagado» les pone «Sobre hecho». Después se entregan con firma como siempre.</p>`:''}</div>
   <div class="tblcard scroll"><table class="stack sbmus"><thead><tr><th>Músico</th><th class="num">En el sobre</th><th>Billetes y monedas</th></tr></thead><tbody>${ms.map(([mid,m])=>`<tr><td><b>${esc(mname(mid))}</b>${m.det.length>1||sel.length>1?`<br><span class="small muted">${m.det.map(([a,v])=>`${esc(+a.fecha.slice(8,10)+' '+MESES[+a.fecha.slice(5,7)-1].slice(0,3))} · ${esc(a.titulo||'Acto')}: ${eur(v)}`).join('<br>')}</span>`:''}</td><td class="num"><b>${eur(m.tot)}</b></td><td class="sbbil">${m.tot>0?txtBil(desglose(m.tot)):m.tot<0?`<span class="warn">Debe ${eur(-m.tot)} (multas)</span>`:'—'}</td></tr>`).join('')}</tbody></table></div>`}
 document.addEventListener('change',e=>{const id=e.target.dataset?.sbck;if(id===undefined)return;e.target.checked?sbSel.add(id):sbSel.delete(id);rSob()});
+let sbArm=false;
+async function sobresHechos(btn){if(!Z.tes)return;if(!sbArm){sbArm=true;const txt=btn.textContent;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(sbArm){sbArm=false;if(btn.isConnected)btn.textContent=txt}},4000);return}
+ sbArm=false;btn.disabled=true;btn.textContent='Guardando…';let n=0;
+ try{for(const a of sbActos().filter(x=>sbSel.has(x.id))){const ms=(a.musicos||[]).filter(mid=>estDe(a,mid)==='No pagado');if(!ms.length)continue;
+   const {id,...rest}=a,estPago={};for(const mid of rest.musicos||[])estPago[mid]=estDe(a,mid);for(const mid of ms)estPago[mid]='Sobre hecho';
+   await db.collection('actos').doc(id).set({...rest,estPago,pagadoMus:'No',upd:Date.now()});n+=ms.length}
+  note(`${n} sobre${n===1?'':'s'} marcado${n===1?'':'s'} como «Sobre hecho».`)}
+ catch(e){note('No se pudo guardar ('+(e?.message||'error')+').');btn.disabled=false}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sbhecho]');if(t)sobresHechos(t)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sball],[data-sbnone]');if(!t)return;sbSel=new Set(t.dataset.sball!==undefined?sbActos().filter(a=>a.fecha<=TODAY).map(a=>a.id):[]);rSob()});
 
 /* ---------- entrega de sobres con firma ---------- */
