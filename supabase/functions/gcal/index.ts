@@ -1,5 +1,7 @@
 // @ts-nocheck
-// PUMA'S BAND · Gestión — Edge Function «gcal»: copia Google Calendar en la app (Google manda).
+// PUMA'S BAND · Gestión — Edge Function «gcal»: copia Google Calendar en la app cada hora.
+// Desde el 21/12/2026 la app también escribe en el calendario (función «calendario» + script de Google):
+// aquí se lee «CANCELADO» delante del título y se guarda gcalH para no confundir lo que escribe la app con un cambio en Google.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 // ===== Lógica de Google Calendar → app (misma que la app de Claude), sin dependencias =====
@@ -11,11 +13,14 @@ const gToks = (x) => new Set(gNorm(x).split(/[^a-z0-9]+/).filter((w) => w.length
 function gSim(a, b) { const A = gToks(a), B = gToks(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); }
 const p2 = (n) => String(n).padStart(2, '0');
 function gTipo(t) { const x = gNorm(t); return /despedida|boda|cumple|comunion|privad|bautizo/.test(x) ? 'Boda / evento privado' : /procesi/.test(x) ? 'Procesión' : /ofrenda/.test(x) ? 'Ofrenda' : /hoguer/.test(x) ? 'Hogueras' : /tardeo/.test(x) ? 'Tardeo' : /desfile|entrada|retreta|entraeta/.test(x) ? 'Desfile' : /moros|cristian|bandera|embajada|diana|alardo|capitan/.test(x) ? 'Moros y Cristianos' : /pasacall|acompa/.test(x) ? 'Pasacalles' : 'Otro'; }
+// Lo que el calendario sabe de un acto. Si en la app cambia, la función «calendario» lo lleva a Google.
+const calHash = (a) => [a.titulo || '', a.fecha || '', a.hora || '', a.estado || '', a.pueblo || ''].join('|');
 const startDate = (e) => e.start?.date || String(e.start?.dateTime || '').slice(0, 10);
 
 function gParse(e, actos) {
   let t = String(e.summary || '').trim(), desc = String(e.description || '').trim();
-  const posible = /^\s*posible\b/i.test(t); t = t.replace(/^\s*posible\b[\s:.-]*/i, '');
+  let posible = false, cancelado = false;
+  for (let m; (m = t.match(/^\s*(posible|cancelad[oa])\b[\s:.-]*/i));) { if (/^posible$/i.test(m[1])) posible = true; else cancelado = true; t = t.slice(m[0].length); }
   const fecha = startDate(e); let hora = e.start?.dateTime ? String(e.start.dateTime).slice(11, 16) : '';
   const R = [/\(?\b(\d{1,2})(?:[:.](\d{2}))?\s*h?\s*(?:-|–|a)\s*\d{1,2}(?:[:.]\d{2})?\s*h\b\.?\)?/i, /\(?\b(\d{1,2})[:.](\d{2})\s*h\b[^)]*\)?/i, /\(?\b(\d{1,2})\s*h\b\.?\)?/i];
   for (const src of ['t', 'd']) { if (hora) break; for (const r of R) { const v = src === 't' ? t : desc, m = v.match(r); if (m && +m[1] < 24) { hora = p2(m[1]) + ':' + (m[2] || '00'); if (src === 't') t = t.replace(m[0], ' '); break; } } }
@@ -23,7 +28,7 @@ function gParse(e, actos) {
   const loc = String(e.location || '').trim(), pues = [...new Set(actos.map((a) => a.pueblo).filter(Boolean))];
   let pueblo = '', lugar = ''; if (loc) { if (pues.some((p) => pueKey(p) === pueKey(loc))) pueblo = pues.find((p) => pueKey(p) === pueKey(loc)); else lugar = loc; }
   if (!pueblo) { const tn = ' ' + gNorm(t) + ' '; const hit = pues.filter((p) => tn.includes(' ' + gNorm(p) + ' ') || tn.includes(' ' + pueKey(p) + ' ')).sort((a, b) => b.length - a.length)[0]; if (hit) pueblo = hit; }
-  return { fecha, hora, titulo: t || 'Acto', pueblo, lugar, posible, notas: desc };
+  return { fecha, hora, titulo: t || 'Acto', pueblo, lugar, posible, cancelado, notas: desc };
 }
 
 // ---- iCal (.ics) → eventos con la misma forma que daba la API de Google ----
@@ -68,7 +73,7 @@ function sincronizar(evsAll, actosIn, cfg, TODAY, ahora) {
   const y = +TODAY.slice(0, 4), fin = `${y + 2}-12-31`;
   const evs = evsAll.filter((e) => { const d = startDate(e); return d && d >= TODAY && d <= fin; });
   const actos = actosIn.map((a) => ({ ...a })), writes = new Map();
-  const put = (a) => { const { id, ...r } = a; writes.set(id, { ...r, upd: ahora }); const i = actos.findIndex((x) => x.id === id); if (i >= 0) actos[i] = a; else actos.push(a); };
+  const put = (a) => { if (a.gcal) a = { ...a, gcalH: calHash(a) }; const { id, ...r } = a; writes.set(id, { ...r, upd: ahora }); const i = actos.findIndex((x) => x.id === id); if (i >= 0) actos[i] = a; else actos.push(a); };
   const ign = new Set(cfg.ignore || []), vistos = new Set(); let nuevos = 0, cambios = 0;
   for (const e of evs) {
     if (!e?.id || e.status === 'cancelled' || ign.has(e.id)) continue;
@@ -78,14 +83,15 @@ function sincronizar(evsAll, actosIn, cfg, TODAY, ahora) {
       const mismos = actos.filter((x) => !x.gcal && x.fecha === d.fecha), evDia = evs.filter((x) => startDate(x) === d.fecha).length;
       a = mismos.map((x) => [gSim(x.titulo, d.titulo), x]).filter(([v]) => v >= 0.34).sort((p, q) => q[0] - p[0])[0]?.[1] || (mismos.length === 1 && evDia === 1 ? mismos[0] : null);
       if (a) { put({ ...a, gcal: e.id, gupd: e.updated || '', hora: a.hora || d.hora, lugar: a.lugar || d.lugar, pueblo: a.pueblo || d.pueblo }); cambios++; continue; }
-      put({ id: 'g-' + e.id.slice(0, 60), titulo: d.titulo, fecha: d.fecha, hora: d.hora, llegada: '', pueblo: d.pueblo, lugar: d.lugar, uniforme: '', indicaciones: '', tipo: gTipo(d.titulo), estado: d.posible ? 'Pendiente' : 'Confirmado', cliente: '', contacto: '', importe: 0, bote: 0, gasolina: 0, cobro: '', pagadoMus: '', notas: d.notas, musicos: [], pagos: {}, inst: {}, estPago: {}, coches: [], material: [], origen: 'Google Calendar', gcal: e.id, gupd: e.updated || '' });
+      put({ id: 'g-' + e.id.slice(0, 60), titulo: d.titulo, fecha: d.fecha, hora: d.hora, llegada: '', pueblo: d.pueblo, lugar: d.lugar, uniforme: '', indicaciones: '', tipo: gTipo(d.titulo), estado: d.cancelado ? 'Cancelado' : d.posible ? 'Pendiente' : 'Confirmado', cliente: '', contacto: '', importe: 0, bote: 0, gasolina: 0, cobro: '', pagadoMus: '', notas: d.notas, musicos: [], pagos: {}, inst: {}, estPago: {}, coches: [], material: [], origen: 'Google Calendar', gcal: e.id, gupd: e.updated || '' });
       nuevos++; continue;
     }
     if ((e.updated || '') !== (a.gupd || '')) {
-      put({ ...a, titulo: d.titulo, fecha: d.fecha, hora: d.hora || a.hora, pueblo: d.pueblo || a.pueblo, lugar: d.lugar || a.lugar, estado: a.estado === 'Pendiente' && !d.posible ? 'Confirmado' : a.estado, notas: a.origen === 'Google Calendar' ? d.notas : a.notas, gupd: e.updated || '' });
+      put({ ...a, titulo: d.titulo, fecha: d.fecha, hora: d.hora || a.hora, pueblo: d.pueblo || a.pueblo, lugar: d.lugar || a.lugar, estado: d.cancelado ? 'Cancelado' : a.estado === 'Pendiente' && !d.posible ? 'Confirmado' : a.estado, notas: a.origen === 'Google Calendar' ? d.notas : a.notas, gupd: e.updated || '' });
       cambios++;
     }
   }
+  for (const a of actos) if (a.gcal && !a.gcalH && !writes.has(a.id) && vistos.has(a.gcal)) put({ ...a });
   const gone = actos.filter((a) => a.gcal && a.fecha >= TODAY && !vistos.has(a.gcal) && !ign.has(a.gcal) && a.estado !== 'Cancelado');
   const msg = [nuevos ? `${nuevos} acto${nuevos > 1 ? 's' : ''} nuevo${nuevos > 1 ? 's' : ''}` : '', cambios ? `${cambios} actualizado${cambios > 1 ? 's' : ''}` : ''].filter(Boolean).join(' y ') || 'todo estaba al día';
   const aviso = gone.length ? `Ya no están en Google Calendar: ${gone.map((a) => a.titulo + ' (' + a.fecha.split('-').reverse().join('/') + ')').join(', ')}. Revisa si hay que cancelarlos.` : '';

@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-avisos">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-calendario">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -656,7 +656,8 @@ async function copyWa(btn){const t=waText();try{await navigator.clipboard.writeT
  catch(e){let ta=$('#waTxt');if(!ta){ta=document.createElement('textarea');ta.id='waTxt';ta.className='full';ta.style.cssText='grid-column:1/-1;min-height:220px';ta.setAttribute('aria-label','Texto para WhatsApp');$('#fb').appendChild(ta)}ta.value=t;ta.focus();ta.select();ta.scrollIntoView({block:'center'});btn.textContent='Selecciona y copia el texto'}}
 let delArm=0;
 async function del(btn){if(!delArm){delArm=1;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{delArm=0;if(btn.isConnected)btn.textContent='Borrar'},4000);return}
- delArm=0;try{const ga=open.col==='actos'?S.actos.find(x=>x.id===open.id)?.gcal:null;await db.collection(open.col).doc(open.id).delete();if(ga){const c=S.config.find(x=>x.id==='gcal')||{};const {id,...r}=c;await db.doc('config/gcal').set({...r,ignore:[...new Set([...(r.ignore||[]),ga])]})}closeForm()}catch(e){note('No se pudo borrar ('+(e?.code||'error')+').')}}
+ delArm=0;try{const ga=open.col==='actos'?S.actos.find(x=>x.id===open.id)?.gcal:null;await db.collection(open.col).doc(open.id).delete();if(ga){const c=S.config.find(x=>x.id==='gcal')||{};const {id,...r}=c;await db.doc('config/gcal').set({...r,ignore:[...new Set([...(r.ignore||[]),ga])]})}
+ if(ga){const c=S.config.find(x=>x.id==='calsync')||{};const {id,...r}=c;await db.doc('config/calsync').set({...r,cancelar:[...new Set([...(r.cancelar||[]),ga])]})}closeForm()}catch(e){note('No se pudo borrar ('+(e?.code||'error')+').')}}
 async function setAv(k,btn){const {id}=open,mine=S.disp[uid]||{a:{}},a={...(mine.a||{})};
  if(a[id]===k)delete a[id];else a[id]=k;
  for(const b of document.querySelectorAll('[data-av]'))b.disabled=true;

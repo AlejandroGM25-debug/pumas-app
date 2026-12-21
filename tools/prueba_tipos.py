@@ -10,6 +10,7 @@ SEED = {
     {'id': 'a1', 'titulo': 'Fiesta', 'fecha': '2027-05-01', 'pueblo': 'Monforte del Cid', 'estado': 'Confirmado', 'tipo': 'Pasacalles',
      'docs': [{'id': 'd1', 'tipo': 'presupuesto', 'num': '115/2026', 'nombre': 'x.pdf', 'path': 'x', 'fecha': '2026-12-01', 'datos': {'total': 500, 'filas': []}}]},
     {'id': 'a2', 'titulo': 'Comida de Navidad', 'fecha': '2026-12-10', 'pueblo': 'Monforte del Cid', 'estado': 'Confirmado', 'tipo': 'Comida', 'importe': 100},
+    {'id': 'aG', 'titulo': 'Del calendario', 'fecha': '2027-07-01', 'pueblo': 'Elda', 'estado': 'Confirmado', 'gcal': 'evX', 'tipo': 'Pasacalles'},
     {'id': 'a3', 'titulo': 'Cena futura', 'fecha': '2027-06-01', 'pueblo': 'Agost', 'estado': 'Confirmado', 'tipo': 'Comida'},
   ],
   'presupuestos': [{'id': 'p1', 'titulo': 'Mañana navideña', 'pueblo': 'Agost', 'estado': 'Enviado', 'hist': [{'est': 'Enviado', 'fecha': 1766000000000}],
@@ -79,6 +80,11 @@ with sync_playwright() as pw:
     p.wait_for_function("window.__DB.config.find(r=>r.id==='tipos').data.lista.length===1")
     ver(tipos(p) == [{'nombre': 'Reunión', 'actuacion': True}], 'un tipo creado se puede borrar de la lista')
     p.click('[data-tncancel]'); p.click('#cancel')
+    print('Borrar un acto que está en Google Calendar')
+    p.fill('#cuq', 'Del calendario'); p.click('#cuList [data-open="actos:aG"]'); p.wait_for_selector('#dlg[open]')
+    p.click('#del'); p.click('#del'); p.wait_for_selector('#dlg', state='hidden')
+    cs = p.evaluate("(window.__DB.config.find(r=>r.id==='calsync')||{data:{}}).data.cancelar||[]")
+    ver(cs == ['evX'], 'al borrarlo, queda apuntado para poner «CANCELADO» en el calendario')
     ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
     b.close()
 srv.shutdown()
