@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-uniformes">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-chaqueta">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -308,7 +308,7 @@ const CATS_GASTO=['Instrumentos','Equipos','Transporte','Local/Ensayo','Uniforme
 const TIPOS_MOV=['Gasto','Ingreso extra','Traspaso','Pago a músico','Multa'];
 const CUENTAS=['Efectivo','Cajamar','Cooperativa'];
 const EST_PAGO=['No pagado','Sobre hecho','Pagado'];
-const UNIFORMES=['','Camiseta roja (Sirfran)','Camiseta negra (Sirfran)','Camiseta algodón 2025','Sudadera','Libre'];
+const UNIFORMES=['','Chaqueta Sirfran','Camiseta roja (Sirfran)','Camiseta negra (Sirfran)','Camiseta algodón 2025','Sudadera','Libre'];
 const CATS_INV=['Instrumentos','Percusión','Uniformes','Equipos','Almacén','Otros'];
 const SCHEMA={
  actos:{t:'Acto',f:[['titulo','Acto','text',1],['fecha','Fecha','date',1],['hora','Hora del acto','time'],['llegada','Hora de llegada','time'],['pueblo','Pueblo','text'],['lugar','Lugar del acto','text'],['uniforme','Uniforme','select',0,UNIFORMES],['indicaciones','Indicaciones de ropa','text'],['tipo','Tipo','select',0,TIPOS_ACTO],['estado','Estado','select',0,ESTADOS],['cliente','Cliente / comisión','text'],['contacto','Contacto','text'],['importe','Importe del contrato (€)','number'],['bote','Bote (€)','number'],['gasolina','Gasolina / coches (€)','number'],['cobro','Cobrado en','select',0,['',...CUENTAS]],['notas','Notas','textarea']]},
