@@ -11,6 +11,8 @@ Tras cada cambio, todas deben acabar en «TODO OK».
 | `prueba_tipos.py` | Tipos de acto propios, pueblo en el nombre de documentos, borrar → CANCELADO | `python3 tools/prueba_tipos.py` |
 | `prueba_anios.py` | Filtro por año | `python3 tools/prueba_anios.py` |
 | `prueba_adelantos.py` | Compras adelantadas por alguien: «Por devolver», devolución y saldo | `python3 tools/prueba_adelantos.py` |
+| `prueba_ubicaciones.py` | «Más ubicaciones» del acto: quedada, aparcamiento y comienzo | `python3 tools/prueba_ubicaciones.py` |
+| `prueba_devoluciones_sql.mjs` | Regla de la base de datos: solo «devoluciones» marca una compra como devuelta | `NODE_PATH=<carpeta con @electric-sql/pglite> node tools/prueba_devoluciones_sql.mjs` (`npm i @electric-sql/pglite@0.2`) |
 | `prueba_avisos.py` | Campanita, número en el icono y activar avisos en el móvil | `python3 tools/prueba_avisos.py` |
 | `prueba_calendario.mjs` | Ida y vuelta con Google Calendar (script + función + sincronización) | `TZ=Europe/Madrid node tools/prueba_calendario.mjs` |
 | `prueba_push.mjs` | Función «avisos»: cifrado, firma, a quién avisar; `web/sw.js` | `NODE_PATH=<carpeta con http_ece> node tools/prueba_push.mjs` (`npm i http_ece@1.2.0` en esa carpeta) |

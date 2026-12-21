@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-devoluciones">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-21-ubicaciones">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -156,7 +156,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 .cv-0{background:var(--warnsoft);color:var(--warn);border-color:var(--warn)}.cv-1{background:var(--oksoft);color:var(--ok);border-color:var(--ok)}.cv-2{background:light-dark(#f3e3e3,#3a1416);color:light-dark(#8a1f24,#f0a0a3);border-color:light-dark(#d9a3a5,#7a2a2e)}
 .cqno .nm>input,.cqno .nm{opacity:.7}.cqno .nm{text-decoration:none}
 @media(max-width:600px){.cqr .ep.chip{font-size:14px;height:auto;min-height:40px;padding:4px 12px}}
-.mapbox{display:grid;gap:8px}.mapok{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--goldsoft)}.mapl{display:grid;gap:4px;max-height:280px;overflow:auto}.mapl .pa{grid-template-columns:1fr}
+.mapbox{display:grid;gap:8px}.ubic{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.ubic summary{cursor:pointer}.ubrow{display:grid;gap:6px;margin-top:10px}.mapok{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--goldsoft)}.mapl{display:grid;gap:4px;max-height:280px;overflow:auto}.mapl .pa{grid-template-columns:1fr}
 .dgrp h3{margin:0 0 4px}.dall{align-items:flex-start}.dtot{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}.dtot b{font-size:18px}
 @media(max-width:600px){.seg.seg3{grid-template-columns:repeat(3,1fr)}.seg3 a{font-size:13px;line-height:1.15;text-align:center;padding:4px 6px}.dtot{align-items:stretch;text-align:left;width:100%}}
 .ccsum{font-size:16px;margin:4px 0 2px}.okc{color:var(--ok)}
@@ -311,7 +311,7 @@ const EST_PAGO=['No pagado','Sobre hecho','Pagado'];
 const UNIFORMES=['','Chaqueta Sirfran + corbata','Camiseta roja (Sirfran)','Camiseta negra (Sirfran)','Camiseta algodón 2025','Sudadera','Libre'];
 const CATS_INV=['Instrumentos','Percusión','Uniformes','Equipos','Almacén','Otros'];
 const SCHEMA={
- actos:{t:'Acto',f:[['titulo','Acto','text',1],['fecha','Fecha','date',1],['hora','Hora del acto','time'],['llegada','Hora de llegada','time'],['pueblo','Pueblo','text'],['lugar','Lugar / punto de encuentro','text'],['uniforme','Uniforme','select',0,UNIFORMES],['indicaciones','Indicaciones de ropa','text'],['tipo','Tipo','select',0,TIPOS_ACTO],['estado','Estado','select',0,ESTADOS],['cliente','Cliente / comisión','text'],['contacto','Contacto','text'],['importe','Importe del contrato (€)','number'],['bote','Bote (€)','number'],['gasolina','Gasolina / coches (€)','number'],['cobro','Cobrado en','select',0,['',...CUENTAS]],['notas','Notas','textarea']]},
+ actos:{t:'Acto',f:[['titulo','Acto','text',1],['fecha','Fecha','date',1],['hora','Hora del acto','time'],['llegada','Hora de llegada','time'],['pueblo','Pueblo','text'],['lugar','Lugar del acto','text'],['uniforme','Uniforme','select',0,UNIFORMES],['indicaciones','Indicaciones de ropa','text'],['tipo','Tipo','select',0,TIPOS_ACTO],['estado','Estado','select',0,ESTADOS],['cliente','Cliente / comisión','text'],['contacto','Contacto','text'],['importe','Importe del contrato (€)','number'],['bote','Bote (€)','number'],['gasolina','Gasolina / coches (€)','number'],['cobro','Cobrado en','select',0,['',...CUENTAS]],['notas','Notas','textarea']]},
  musicos:{t:'Músico',f:[['nombre','Nombre','text',1],['instrumento','Instrumento','text'],['telefono','Teléfono','tel'],['activo','Estado','select',0,['Activo','Baja']],['notas','Notas','textarea']]},
  movs:{t:'Movimiento',f:[['fecha','Fecha','date',1],['tipo','Tipo','select',0,TIPOS_MOV],['concepto','Concepto','text',1],['proveedor','Proveedor / tienda','text'],['importe','Importe total (€)','number',1],['categoria','Categoría del gasto','select',0,['',...CATS_GASTO]],['cuenta','Pagado con / cuenta','select',0,CUENTAS],['pagadoPor','Lo pagó de su bolsillo (vacío si pagó el grupo)','text'],['devEstado','Devolución','select',0,['Pendiente','Devuelto']],['devCuenta','Devuelto desde','select',0,['',...CUENTAS]],['devFecha','Fecha de la devolución','date'],['destino','Cuenta destino (solo traspasos)','select',0,['',...CUENTAS]],['ticket','Factura o ticket','file'],['musico','Músico (pagos y multas)','musico'],['acto','Acto relacionado','acto'],['notas','Notas','textarea']]},
  config:{t:'Saldos',f:[['fecha','Saldos a fecha de (normalmente hoy)','date',1],['Efectivo','Efectivo (€)','number',1],['Cajamar','Cuenta Cajamar (€)','number',1],['Cooperativa','Cuenta Cooperativa (€)','number',1]]},
@@ -470,7 +470,7 @@ function openForm(col,id,preset,tab){
   const tabs=[['datos','Datos'],['musicos','Músicos y pagos'],['ropa','Ropa y material'],['coches','Coches'],['docs','Documentos']];
   h=`<div class="tabs full" role="tablist">${tabs.map(([k,l],i)=>`<button type="button" role="tab" class="tab" data-tab="${k}" aria-selected="${i===0}">${l}<span class="tc" id="tc-${k}"></span></button>`).join('')}</div>`;
   const nx=(k,l)=>editor?`<div class="full nxt"><button type="button" class="btn" data-tab="${k}">Siguiente: ${l} →</button></div>`:'';
-  h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar'].map(fh).join('')}${mapBox(o.mapa||'')}${['tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
+  h+=`<div class="tabp" data-p="datos">${['titulo','fecha','hora','llegada','pueblo','lugar'].map(fh).join('')}${mapBox(o.mapa||'')}${ubicBox(o)}${['tipo','estado','cliente','contacto','notas'].map(fh).join('')}${nx('musicos','Músicos y pagos')}</div>`;
   h+=`<div class="tabp" data-p="musicos" hidden><div class="money full" id="cqTot"></div>${fh('importe')}<div class="full fcob" id="fcobBox"></div><input type="hidden" name="cobro" value="${esc(o.cobro||'')}"><input type="hidden" name="gasolina" value="${esc(o.gasolina??'')}"><div id="boteWrap">${fh('bote')}</div>
    <div class="full"><div class="bar2"><h3>Cuadrante · <span id="cnt"></span></h3>${eTes?'<span class="bulk small">Marcar a todos: <button type="button" class="chip2" data-bulk="Sobre hecho">Sobre hecho</button> <button type="button" class="chip2" data-entregar>Entregar sobres ✍</button></span>':''}</div>
    <p class="small muted" style="margin:2px 0 8px">Toca el estado de cada músico para cambiarlo: <b class="ep ep-0">No pagado</b> → <b class="ep ep-1">Sobre hecho</b> → <b class="ep ep-2">Pagado</b></p><div id="cq"></div>${dl('dl-inst',LISTAS.instrumento())}<div class="small" style="margin-top:6px"><button type="button" class="lnk" data-hojafirmas>Hoja de firmas de los sobres (PDF)</button></div>
@@ -484,7 +484,7 @@ function openForm(col,id,preset,tab){
  if(col==='musicos'&&id){const hist=S.actos.filter(a=>(a.musicos||[]).includes(id)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   h+=`<div class="sub"><h3>Actuaciones</h3><p class="small" style="margin:6px 0">${hist.length} acto${hist.length===1?'':'s'} registrados · ${eur(hist.reduce((s,a)=>s+num(a.pagos?.[id]),0))} cobrados en total</p><div class="small">${hist.slice(0,10).map(a=>`<div>${esc(actoLbl(a))}${a.inst?.[id]?' · '+esc(a.inst[id]):''}${a.pagos?.[id]!=null?' · '+eur(a.pagos[id]):''}</div>`).join('')}${hist.length>10?'<div class="muted">…</div>':''}</div></div>`;
   if(Z.adm)h+=`<div class="sub"><h3>Fusionar duplicado</h3><p class="small muted" style="margin:6px 0">Si esta persona aparece con otro nombre, elige el registro bueno: sus actos, pagos, multas y material pasan a ese nombre y este se borra.</p><div class="addm"><select id="mergeTo"><option value="">Elegir músico…</option>${S.musicos.filter(m=>m.id!==id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select><button type="button" class="btn" id="mergeBtn">Fusionar</button></div></div>`}
- $('#fb').innerHTML=h;if(col==='actos'){fcobInit(o);rMt();rCc();rCq();rDocs();rMapa();rFcob();showTab(open.tab||'datos')}
+ $('#fb').innerHTML=h;if(col==='actos'){fcobInit(o);rMt();rCc();rCq();rDocs();rMapas();rFcob();showTab(open.tab||'datos')}
  const wa=col==='actos'?'<button type="button" class="btn" id="wa">Copiar para WhatsApp</button>':'';
  $('#df').innerHTML=editor?`${id&&(col!=='actos'||eCua)?'<button type="button" class="btn ghost del" id="del">Borrar</button>':''}${wa}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn pri" id="save">Guardar</button>`:wa+'<button type="button" class="btn" id="cancel">Cerrar</button>';
  $('#dlg').showModal();devVis();
@@ -502,7 +502,7 @@ async function save(){
  try{if(col==='actos'){for(const r of cq)if(!r.id){const mr=db.collection('musicos').doc();await mr.set({nombre:r.newName,instrumento:r.inst||'',telefono:'',activo:'Activo',notas:'',upd:Date.now()});r.id=mr.id}
    o.material=mt.filter(m=>m.inv).map(m=>({inv:m.inv,quien:(m.quien||'').trim()}));
    o.coches=cc.filter(c=>c.cmid||c.salida||c.conductor||c.lleva||(c.pax||[]).length).map(c=>({cmid:c.cmid||'',salida:(c.salida||'').trim(),hora:c.hora||'',plazas:Math.max(1,Math.min(9,parseInt(c.plazas)||4)),pax:(c.pax||[]).filter(m=>cq.some(r=>r.id===m&&r.cv!=='No puede')),...parLimpias(c),conductor:c.cmid?mname(c.cmid):(c.conductor||''),lleva:c.lleva||'',importe:c.importe===''||c.importe==null?null:Number(String(c.importe).replace(',','.'))||0}));if(o.coches.length)o.gasolina=o.coches.reduce((s,c)=>s+num(c.importe),0);o.yaAlli=[...alli].filter(m=>cq.some(r=>r.id===m&&r.cv!=='No puede'));
-   const va=cq.filter(r=>r.cv!=='No puede');o.conv={};for(const r of cq)o.conv[r.id]={est:r.cv||'Confirmado',hist:r.hist||[]};o.mapa=($('#frm').elements.mapa?.value||'').trim();
+   const va=cq.filter(r=>r.cv!=='No puede');o.conv={};for(const r of cq)o.conv[r.id]={est:r.cv||'Confirmado',hist:r.hist||[]};o.mapa=($('#frm').elements.mapa?.value||'').trim();o.ubic=ubicLeer();
    o.estPago={};for(const r of va)o.estPago[r.id]=r.est||'No pagado';o.pagadoMus=va.length&&va.every(r=>r.est==='Pagado')?'Sí':'No';
    o.musicos=va.map(r=>r.id);o.pagos={};o.inst={};for(const r of va){if(r.cobra!==''&&r.cobra!=null)o.pagos[r.id]=Number(String(r.cobra).replace(',','.'))||0;if(r.inst)o.inst[r.id]=canonDe(instCanon(),r.inst)}}
   const ref=col==='config'?db.doc('config/saldos'):id?db.collection(col).doc(id):db.collection(col).doc();const ts=Date.now();if(col==='actos'){o.updPor=yoN();o.updT=ts;if(!id){o.creado=ts;o.creadoPor=yoN()}}await ref.set({...base,...o,upd:ts});
@@ -640,13 +640,14 @@ async function runImport(btn){if(!impData)return;const rep=!!impData.replace;
   else await Promise.all([one(),one(),one(),one()]);
   $('#imp').hidden=true;note(rep?'Datos verificados cargados.':'')}catch(e){impArm=0;btn.disabled=false;btn.textContent='Reintentar';note('La carga se cortó ('+(e?.code||'error')+'). Pulsa «Reintentar»: continúa sin duplicar nada.')}}
 const DIAS_L=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-function waText(){const f=$('#frm');return waBuild(k=>(f.elements[k]?.value||'').trim(),cq.filter(r=>r.cv!=='No puede'),cc,[...alli])}
-function waActo(a){return waBuild(k=>String(a[k]??'').trim(),(a.musicos||[]).map(mid=>({id:mid,inst:a.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cv:a.conv?.[mid]?.est||'Confirmado'})),a.coches||[],a.yaAlli||[])}
+function waText(){const f=$('#frm');return waBuild(k=>k==='ubic'?ubicLeer():(f.elements[k]?.value||'').trim(),cq.filter(r=>r.cv!=='No puede'),cc,[...alli])}
+function waActo(a){return waBuild(k=>k==='ubic'?a.ubic||{}:String(a[k]??'').trim(),(a.musicos||[]).map(mid=>({id:mid,inst:a.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cv:a.conv?.[mid]?.est||'Confirmado'})),a.coches||[],a.yaAlli||[])}
 function waBuild(v,cq,cc,alli=[]){const d=v('fecha')?pd(v('fecha')):null;
  const L=[`*${v('titulo').toUpperCase()}*`];
  if(d)L.push(`${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`);
  if(v('llegada'))L.push(`Hora de llegada: *${v('llegada')}*`+(v('hora')?` (empieza a las ${v('hora')})`:''));else if(v('hora'))L.push(`Hora del acto: *${v('hora')}*`);
  const lug=[v('lugar'),v('pueblo')].filter(Boolean).join(', ');if(lug)L.push(`Lugar: ${lug}`);if(v('mapa'))L.push(`📍 ${v('mapa')}`);
+ for(const [k,t] of UBIC){const u=v('ubic')?.[k];if(u&&(u.lugar||u.mapa))L.push(`${t}: ${u.lugar||'ver mapa'}${u.mapa?` 📍 ${u.mapa}`:''}`)}
  if(v('uniforme')||v('indicaciones'))L.push(`Uniforme: ${[v('uniforme'),v('indicaciones')].filter(Boolean).join('. ')}`);
  const g=[];for(const r of cq){const n=(r.id?mname(r.id):r.newName)+(r.cv==='Pendiente'?' (por confirmar)':''),i=(r.inst||'Otros').trim();let e=g.find(x=>x[0].toLowerCase()===i.toLowerCase());if(!e)g.push(e=[i,[]]);e[1].push(n)}
  if(g.length){L.push('',`*Cuadrante (${cq.length})*`);for(const [i,ns] of g)L.push(`${i}: ${ns.join(', ')}`)}
@@ -1335,27 +1336,33 @@ function cvChip(r,i){const e=r.cv||'Confirmado',h=r.hist||[],q=h.find(x=>x.est==
  return `<span class="cvw"><button type="button" class="cv cv-${CONV.indexOf(e)}" data-cv="${i}"${eCua?'':' disabled'} title="Toca para cambiar">${CONV_TXT[e]}</button>${log?`<small class="muted">${esc(log)}</small>`:''}</span>`}
 /* ---- lugar en el mapa: buscador (OpenStreetMap) que guarda un enlace de Google Maps ---- */
 const esMaps=u=>/^https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(u);
-function mapBox(url){return `<div class="full mapbox"><input type="hidden" name="mapa" value="${esc(url)}"><div id="mapSel"></div>${eCua?`<div class="addm"><input id="mapQ" placeholder="Buscar el sitio (ej. Plaza de España) o pegar un enlace de Google Maps" autocomplete="off" aria-label="Buscar en el mapa"><button type="button" class="btn" id="mapBtn">Buscar</button></div><div id="mapRes"></div>`:''}</div>`}
-function rMapa(){const el=$('#mapSel');if(!el)return;const u=$('#frm').elements.mapa?.value||'';
- el.innerHTML=u?`<div class="mapok">📍 <b>Ubicación marcada en el mapa</b> · <a href="${esc(u)}" target="_blank" rel="noopener">Abrir en Google Maps</a>${eCua?' · <button type="button" class="lnk" data-mapdel>Quitar</button>':''}</div>`:`<p class="small muted" style="margin:0">${eCua?'Sin ubicación en el mapa. Búscala abajo para que el enlace salga en el mensaje de WhatsApp.':'Sin ubicación en el mapa.'}</p>`}
-async function buscarMapa(){const q=($('#mapQ').value||'').trim(),box=$('#mapRes');if(!q)return;
- if(/^https?:\/\//i.test(q)){if(esMaps(q)){$('#frm').elements.mapa.value=q;$('#mapQ').value='';box.innerHTML='';rMapa()}else box.innerHTML='<p class="small warn">Ese enlace no es de Google Maps.</p>';return}
- const pue=($('#frm').elements.pueblo?.value||'').trim(),btn=$('#mapBtn');btn.disabled=true;btn.textContent='Buscando…';
+const UBIC=[['quedada','Punto de quedada','Donde nos juntamos antes'],['aparcamiento','Aparcamiento','Donde dejar los coches'],['comienzo','Comienzo del acto','Donde empieza a tocar (si no es el lugar de arriba)']];
+const mkN=k=>k?'mapa_'+k:'mapa',mkI=(id,k)=>id+(k?'_'+k:'');
+function mapBox(url,k=''){return `<div class="full mapbox"><input type="hidden" name="${mkN(k)}" value="${esc(url)}"><div id="${mkI('mapSel',k)}"></div>${eCua?`<div class="addm"><input id="${mkI('mapQ',k)}" data-mq="${k}" placeholder="Buscar el sitio (ej. Plaza de España) o pegar un enlace de Google Maps" autocomplete="off" aria-label="Buscar en el mapa"><button type="button" class="btn" id="${mkI('mapBtn',k)}" data-mb="${k}">Buscar</button></div><div id="${mkI('mapRes',k)}"></div>`:''}</div>`}
+function ubicBox(o){const u=o.ubic||{},hay=UBIC.some(([k])=>u[k]?.lugar||u[k]?.mapa);if(!eCua&&!hay)return '';
+ return `<details class="full ubic"${hay?' open':''}><summary><b>Más ubicaciones</b> <span class="small muted">(opcional: quedada, aparcamiento, comienzo)</span></summary>${UBIC.filter(([k])=>eCua||u[k]?.lugar||u[k]?.mapa).map(([k,t,ph])=>`<div class="ubrow"><label>${t}<input name="ub_${k}" value="${esc(u[k]?.lugar||'')}" placeholder="${esc(ph)}"${eCua?'':' readonly'}></label>${mapBox(u[k]?.mapa||'',k)}</div>`).join('')}</details>`}
+function ubicLeer(){const f=$('#frm').elements,r={};for(const [k] of UBIC){const l=(f['ub_'+k]?.value||'').trim(),m=(f[mkN(k)]?.value||'').trim();if(l||m)r[k]={lugar:l,mapa:m}}return r}
+function rMapa(k=''){const el=$('#'+mkI('mapSel',k));if(!el)return;const u=$('#frm').elements[mkN(k)]?.value||'';
+ el.innerHTML=u?`<div class="mapok">📍 <b>Ubicación marcada en el mapa</b> · <a href="${esc(u)}" target="_blank" rel="noopener">Abrir en Google Maps</a>${eCua?` · <button type="button" class="lnk" data-mapdel="${k}">Quitar</button>`:''}</div>`:`<p class="small muted" style="margin:0">${eCua?(k?'Sin ubicación en el mapa (opcional).':'Sin ubicación en el mapa. Búscala abajo para que el enlace salga en el mensaje de WhatsApp.'):'Sin ubicación en el mapa.'}</p>`}
+const rMapas=()=>{rMapa();for(const [k] of UBIC)rMapa(k)};
+async function buscarMapa(k=''){const q=($('#'+mkI('mapQ',k)).value||'').trim(),box=$('#'+mkI('mapRes',k)),fm=$('#frm').elements[mkN(k)];if(!q)return;
+ if(/^https?:\/\//i.test(q)){if(esMaps(q)){fm.value=q;$('#'+mkI('mapQ',k)).value='';box.innerHTML='';rMapa(k)}else box.innerHTML='<p class="small warn">Ese enlace no es de Google Maps.</p>';return}
+ const pue=($('#frm').elements.pueblo?.value||'').trim(),btn=$('#'+mkI('mapBtn',k));btn.disabled=true;btn.textContent='Buscando…';
  const ask=async t=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=es&accept-language=es&q='+encodeURIComponent(t));return r.ok?r.json():[]};
  try{let L=pue&&!q.toLowerCase().includes(pue.toLowerCase())?await ask(q+', '+pue):[];if(!L.length)L=await ask(q);mapRes=L;
   const g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+(pue?', '+pue:''));
-  box.innerHTML=(L.length?`<div class="mapl">${L.map((x,i)=>`<button type="button" class="pa" data-mapi="${i}"><span><span class="t">${esc(x.name||x.display_name.split(',')[0])}</span><br><span class="small muted">${esc(x.display_name)}</span></span></button>`).join('')}</div>`:'<p class="small muted">No sale nada con ese nombre.</p>')
+  mapK=k;box.innerHTML=(L.length?`<div class="mapl">${L.map((x,i)=>`<button type="button" class="pa" data-mapi="${i}" data-mk="${k}"><span><span class="t">${esc(x.name||x.display_name.split(',')[0])}</span><br><span class="small muted">${esc(x.display_name)}</span></span></button>`).join('')}</div>`:'<p class="small muted">No sale nada con ese nombre.</p>')
    +`<p class="small muted" style="margin:6px 0 0">¿No es ninguno? <a href="${esc(g)}" target="_blank" rel="noopener">Búscalo en Google Maps</a>, pulsa «Compartir», copia el enlace y pégalo arriba.</p>`}
  catch(e){box.innerHTML='<p class="small warn">No se pudo buscar. Comprueba la conexión.</p>'}
  btn.disabled=false;btn.textContent='Buscar'}
-let mapRes=[];
-document.addEventListener('click',e=>{const t=e.target.closest('#mapBtn,[data-mapi],[data-mapdel],[data-cv]');if(!t||!$('#fb').contains(t))return;e.preventDefault();
- if(t.id==='mapBtn'){buscarMapa();return}
- if(t.dataset.mapdel!==undefined){$('#frm').elements.mapa.value='';rMapa();return}
- if(t.dataset.mapi){const x=mapRes[+t.dataset.mapi];if(!x)return;const f=$('#frm').elements;f.mapa.value=`https://www.google.com/maps/search/?api=1&query=${(+x.lat).toFixed(6)},${(+x.lon).toFixed(6)}`;
-  if(!f.lugar.value.trim())f.lugar.value=x.name||x.display_name.split(',')[0];$('#mapRes').innerHTML='';$('#mapQ').value='';rMapa();return}
+let mapRes=[],mapK='';
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mb],[data-mapi],[data-mapdel],[data-cv]');if(!t||!$('#fb').contains(t))return;e.preventDefault();
+ if(t.dataset.mb!==undefined){buscarMapa(t.dataset.mb);return}
+ if(t.dataset.mapdel!==undefined){const k=t.dataset.mapdel;$('#frm').elements[mkN(k)].value='';rMapa(k);return}
+ if(t.dataset.mapi){const x=mapRes[+t.dataset.mapi],k=t.dataset.mk||'';if(!x||k!==mapK)return;const f=$('#frm').elements,nl=k?f['ub_'+k]:f.lugar;f[mkN(k)].value=`https://www.google.com/maps/search/?api=1&query=${(+x.lat).toFixed(6)},${(+x.lon).toFixed(6)}`;
+  if(nl&&!nl.value.trim())nl.value=x.name||x.display_name.split(',')[0];$('#'+mkI('mapRes',k)).innerHTML='';$('#'+mkI('mapQ',k)).value='';rMapa(k);return}
  if(t.dataset.cv){const r=cq[+t.dataset.cv];if(!r||!eCua)return;cvSet(r,CONV[(CONV.indexOf(r.cv||'Confirmado')+1)%3]);rCq();return}},true);
-document.addEventListener('keydown',e=>{if(e.target.id==='mapQ'&&e.key==='Enter'){e.preventDefault();buscarMapa()}});
+document.addEventListener('keydown',e=>{if(e.target.dataset?.mq!==undefined&&e.key==='Enter'){e.preventDefault();buscarMapa(e.target.dataset.mq)}});
 
 /* ---- copia sin conexión: la última copia de los datos queda guardada en este móvil ---- */
 const COPIA='pumasCopia';let sinRed=false,yoGuardado=null,copiaT=0;
