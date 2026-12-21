@@ -109,4 +109,17 @@ const vj = cal.createAllDayEvent('Tardeo 19h', new Date(2027, 1, 1, 12), {});
 actos.push({ id: 'unido', titulo: 'Tardeo', fecha: '2027-02-01', hora: '19:00', estado: 'Confirmado', gcal: vj.id.replace('@google.com', ''), gupd: vj.upd.toISOString() });
 horaria(); ver(!!acto('unido').gcalH, 'los actos que ya estaban unidos reciben su huella en la siguiente hora');
 
+console.log('Hora escrita a mano en la app («11:30, después de la misa»)');
+actos.push({ id: 'libre', titulo: 'Procesión', fecha: '2027-04-02', hora: '11:30, después de la misa', estado: 'Confirmado', pueblo: 'Elda', creado: tic(), upd: reloj, updT: reloj });
+actos.push({ id: 'sinh', titulo: 'Pasacalles', fecha: '2027-04-03', hora: 'por la tarde', estado: 'Confirmado', pueblo: 'Elda', creado: tic(), upd: reloj, updT: reloj });
+pasar();
+let el = ev('libre'), es = ev('sinh');
+ver(el && !el.todo && hm(el.ini) === '11:30', 'al calendario va solo la hora (11:30)');
+ver(es && es.todo, 'sin una hora clara, va como evento de todo el día');
+horaria(); ver(acto('libre').hora === '11:30, después de la misa' && acto('sinh').hora === 'por la tarde', 'la sincronización de cada hora no borra lo escrito en la app');
+guardaApp('libre', { hora: '11:30, después de misa mayor' }); pasar(); horaria();
+ver(hm(ev('libre').ini) === '11:30' && acto('libre').hora === '11:30, después de misa mayor', 'cambiar solo el texto no mueve el evento ni se pierde');
+guardaApp('libre', { hora: '12:00 (misa)' }); pasar(); horaria();
+ver(hm(ev('libre').ini) === '12:00' && acto('libre').hora === '12:00 (misa)', 'cambiar la hora sí mueve el evento');
+
 console.log(fallos ? `${fallos} FALLO(S)` : 'TODO OK'); process.exit(fallos ? 1 : 0);

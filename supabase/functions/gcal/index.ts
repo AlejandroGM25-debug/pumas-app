@@ -14,6 +14,8 @@ function gSim(a, b) { const A = gToks(a), B = gToks(b); if (!A.size || !B.size) 
 const p2 = (n) => String(n).padStart(2, '0');
 function gTipo(t) { const x = gNorm(t); return /despedida|boda|cumple|comunion|privad|bautizo/.test(x) ? 'Boda / evento privado' : /procesi/.test(x) ? 'Procesión' : /ofrenda/.test(x) ? 'Ofrenda' : /hoguer/.test(x) ? 'Hogueras' : /tardeo/.test(x) ? 'Tardeo' : /desfile|entrada|retreta|entraeta/.test(x) ? 'Desfile' : /moros|cristian|bandera|embajada|diana|alardo|capitan/.test(x) ? 'Moros y Cristianos' : /pasacall|acompa/.test(x) ? 'Pasacalles' : 'Otro'; }
 // Lo que el calendario sabe de un acto. Si en la app cambia, la función «calendario» lo lleva a Google.
+// la hora del acto se escribe libre en la app («11:30, tras la misa»): si el calendario trae la misma hora, se conserva el texto de la app
+const horaDe = (t) => { const m = String(t || '').match(/(\d{1,2})(?:[:.h](\d{2}))?/); if (!m || +m[1] > 23 || +(m[2] || 0) > 59) return ''; return String(m[1]).padStart(2, '0') + ':' + (m[2] || '00'); };
 const calHash = (a) => [a.titulo || '', a.fecha || '', a.hora || '', a.estado || '', a.pueblo || ''].join('|');
 const startDate = (e) => e.start?.date || String(e.start?.dateTime || '').slice(0, 10);
 
@@ -87,7 +89,7 @@ function sincronizar(evsAll, actosIn, cfg, TODAY, ahora) {
       nuevos++; continue;
     }
     if ((e.updated || '') !== (a.gupd || '')) {
-      put({ ...a, titulo: d.titulo, fecha: d.fecha, hora: d.hora || a.hora, pueblo: d.pueblo || a.pueblo, lugar: d.lugar || a.lugar, estado: d.cancelado ? 'Cancelado' : a.estado === 'Pendiente' && !d.posible ? 'Confirmado' : a.estado, notas: a.origen === 'Google Calendar' ? d.notas : a.notas, gupd: e.updated || '' });
+      put({ ...a, titulo: d.titulo, fecha: d.fecha, hora: d.hora && d.hora !== horaDe(a.hora) ? d.hora : a.hora || d.hora, pueblo: d.pueblo || a.pueblo, lugar: d.lugar || a.lugar, estado: d.cancelado ? 'Cancelado' : a.estado === 'Pendiente' && !d.posible ? 'Confirmado' : a.estado, notas: a.origen === 'Google Calendar' ? d.notas : a.notas, gupd: e.updated || '' });
       cambios++;
     }
   }

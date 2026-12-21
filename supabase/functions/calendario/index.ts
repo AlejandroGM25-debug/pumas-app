@@ -13,7 +13,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 // ===== Lógica (sin dependencias; se prueba con tools/prueba_calendario.mjs) =====
 const calHash = (a) => [a.titulo || '', a.fecha || '', a.hora || '', a.estado || '', a.pueblo || ''].join('|');
 const CAMPOS = ['titulo', 'fecha', 'hora', 'estado', 'pueblo'];
-const vista = (a) => ({ id: a.id, titulo: a.titulo || 'Acto', fecha: a.fecha, hora: a.hora || '', estado: a.estado || 'Pendiente', pueblo: a.pueblo || '', lugar: a.lugar || '', h: calHash(a) });
+// la hora del acto se escribe libre en la app («11:30, tras la misa»): al calendario solo va la hora («11:30»), o nada si no hay
+const horaDe = (t) => { const m = String(t || '').match(/(\d{1,2})(?:[:.h](\d{2}))?/); if (!m || +m[1] > 23 || +(m[2] || 0) > 59) return ''; return String(m[1]).padStart(2, '0') + ':' + (m[2] || '00'); };
+const vista = (a) => ({ id: a.id, titulo: a.titulo || 'Acto', fecha: a.fecha, hora: horaDe(a.hora), estado: a.estado || 'Pendiente', pueblo: a.pueblo || '', lugar: a.lugar || '', h: calHash(a) });
 
 function pendientes(actos, calsync, TODAY) {
   const crear = [], cambiar = [];
@@ -26,9 +28,9 @@ function pendientes(actos, calsync, TODAY) {
     // solo lo que cambió una persona en la app (updT === upd) y no coincide con lo que tiene el calendario
     if (!a.gcalH || a.updT !== a.upd || calHash(a) === a.gcalH) continue;
     const antes = a.gcalH.split('|'), cambios = {};
-    CAMPOS.forEach((k, i) => { if ((a[k] || '') !== (antes[i] || '')) cambios[k] = true; });
+    CAMPOS.forEach((k, i) => { if (k === 'hora' ? horaDe(a.hora) !== horaDe(antes[i]) : (a[k] || '') !== (antes[i] || '')) cambios[k] = true; });
     if (a.fecha < TODAY && (antes[1] || '') < TODAY) continue; // actos ya pasados: no se toca el calendario
-    cambiar.push({ ...vista(a), gcal: a.gcal, cambios, antes: { titulo: antes[0] || '', fecha: antes[1] || '', hora: antes[2] || '', estado: antes[3] || '' } });
+    cambiar.push({ ...vista(a), gcal: a.gcal, cambios, antes: { titulo: antes[0] || '', fecha: antes[1] || '', hora: horaDe(antes[2]), estado: antes[3] || '' } });
   }
   return { crear, cambiar, cancelar: [...new Set(calsync.cancelar || [])] };
 }
