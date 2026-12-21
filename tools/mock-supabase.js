@@ -2,7 +2,7 @@
    Las pruebas ponen antes window.__SEED = {actos:[...], musicos:[...], ...} y window.__ZONAS = ['tesoreria',...]. */
 (function () {
   const DB = {}; const seed = window.__SEED || {};
-  for (const t of ['actos', 'musicos', 'movs', 'inv', 'config', 'presupuestos', 'facturas']) DB[t] = (seed[t] || []).map(r => ({ id: r.id, data: (({ id, ...x }) => x)(r) }));
+  for (const t of ['actos', 'musicos', 'movs', 'inv', 'config', 'presupuestos', 'facturas', 'reuniones']) DB[t] = (seed[t] || []).map(r => ({ id: r.id, data: (({ id, ...x }) => x)(r) }));
   window.__DB = DB; window.__ESCRITURAS = 0; window.__ESCRITURAS_T = {};
   const ok = (data) => Promise.resolve({ data, error: null });
   function query(t) {

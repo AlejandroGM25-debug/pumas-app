@@ -58,6 +58,16 @@ ver(datos.title.includes('2 novedades') && /Vicente: Acto nuevo: 1 abr 2099 · B
 ver(!/Mío/.test(datos.body), 'no le avisa de lo que hizo él mismo');
 ver(aRob[0].cab['Content-Encoding'] === 'aes128gcm' && aRob[0].cab.TTL, 'el aviso lleva las cabeceras del estándar');
 ver(!enviados.some((e) => e.url.includes('vicente')), 'a Vicente (primera vez) no le llega nada');
+{ // tareas de las actas (pestaña Reuniones)
+  const reuniones = [{ id: 'r1', fecha: '2099-01-05', acciones: [
+    { id: 'x1', texto: 'Llamar a Novelda', resp: 'roberto sirvent', fecha: '2099-02-01', estado: 'Pendiente', t: 9, por: 'Alejandro Gandía' },
+    { id: 'x2', texto: 'Ya hecha', resp: 'Roberto Sirvent', estado: 'Hecho', t: 9, por: 'Alejandro Gandía' },
+    { id: 'x3', texto: 'Me la puse yo', resp: 'Roberto Sirvent', t: 9, por: 'Roberto Sirvent' },
+    { id: 'x4', texto: 'Antigua', resp: 'Roberto Sirvent', t: 0, por: 'Alejandro Gandía' }] }];
+  const L = F.novedades([], [], { t: 1, a: {} }, 'Roberto Sirvent', TODAY, reuniones);
+  ver(L.length === 1 && /Tarea para ti: Llamar a Novelda \(antes del 01\/02\/2099\)/.test(L[0].txt) && L[0].por === 'Alejandro Gandía', 'avisa al responsable de una tarea nueva de una reunión (aunque su nombre esté escrito en minúsculas)');
+  ver(F.novedades([], [], { t: 1, a: {} }, 'Vicente Calpena', TODAY, reuniones).length === 0, 'a los demás no les avisa');
+}
 ver(!!guardados['pushvisto-vicente-calpena'], 'y se guarda su punto de partida');
 ver(guardados['push-roberto-sirvent']?.subs.length === 1 && guardados['push-roberto-sirvent'].subs[0].endpoint.endsWith('vivo'), 'el móvil que ya no existe (410) se quita de la lista');
 enviados.length = 0;

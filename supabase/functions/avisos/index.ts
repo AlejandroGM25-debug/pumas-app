@@ -20,7 +20,8 @@ const pila = (n) => String(n || '').split(' ')[0];
 function haceDias(TODAY, n) { const [y, m, d] = TODAY.split('-').map(Number); const x = new Date(Date.UTC(y, m - 1, d - n)); return x.toISOString().slice(0, 10); }
 function foto(actos, TODAY) { const r = {}, desde = haceDias(TODAY, 30); for (const a of actos) if (a.fecha && a.fecha >= desde) r[a.id] = huella(a); return r; }
 
-function novedades(actos, presupuestos, visto, yo, TODAY) {
+// las tareas del plan de acción de las actas (pestaña Reuniones) avisan a su responsable
+function novedades(actos, presupuestos, visto, yo, TODAY, reuniones = []) {
   const snap = visto.a || {}, t = visto.t || 0, L = [], desde = haceDias(TODAY, 30);
   const mio = (a) => !!yo && a.updPor === yo && a.updT === a.upd;
   for (const a of actos) {
@@ -41,6 +42,7 @@ function novedades(actos, presupuestos, visto, yo, TODAY) {
   const ids = new Set(actos.map((a) => a.id));
   for (const [id, h] of Object.entries(snap)) { if (ids.has(id)) continue; const [f, , , tit, pue] = h.split('|'); if (f >= TODAY) L.push({ txt: `Acto borrado: ${fdmy(f)} · ${tit || 'Acto'}${pue ? ' · ' + pue : ''}` }); }
   for (const r of presupuestos) for (const x of r.hist || []) if (x.fecha > t && x.por !== yo) L.push({ txt: `Presupuesto «${r.titulo || 'sin nombre'}»${r.pueblo ? ' (' + r.pueblo + ')' : ''}: ${P_TXT[x.est] || x.est}`, por: x.por });
+  for (const r of reuniones) for (const x of r.acciones || []) if (yo && normTxt(x.resp) === normTxt(yo) && (x.t || 0) > t && x.por !== yo && x.estado !== 'Hecho') L.push({ txt: `Tarea para ti: ${x.texto}${x.fecha ? ' (antes del ' + fdmy(x.fecha) + ')' : ''}`, por: x.por });
   return L;
 }
 
@@ -91,7 +93,7 @@ async function enviar(s, datos, jwk, fetchFn = fetch) {
 }
 
 // Una pasada: a quién avisar, qué mandar y qué guardar. «db» es un objeto con leer/guardar para poder probarlo sin Supabase.
-async function pasada({ actos, presupuestos, config, TODAY, jwk, fetchFn, guardar, ahora = Date.now() }) {
+async function pasada({ actos, presupuestos, reuniones = [], config, TODAY, jwk, fetchFn, guardar, ahora = Date.now() }) {
   const resumen = [];
   for (const c of config.filter((x) => String(x.id).startsWith('push-'))) {
     const nombre = c.nombre || '', subs = (c.subs || []).filter((s) => s?.endpoint && s.keys?.p256dh && s.keys?.auth);
@@ -99,7 +101,7 @@ async function pasada({ actos, presupuestos, config, TODAY, jwk, fetchFn, guarda
     const vid = 'pushvisto-' + slug(nombre), visto = config.find((x) => x.id === vid);
     const nuevaFoto = { t: ahora, a: foto(actos, TODAY), nombre };
     if (!visto) { await guardar(vid, nuevaFoto); resumen.push({ nombre, enviados: 0, primera: true }); continue; }
-    const L = novedades(actos, presupuestos, visto, nombre, TODAY);
+    const L = novedades(actos, presupuestos, visto, nombre, TODAY, reuniones);
     if (!L.length && JSON.stringify(nuevaFoto.a) === JSON.stringify(visto.a || {})) continue; // nada nuevo: no se escribe (así no se mueve la app cada minuto)
     let enviados = 0; const muertas = new Set();
     if (L.length) {
@@ -158,10 +160,10 @@ Deno.serve(async (req) => {
     }
     const config = await todo(db, 'config');
     if (!config.some((x) => String(x.id).startsWith('push-'))) return json({ resumen: [] }); // nadie ha activado avisos
-    const [actos, presupuestos] = await Promise.all([todo(db, 'actos'), todo(db, 'presupuestos').catch(() => [])]);
+    const [actos, presupuestos, reuniones] = await Promise.all([todo(db, 'actos'), todo(db, 'presupuestos').catch(() => []), todo(db, 'reuniones').catch(() => [])]);
     const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
     const guardar = async (id, data) => { const { id: _, ...d } = data; const { error } = await db.from('config').upsert({ id, data: d, upd: new Date().toISOString() }); if (error) throw error; };
-    const resumen = await pasada({ actos, presupuestos, config, TODAY, jwk, guardar });
+    const resumen = await pasada({ actos, presupuestos, reuniones, config, TODAY, jwk, guardar });
     if (resumen.some((r) => r.novedades || r.primera)) console.log('avisos', JSON.stringify(resumen));
     return json({ resumen });
   } catch (e) {
