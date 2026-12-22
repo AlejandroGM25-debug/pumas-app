@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-tareas-todos">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-borrar-actas">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -1107,7 +1107,7 @@ function pintarReu(){const r=ru,ed=puedeReu(),ro=ed?'':' disabled',I=(k,v,t='tex
  if(sinPunto.length)h+=`<div class="rsec"><h3>Otras tareas</h3><p class="small muted" style="margin:2px 0 6px">Tareas de esta reunión que no van con ningún punto.</p>${sinPunto.map(([x,i])=>accRow(x,i,ed,ro,I)).join('')}</div>`;
  h+=`<div class="rsec"><h3>Próxima reunión</h3><div class="rgrid"><label>Fecha${I('proxima.fecha',r.proxima.fecha,'date')}</label><label>Hora${I('proxima.hora',r.proxima.hora,'time')}</label></div></div>`;
  $('#ruB').innerHTML=h;
- $('#ruF').innerHTML=`${ed&&r.id?`<button type="button" class="btn ghost" data-rdel style="color:var(--red);margin-right:auto">${ruDel?'¿Seguro? Pulsa otra vez':'Borrar'}</button>`:''}<button type="button" class="btn" data-rwa>Copiar orden del día</button><button type="button" class="btn" data-rpdf>PDF del acta</button>${ed?`<button type="button" class="btn" data-rcerrar>${r.estado==='Cerrada'?'Reabrir acta':'Cerrar acta'}</button><button type="button" class="btn pri" data-rsave>Guardar</button>`:'<button type="button" class="btn pri" data-rclose>Cerrar</button>'}`}
+ $('#ruF').innerHTML=`${ed&&r.id&&Z.adm?`<button type="button" class="btn ghost" data-rdel style="color:var(--red);margin-right:auto">${ruDel?'¿Seguro? Pulsa otra vez':'Borrar'}</button>`:''}<button type="button" class="btn" data-rwa>Copiar orden del día</button><button type="button" class="btn" data-rpdf>PDF del acta</button>${ed?`<button type="button" class="btn" data-rcerrar>${r.estado==='Cerrada'?'Reabrir acta':'Cerrar acta'}</button><button type="button" class="btn pri" data-rsave>Guardar</button>`:'<button type="button" class="btn pri" data-rclose>Cerrar</button>'}`}
 // una tarea: qué, a quién (de la directiva), para cuándo y estado. A quien le toque, le avisa la app.
 function accRow(x,i,ed,ro,I){const mr=miembrosReu().map(m=>m.nombre),opc=x.resp&&!mr.some(n=>normTxt(n)===normTxt(x.resp))?[...mr,x.resp]:mr;
  return `<div class="racc">${I(`x.${i}.texto`,x.texto,'text',' placeholder="Qué hay que hacer" class="rtit"')}<label>Para<select data-rf="x.${i}.resp"${ro}><option value="">— Elige —</option>${opc.map(n=>`<option${normTxt(n)===normTxt(x.resp)?' selected':''}>${esc(n)}</option>`).join('')}</select></label><label>Fecha límite${I(`x.${i}.fecha`,x.fecha,'date')}</label><label>Estado<select data-rf="x.${i}.estado"${ro}>${A_EST.map(e=>`<option${e===(x.estado||'Pendiente')?' selected':''}>${e}</option>`).join('')}</select></label>${ed?`<button type="button" class="x" data-rxdel="${i}" aria-label="Quitar tarea">×</button>`:''}</div>`}
@@ -1143,7 +1143,8 @@ async function pdfReu(btn){const rr=ruLimpio();const w=window.open('','_blank');
   const blob=await new Promise(res=>pm.createPdf(def).getBlob(res)),u=URL.createObjectURL(blob);if(w)w.location.href=u;else location.href=u}
  catch(e){w&&w.close();note('No se pudo preparar el PDF ('+(e?.message||'error')+').')}
  finally{btn.disabled=false;btn.textContent=txt}}
-async function borrarReu(btn){if(!ruDel){ruDel=true;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(ruDel){ruDel=false;if(btn.isConnected)btn.textContent='Borrar'}},4000);return}
+// borrar un acta: solo el admin (decidido por Alejandro el 22/12/2026)
+async function borrarReu(btn){if(!Z.adm)return;if(!ruDel){ruDel=true;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(ruDel){ruDel=false;if(btn.isConnected)btn.textContent='Borrar'}},4000);return}
  ruDel=false;btn.disabled=true;try{await db.collection('reuniones').doc(ru.id).delete();$('#dlgReu').close();ru=null;render();note('Acta borrada.')}catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
 async function cambiarTarea(btn){const [rid,xid]=btn.dataset.rtest.split('|'),r=S.reuniones.find(x=>x.id===rid);if(!r||!puedeTarea((r.acciones||[]).find(y=>y.id===xid)))return;
  const {id,...rec}=clonar(r),x=(rec.acciones||[]).find(y=>y.id===xid);if(!x)return;x.estado=A_EST[(A_EST.indexOf(x.estado||'Pendiente')+1)%A_EST.length];rec.upd=Date.now();rec.updPor=yoN();btn.disabled=true;
