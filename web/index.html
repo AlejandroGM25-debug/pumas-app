@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-carpetas">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-contratacion">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -285,7 +285,7 @@ dialog::backdrop{background:rgba(20,6,8,.35);-webkit-backdrop-filter:blur(6px);b
 </head><body>
 <header class="top">
  <div class="brand"><h1><img src="logo.png" alt="" width="54" height="54">PUMA'S <b>BAND</b></h1><div class="who"><button type="button" class="bell" id="bell" hidden aria-label="Novedades"><svg class="bico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.2 1.4 5.9 2.2 6.7.3.3.1.8-.3.8H4.1c-.4 0-.6-.5-.3-.8C4.6 15.4 6 13.7 6 9.5Z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/></svg><span id="bellN"></span></button><span id="whoName"></span><span class="role" id="role">Cargando…</span><button type="button" class="role" id="salir" hidden style="cursor:pointer">Salir</button></div></div>
- <nav id="nav" hidden><a href="#calendario">Inicio</a><a href="#cuadrantes">Cuadrantes</a><a href="#presupuestos">Presupuestos</a><a href="#tesoreria">Tesorería</a><a href="#inventario">Inventario</a><a href="#reuniones">Reuniones</a></nav>
+ <nav id="nav" hidden><a href="#calendario">Inicio</a><a href="#presupuestos">Contratación</a><a href="#cuadrantes">Cuadrantes</a><a href="#tesoreria">Contabilidad</a><a href="#inventario">Inventario</a><a href="#reuniones">Reuniones</a></nav>
 </header>
 <main>
  <div class="note" id="note"></div>
@@ -321,7 +321,7 @@ dialog::backdrop{background:rgba(20,6,8,.35);-webkit-backdrop-filter:blur(6px);b
  </section>
  <section id="v-presupuestos" hidden>
   <div class="seg"><a href="#presupuestos" aria-current>Presupuestos</a><a href="#documentos">Comparar precios</a></div>
-  <div class="bar"><h2>Presupuestos</h2><input id="pq" type="search" placeholder="Buscar pueblo, cliente o acto" style="max-width:240px" aria-label="Buscar"><select id="pE" style="width:auto" aria-label="Qué presupuestos"><option value="vivos">Sin enviar y esperando respuesta</option><option value="Aceptado">Aceptados</option><option value="Rechazado">Rechazados</option><option value="">Todos</option></select><select id="pY" style="width:auto" aria-label="Año"></select><button type="button" class="btn pri" id="pNew" hidden>+ Nuevo presupuesto</button></div>
+  <div class="bar"><h2>Contratación</h2><input id="pq" type="search" placeholder="Buscar pueblo, cliente o acto" style="max-width:240px" aria-label="Buscar"><select id="pE" style="width:auto" aria-label="Qué presupuestos"><option value="vivos">Sin enviar y esperando respuesta</option><option value="Aceptado">Aceptados</option><option value="Rechazado">Rechazados</option><option value="">Todos</option></select><select id="pY" style="width:auto" aria-label="Año"></select><button type="button" class="btn pri" id="pNew" hidden>+ Nuevo presupuesto</button></div>
   <div id="pList"></div>
  </section>
  <section id="v-documentos" hidden>
@@ -337,7 +337,7 @@ dialog::backdrop{background:rgba(20,6,8,.35);-webkit-backdrop-filter:blur(6px);b
   <div class="tblcard scroll"><table class="stack"><thead><tr><th>Músico</th><th>Instrumento</th><th>Teléfono</th><th class="num">Actos</th><th>Estado</th></tr></thead><tbody id="plBody"></tbody></table></div>
  </section>
  <section id="v-tesoreria" hidden>
-  <div class="bar"><h2>Tesorería</h2></div>
+  <div class="bar"><h2>Contabilidad</h2></div>
   <div id="saldos" style="margin-bottom:16px"></div>
   <div class="quick ed-b">
    <button type="button" class="qb pri" data-new="movs" data-tipo="Gasto">+ Compra o gasto<small>con foto del ticket</small></button>
@@ -1345,7 +1345,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ticket]');
 async function loadNames(){}
 
 /* ---- entrar y salir ---- */
-const ZN={cuadrantes:'Cuadrantes',tesoreria:'Tesorería',inventario:'Inventario',sanciones:'Sanciones',devoluciones:'Devoluciones',admin:'Admin'};
+const ZN={cuadrantes:'Cuadrantes',tesoreria:'Contabilidad',inventario:'Inventario',sanciones:'Sanciones',devoluciones:'Devoluciones',admin:'Admin'};
 function verLogin(){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-login';$('#nav').hidden=true;$('#role').textContent='Sin entrar';
  const m=localStorage.getItem('pumasMail');if(m){$('#lgMail').value=m}}
 const lgMsg=(t,ok)=>{const el=$('#lgMsg');el.textContent=t||'';el.style.color=ok?'var(--ok)':'var(--red)'};
