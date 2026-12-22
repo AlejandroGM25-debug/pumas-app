@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 WEB, MOCK = RAIZ / 'web', (RAIZ / 'tools' / 'mock-supabase.js').read_text(encoding='utf-8')
-NOM = {'m1': 'Ana', 'm2': 'Berto', 'm3': 'Prueba'}
+NOM = {'m1': 'Alejandro Gandia', 'm2': 'Berto', 'm3': 'Roberto Sirvent'}  # Berto no es de la directiva; «Gandia» sin tilde a propósito
 SEED = {
   'musicos': [{'id': k, 'nombre': v, 'instrumento': 'Trompeta', 'activo': 'Activo'} for k, v in NOM.items()] + [{'id': 'mb', 'nombre': 'Baja', 'activo': 'Baja'}],
   'config': [{'id': 'visto-prueba', 't': 5, 'a': {}, 'nombre': 'Prueba'}],
@@ -58,9 +58,10 @@ with sync_playwright() as pw:
     p.fill('#dlgReu [data-rf="fecha"]', '2026-12-29'); p.fill('#dlgReu [data-rf="hora"]', '20:30')
     p.click('#dlgReu [data-rcasa]')
     ver(p.input_value('#dlgReu [data-rf="lugar"]') == 'Casa de la Música', '«⭐ Casa de la Música» pone el lugar')
-    ver(p.locator('#dlgReu [data-rasis]').count() == 3, 'en asistentes salen los músicos activos (no los de baja)')
-    p.click('#dlgReu [data-rasis="m1"]'); p.click('#dlgReu [data-rasis="m3"]')
-    ver(p.inner_text('#ruAsN') == '2 de 3', 'cuenta quién ha venido')
+    chips = p.eval_on_selector_all('#dlgReu [data-rasis]', 'b=>b.map(x=>[x.dataset.rasis,x.textContent])')
+    ver(len(chips) == 9 and ['m1', 'Alejandro Gandia'] in chips and ['n:Pascual Sellés', 'Pascual Sellés'] in chips and not any(c[1] == 'Berto' for c in chips), 'en asistentes salen solo los 9 de la directiva (aunque no estén en músicos, y sin Berto)')
+    p.click('#dlgReu [data-rasis="m1"]'); p.click('#dlgReu [data-rasis="n:Pascual Sellés"]')
+    ver(p.inner_text('#ruAsN') == '2 de 9', 'cuenta quién ha venido')
     p.fill('#dlgReu [data-rf="p.0.titulo"]', 'Calendario de enero'); p.fill('#dlgReu [data-rf="p.0.notas"]', 'Se repasan las fechas')
     p.click('#dlgReu [data-rpadd]'); p.fill('#dlgReu [data-rf="p.1.titulo"]', 'Comprar bombo'); p.fill('#dlgReu [data-rf="p.1.acuerdo"]', 'Se compra')
     p.click('#dlgReu [data-rvoto="1"]'); p.fill('#dlgReu [data-rf="p.1.voto.si"]', '7'); p.fill('#dlgReu [data-rf="p.1.voto.no"]', '2')
@@ -71,7 +72,7 @@ with sync_playwright() as pw:
     ver('*REUNIÓN PUMA\'S BAND*' in txt and '🕒 20:30' in txt and '📍 Casa de la Música https://maps.app.goo.gl/' in txt and '1. Comprar bombo\n2. Calendario de enero' in txt, 'copia el orden del día para WhatsApp, con el mapa de la Casa de la Música')
     p.click('#dlgReu [data-rsave]'); p.wait_for_selector('#dlgReu', state='hidden'); p.wait_for_timeout(200)
     n = [r for r in rs() if r['id'] != 'r25'][0]
-    ver(n['fecha'] == '2026-12-29' and n['asistentes'] == ['m1', 'm3'] and n['estado'] == 'Borrador' and n['creadoPor'] == 'Prueba', 'se guarda como borrador con fecha y asistentes')
+    ver(n['fecha'] == '2026-12-29' and n['asistentes'] == ['m1', 'n:Pascual Sellés'] and n['asistentesNom'] == ['Alejandro Gandia', 'Pascual Sellés'] and len(n['miembros']) == 9 and n['estado'] == 'Borrador' and n['creadoPor'] == 'Prueba', 'se guarda como borrador con fecha y asistentes')
     ver(n['puntos'][0] == {'titulo': 'Comprar bombo', 'notas': '', 'acuerdo': 'Se compra', 'voto': {'si': 7, 'no': 2, 'abs': 0}}, 'el punto guarda el acuerdo y la votación')
     x = n['acciones'][0]
     ver(x['texto'] == 'Pedir presupuesto del bombo' and x['resp'] == 'Berto' and x['estado'] == 'Pendiente' and x['por'] == 'Prueba' and x['t'] > 0, 'la tarea guarda responsable, quién la puso y cuándo (para avisar)')
@@ -86,7 +87,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(500)
     d = json.dumps(p.evaluate("window.__pdf.content"), ensure_ascii=False)
     if __import__('os').environ.get('PDF_OUT'): open(__import__('os').environ['PDF_OUT'], 'w').write(json.dumps(p.evaluate("({...window.__pdf,footer:null})"), ensure_ascii=False))
-    ver('ACTA DE REUNIÓN' in d and 'Asistentes (2)' in d and 'No asistieron: ' in d and 'Berto' in d and 'Votación: 7 a favor · 2 en contra · 0 abstenciones' in d and 'Pedir presupuesto del bombo' in d and 'BORRADOR' not in d, 'el PDF lleva asistentes, quién faltó, votación y plan de acción')
+    ver('ACTA DE REUNIÓN' in d and 'Asistentes (2)' in d and 'No asistieron: ' in d and 'Roberto Sirvent' in d and 'Pascual Sellés' in d and 'Votación: 7 a favor · 2 en contra · 0 abstenciones' in d and 'Pedir presupuesto del bombo' in d and 'BORRADOR' not in d, 'el PDF lleva asistentes, quién faltó, votación y plan de acción')
     p.click('#dlgReu [data-ruclose]')
     p.select_option('#rY', '2025'); ver(p.locator('#rList .rcard').count() == 1, 'filtro por año')
     p.select_option('#rY', ''); p.fill('#rq', 'bombo'); ver(p.locator('#rList .rcard').count() == 1, 'el buscador busca dentro de las actas')
