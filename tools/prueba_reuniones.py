@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     seed = json.loads(json.dumps(SEED)); seed['reuniones'][0]['acciones'].append({'id': 'x3', 'texto': 'De otro', 'resp': 'Ana', 'estado': 'Pendiente'})
     b, p, errores = abrir(pw, ['inventario'], seed)
     ver(not p.is_visible('#rNew'), 'no puede crear actas')
-    ver(p.is_enabled('#rTareas [data-rtest="r25|x1"]') and not p.is_enabled('#rTareas [data-rtest="r25|x3"]'), 'puede cambiar el estado de sus tareas, no el de las de otros')
+    ver(p.is_enabled('#rTareas [data-rtest="r25|x1"]') and p.is_enabled('#rTareas [data-rtest="r25|x3"]'), 'puede cambiar el estado de cualquier tarea')
     p.click('#rTareas [data-rtest="r25|x1"]'); p.wait_for_timeout(300)
     ver(p.evaluate("window.__DB.reuniones[0].data.acciones.find(x=>x.id==='x1').estado") == 'En marcha', 'y se guarda')
     p.click('#rList [data-ropen="r25"]'); p.wait_for_selector('#dlgReu[open]')

@@ -55,7 +55,7 @@ def abrir(pw, zonas, seed=SEED):
     return b, p, errores
 
 with sync_playwright() as pw:
-    b, p, errores = abrir(pw, ['cuadrantes'])
+    b, p, errores = abrir(pw, ['inventario'])  # las tareas las maneja todo el equipo, también quien solo lleva Inventario
     rs = lambda: p.evaluate("window.__DB.reuniones.map(r=>({id:r.id,...r.data}))")
     ver(p.inner_text('nav a[href="#calendario"]') == 'Inicio', 'la primera pestaña se llama «Inicio»')
     ver(p.locator('#cal .day').count() >= 28, 'y debajo sigue el calendario del mes')
