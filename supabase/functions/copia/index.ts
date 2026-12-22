@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
       hAct.push([r.fecha || '', r.hora || '', r.tipo || '', r.lugar || '', r.estado || 'Borrador', (r.asistentesNom || (r.asistentes || []).map(quien)).join(', '), (r.miembros ? r.miembros.filter((n) => !(r.asistentesNom || []).includes(n)) : activos.filter((m) => !as.has(m.id)).map((m) => m.nombre)).join(', '), r.invitados || '', r.proxima?.fecha ? r.proxima.fecha + (r.proxima.hora ? ' ' + r.proxima.hora : '') : '']);
       (r.puntos || []).forEach((p, i) => hPun.push([r.fecha || '', i + 1, p.titulo || '', p.notas || '', p.acuerdo || '', p.voto ? num(p.voto.si) : '', p.voto ? num(p.voto.no) : '', p.voto ? num(p.voto.abs) : '']));
     }
-    for (const r of reuniones) for (const x of r.acciones || []) hTar.push([x.texto || '', x.resp || '', x.fecha || '', x.estado || 'Pendiente', r.id === 'tareas' ? 'Tarea suelta' : 'Reunión del ' + (r.fecha || ''), x.por || '']);
+    for (const r of reuniones) for (const x of r.acciones || []) hTar.push([x.texto || '', x.resp || '', x.fecha || '', x.estado || 'Pendiente', r.id === 'tareas' ? 'Tarea suelta' : 'Reunión del ' + (r.fecha || '') + ((r.puntos || []).find((p) => p.id && p.id === x.pid)?.titulo ? ' · ' + r.puntos.find((p) => p.id === x.pid).titulo : ''), x.por || '']);
     hTar.splice(1, hTar.length - 1, ...hTar.slice(1).sort((a, b) => (a[3] === 'Hecho') - (b[3] === 'Hecho') || String(a[2] || '9999').localeCompare(String(b[2] || '9999'))));
 
     // ---- Archivos: documentos de cada acto, firmas y tickets (con enlace temporal de 1 hora)
