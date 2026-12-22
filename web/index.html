@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-glass">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-campanita">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -262,13 +262,19 @@ dialog::backdrop{background:rgba(20,6,8,.35);-webkit-backdrop-filter:blur(6px);b
 @media(max-width:600px){.top{position:relative;padding-left:14px;padding-right:14px}.brand{gap:8px}.brand h1{font-size:17px;gap:10px}.brand h1 img{width:40px;height:40px}.who{font-size:13px;gap:6px}
  nav#nav a{padding:7px 14px!important;font-size:15px!important}nav{margin-top:2px;padding:8px 0 10px}}
 @media(min-width:601px){nav a{padding:8px 18px}}
+/* campanita minimalista: un trazo fino y un globo rojo con el número */
+.bell{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;justify-content:center;border-radius:999px;font-size:0}
+.bell.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.bell #bellN{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 11px/19px var(--fb);text-align:center;box-shadow:0 0 0 2px rgba(74,21,24,.9),0 2px 6px rgba(0,0,0,.35)}
+.bell #bellN:empty{display:none}
+@media(prefers-reduced-motion:no-preference){.bell.on .bico{animation:tilin 1.2s ease-in-out 1}@keyframes tilin{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}}.bico{transform-origin:50% 15%}}
 /* si el móvil no sabe hacer cristal, se queda opaco y legible */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--card:light-dark(#fff,#221819);--card2:light-dark(#fff,#2a1f20)}dialog{background:light-dark(#fcf8f7,#1e1415)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
 <header class="top">
- <div class="brand"><h1><img src="logo.png" alt="" width="54" height="54">PUMA'S <b>BAND</b></h1><div class="who"><button type="button" class="bell" id="bell" hidden aria-label="Novedades"><span aria-hidden="true">🔔</span><span id="bellN"></span></button><span id="whoName"></span><span class="role" id="role">Cargando…</span><button type="button" class="role" id="salir" hidden style="cursor:pointer">Salir</button></div></div>
+ <div class="brand"><h1><img src="logo.png" alt="" width="54" height="54">PUMA'S <b>BAND</b></h1><div class="who"><button type="button" class="bell" id="bell" hidden aria-label="Novedades"><svg class="bico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.2 1.4 5.9 2.2 6.7.3.3.1.8-.3.8H4.1c-.4 0-.6-.5-.3-.8C4.6 15.4 6 13.7 6 9.5Z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/></svg><span id="bellN"></span></button><span id="whoName"></span><span class="role" id="role">Cargando…</span><button type="button" class="role" id="salir" hidden style="cursor:pointer">Salir</button></div></div>
  <nav id="nav" hidden><a href="#calendario">Inicio</a><a href="#cuadrantes">Cuadrantes</a><a href="#presupuestos">Presupuestos</a><a href="#tesoreria">Tesorería</a><a href="#inventario">Inventario</a><a href="#reuniones">Reuniones</a></nav>
 </header>
 <main>
