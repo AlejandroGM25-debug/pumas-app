@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-tareas-punto">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-permisos-reu">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -1067,7 +1067,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dnew],[dat
 /* ---------- REUNIONES: actas (decidido por Alejandro el 22/12/2026: las edita toda la directiva) ---------- */
 let reuOk=null,ru=null,ruArm=null,ruDel=false;
 const R_TIPOS=['Ordinaria','Extraordinaria','Fin de año','Directiva'],A_EST=['Pendiente','En marcha','Hecho'],A_CLS={Pendiente:'st-Pendiente','En marcha':'st-Confirmado',Hecho:'st-Cobrado'};
-const puedeReu=()=>!sinRed&&(Z.cua||Z.tes||Z.inv||Z.san||Z.adm);
+// Actas y tareas: las editan quienes llevan Cuadrantes, Contabilidad o Sanciones (y el admin). Quien solo lleva Inventario las ve,
+// y de sus propias tareas puede cambiar el estado (decidido por Alejandro el 22/12/2026).
+const puedeReu=()=>!sinRed&&(Z.cua||Z.tes||Z.san||Z.adm);
+const puedeTarea=x=>puedeReu()||(!sinRed&&mismaPersona(x?.resp,yoN()));
 const fLargaR=f=>{if(!f)return 'Sin fecha';const d=pd(f);return `${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`};
 const mismaPersona=(a,b)=>!!String(a||'').trim()&&normTxt(a)===normTxt(b);
 // Quién puede asistir a las reuniones (decidido por Alejandro el 22/12/2026). Si alguno no está en la lista de músicos, se guarda por su nombre («n:Nombre»).
@@ -1079,7 +1082,7 @@ function tareasPend(){const L=[];for(const r of S.reuniones)for(const x of r.acc
 function rReu(){const L=$('#rList');if(!L)return;$('#rNew').hidden=!puedeReu()||reuOk===false;
  if(reuOk===false){$('#rTareas').innerHTML='';L.innerHTML=`<div class="card"><p style="margin:0"><b>Falta un paso de instalación.</b> ${Z.adm?'Ejecuta en Supabase el archivo «10-reuniones.sql» (SQL Editor → Run) y recarga la página.':'Avisa a Alejandro Gandía para que lo active.'}</p></div>`;return}
  const tp=tareasPend(),pe=puedeReu();
- $('#rTareas').innerHTML=tp.length?`<div class="card" style="margin-bottom:16px"><h3>Tareas pendientes de las reuniones · ${tp.length}</h3><p class="small muted" style="margin:2px 0 6px">Del plan de acción de cada acta.${pe?' Toca el estado para cambiarlo.':''}</p>${tp.map(({r,x})=>`<div class="rtar"><button type="button" class="badge ${A_CLS[x.estado||'Pendiente']}" data-rtest="${esc(r.id)}|${esc(x.id)}"${pe?'':' disabled'}>${esc(x.estado||'Pendiente')}</button><span class="t"><b>${esc(x.texto)}</b><br><span class="small muted">${x.resp?esc(x.resp):'Sin responsable'}${x.fecha?` · <span class="${x.fecha<TODAY?'warn':''}">antes del ${esc(fdmy(x.fecha))}</span>`:''} ${esSuelta(r)?'':` · <button type="button" class="lnk" data-ropen="${esc(r.id)}">reunión del ${esc(fdmy(r.fecha))}</button>`}</span></span></div>`).join('')}</div>`:'';
+ $('#rTareas').innerHTML=tp.length?`<div class="card" style="margin-bottom:16px"><h3>Tareas pendientes de las reuniones · ${tp.length}</h3><p class="small muted" style="margin:2px 0 6px">Del plan de acción de cada acta.${pe?' Toca el estado para cambiarlo.':''}</p>${tp.map(({r,x})=>`<div class="rtar"><button type="button" class="badge ${A_CLS[x.estado||'Pendiente']}" data-rtest="${esc(r.id)}|${esc(x.id)}"${puedeTarea(x)?'':' disabled'}>${esc(x.estado||'Pendiente')}</button><span class="t"><b>${esc(x.texto)}</b><br><span class="small muted">${x.resp?esc(x.resp):'Sin responsable'}${x.fecha?` · <span class="${x.fecha<TODAY?'warn':''}">antes del ${esc(fdmy(x.fecha))}</span>`:''} ${esSuelta(r)?'':` · <button type="button" class="lnk" data-ropen="${esc(r.id)}">reunión del ${esc(fdmy(r.fecha))}</button>`}</span></span></div>`).join('')}</div>`:'';
  if(!actas().length){L.innerHTML=`<div class="card"><p style="margin:0">Todavía no hay actas. ${pe?'Pulsa «+ Nueva reunión» para hacer la primera.':''}</p></div>`;return}
  const yv=yrSel('#rY',actas().map(r=>yr(r.fecha||TODAY))),q=normTxt($('#rq').value||'');
  const xs=actas().filter(r=>(!yv||yr(r.fecha||TODAY)===yv)&&(!q||normTxt([r.tipo,r.lugar,r.invitados,...(r.puntos||[]).flatMap(p=>[p.titulo,p.notas,p.acuerdo]),...(r.acciones||[]).flatMap(x=>[x.texto,x.resp])].join(' ')).includes(q))).sort((a,b)=>String(b.fecha||'').localeCompare(a.fecha||'')||String(b.hora||'').localeCompare(a.hora||''));
@@ -1142,7 +1145,7 @@ async function pdfReu(btn){const rr=ruLimpio();const w=window.open('','_blank');
  finally{btn.disabled=false;btn.textContent=txt}}
 async function borrarReu(btn){if(!ruDel){ruDel=true;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(ruDel){ruDel=false;if(btn.isConnected)btn.textContent='Borrar'}},4000);return}
  ruDel=false;btn.disabled=true;try{await db.collection('reuniones').doc(ru.id).delete();$('#dlgReu').close();ru=null;render();note('Acta borrada.')}catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
-async function cambiarTarea(btn){if(!puedeReu())return;const [rid,xid]=btn.dataset.rtest.split('|'),r=S.reuniones.find(x=>x.id===rid);if(!r)return;
+async function cambiarTarea(btn){const [rid,xid]=btn.dataset.rtest.split('|'),r=S.reuniones.find(x=>x.id===rid);if(!r||!puedeTarea((r.acciones||[]).find(y=>y.id===xid)))return;
  const {id,...rec}=clonar(r),x=(rec.acciones||[]).find(y=>y.id===xid);if(!x)return;x.estado=A_EST[(A_EST.indexOf(x.estado||'Pendiente')+1)%A_EST.length];rec.upd=Date.now();rec.updPor=yoN();btn.disabled=true;
  try{await db.collection('reuniones').doc(id).set(rec)}catch(e){btn.disabled=false;note('No se pudo guardar ('+(e?.message||'error')+').')}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.rf;if(!k||!ru||!$('#dlgReu').contains(e.target))return;ruSet(k,e.target.value)});
@@ -1175,7 +1178,7 @@ const TAREAS_ID='tareas',esSuelta=r=>r?.id===TAREAS_ID;
 let tsEd=null,tsDel=false;
 const faltaEnActo=a=>{if(!esActuacion(a))return [];const f=[];if(!(a.musicos||[]).length)f.push('músicos');if(!a.uniforme)f.push('uniforme');if(!(a.coches||[]).some(c=>c.cmid||c.conductor))f.push('coches');return f};
 function filaTarea({r,x},conResp){const pe=puedeReu(),vence=x.fecha&&x.fecha<TODAY;
- return `<div class="rtar"><button type="button" class="badge ${A_CLS[x.estado||'Pendiente']}" data-rtest="${esc(r.id)}|${esc(x.id)}"${pe?'':' disabled'} title="Cambiar estado">${esc(x.estado||'Pendiente')}</button><span class="t">${esSuelta(r)&&pe?`<button type="button" class="lnk tsed" data-tsedit="${esc(x.id)}"><b>${esc(x.texto)}</b></button>`:`<b>${esc(x.texto)}</b>`}<br><span class="small muted">${conResp?(x.resp?esc(x.resp)+' · ':'<span class="warn">sin responsable</span> · '):''}${x.fecha?`<span class="${vence?'warn':''}">${vence?'¡se pasó! ':''}antes del ${esc(fdmy(x.fecha))}</span>`:'sin fecha'}${esSuelta(r)?'':` · <button type="button" class="lnk" data-ropen="${esc(r.id)}">reunión del ${esc(fdmy(r.fecha))}</button>`}</span></span></div>`}
+ return `<div class="rtar"><button type="button" class="badge ${A_CLS[x.estado||'Pendiente']}" data-rtest="${esc(r.id)}|${esc(x.id)}"${puedeTarea(x)?'':' disabled'} title="Cambiar estado">${esc(x.estado||'Pendiente')}</button><span class="t">${esSuelta(r)&&pe?`<button type="button" class="lnk tsed" data-tsedit="${esc(x.id)}"><b>${esc(x.texto)}</b></button>`:`<b>${esc(x.texto)}</b>`}<br><span class="small muted">${conResp?(x.resp?esc(x.resp)+' · ':'<span class="warn">sin responsable</span> · '):''}${x.fecha?`<span class="${vence?'warn':''}">${vence?'¡se pasó! ':''}antes del ${esc(fdmy(x.fecha))}</span>`:'sin fecha'}${esSuelta(r)?'':` · <button type="button" class="lnk" data-ropen="${esc(r.id)}">reunión del ${esc(fdmy(r.fecha))}</button>`}</span></span></div>`}
 function rInicio(){const box=$('#inicio');if(!box)return;const yo=yoN(),pe=puedeReu();
  const tp=tareasPend(),mias=tp.filter(({x})=>mismaPersona(x.resp,yo)),otras=tp.filter(({x})=>!mismaPersona(x.resp,yo));
  const porPersona={};for(const t of otras)(porPersona[t.x.resp||'Sin responsable']??=[]).push(t);

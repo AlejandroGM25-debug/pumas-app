@@ -45,7 +45,7 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 - Se dejó Netlify porque en su plan gratis cada publicación cuesta 15 de los 300 créditos del mes, y al gastarlos pausa la web.
 
 ## Reuniones (desde el 22 de diciembre de 2026)
-- **Dónde y quién:** pestaña «Reuniones», con las actas ordenadas por fecha, filtro por año y buscador. Las crea y edita toda la directiva, es decir, cualquiera que entra en la app (decidido por Alejandro).
+- **Dónde y quién:** pestaña «Reuniones», con las actas ordenadas por fecha, filtro por año y buscador. Las crean y editan quienes llevan Cuadrantes, Contabilidad o Sanciones, además del admin. Quien solo lleva Inventario (Pablo García y Alejandro Maestre) las ve todas y solo puede cambiar el estado de sus propias tareas (decidido por Alejandro el 22/12/2026).
 - **Datos:** tabla `reuniones` (`supabase/10-reuniones.sql`).
 - **Contenido del acta:**
   - Fecha, hora, tipo y lugar.

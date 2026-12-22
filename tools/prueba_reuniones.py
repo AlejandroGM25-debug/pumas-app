@@ -42,11 +42,11 @@ def abrir(pw, zonas, seed=SEED):
     return b, p, errores
 
 with sync_playwright() as pw:
-    b, p, errores = abrir(pw, ['inventario'])
+    b, p, errores = abrir(pw, ['cuadrantes'])
     rs = lambda: p.evaluate("window.__DB.reuniones.map(r=>({id:r.id,...r.data}))")
     print('Lista y tareas pendientes')
     ver(p.locator('nav a[href="#reuniones"]').count() == 1, 'hay una pestaña «Reuniones» en el menú')
-    ver(p.is_visible('#rNew'), 'cualquiera de la directiva (aquí, Inventario) puede crear actas')
+    ver(p.is_visible('#rNew'), 'quien lleva Cuadrantes puede crear actas')
     t = p.inner_text('#rTareas')
     ver('Registrarnos en el Ayto. de Novelda' in t and 'Hecha' not in t, 'arriba salen las tareas sin terminar de todas las actas')
     p.click('#rTareas [data-rtest="r25|x1"]'); p.wait_for_timeout(300)
@@ -105,5 +105,16 @@ with sync_playwright() as pw:
     ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
     b.close()
 
+    print('Solo Inventario (Pablo y Alejandro Maestre)')
+    seed = json.loads(json.dumps(SEED)); seed['reuniones'][0]['acciones'].append({'id': 'x3', 'texto': 'De otro', 'resp': 'Ana', 'estado': 'Pendiente'})
+    b, p, errores = abrir(pw, ['inventario'], seed)
+    ver(not p.is_visible('#rNew'), 'no puede crear actas')
+    ver(p.is_enabled('#rTareas [data-rtest="r25|x1"]') and not p.is_enabled('#rTareas [data-rtest="r25|x3"]'), 'puede cambiar el estado de sus tareas, no el de las de otros')
+    p.click('#rTareas [data-rtest="r25|x1"]'); p.wait_for_timeout(300)
+    ver(p.evaluate("window.__DB.reuniones[0].data.acciones.find(x=>x.id==='x1').estado") == 'En marcha', 'y se guarda')
+    p.click('#rList [data-ropen="r25"]'); p.wait_for_selector('#dlgReu[open]')
+    ver(p.locator('#dlgReu [data-rsave]').count() == 0 and p.is_disabled('#dlgReu [data-rf="fecha"]'), 'el acta la ve, pero sin poder cambiarla')
+    ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
+    b.close()
 srv.shutdown()
 print('TODO OK' if not fallos else f'{len(fallos)} FALLO(S)'); sys.exit(1 if fallos else 0)
