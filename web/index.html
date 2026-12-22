@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-reuniones">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-22-inicio">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -100,7 +100,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin:-6px 0 4px;position:sticky;top:76px;background:var(--card);z-index:1}
 .tab{flex:none;min-height:44px;padding:0 14px;border:0;background:none;font:700 16px var(--fb);color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
-.tab[aria-selected=true]{color:var(--ink);border-color:var(--gold)}.tc{color:var(--red);margin-left:2px}.rcard{grid-template-columns:62px minmax(0,1fr)}.rtar{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.rtar .badge{border:0;cursor:pointer;font:inherit;font-size:13px;flex:none}.rtar .t{flex:1;min-width:0}.rsec{border-top:1px solid var(--line);padding:12px 0}.rsec:first-child{border-top:0;padding-top:0}.rsec h3{margin:0 0 6px}.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.rgrid label,.rlbl,.racc label,.rvoto label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.rlbl{margin-top:6px}.rchips{display:flex;flex-wrap:wrap;gap:6px}.rchip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg);font:inherit;font-size:14px;cursor:pointer;min-height:36px}.rchip.on{background:var(--oksoft);border-color:var(--ok);color:var(--ok);font-weight:700}.rpunto{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.rph{display:flex;gap:8px;align-items:center}.rph .rtit{flex:1;font-weight:700}.rnum{font-size:18px;min-width:20px}.rbtns{display:flex;gap:2px}.rvoto{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}.rvoto input{width:80px}.racc{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 140px 120px 32px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}@media(max-width:700px){.racc{grid-template-columns:1fr 1fr}.racc .rtit{grid-column:1/-1}}.sbck{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.sbck input{width:20px;height:20px;flex:none}.sbck .t{flex:1;min-width:0}.sbbil{font-size:14px;color:var(--ink)}.sbbil b{font-weight:700}.sbmus td{vertical-align:top}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--gold)}.tc{color:var(--red);margin-left:2px}.inigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:22px}.inigrid .card{margin:0}.inipa{grid-template-columns:minmax(0,1fr) auto!important;align-items:center}.tsed{text-align:left;color:inherit;text-decoration:none}.rcard{grid-template-columns:62px minmax(0,1fr)}.rtar{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.rtar .badge{border:0;cursor:pointer;font:inherit;font-size:13px;flex:none}.rtar .t{flex:1;min-width:0}.rsec{border-top:1px solid var(--line);padding:12px 0}.rsec:first-child{border-top:0;padding-top:0}.rsec h3{margin:0 0 6px}.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.rgrid label,.rlbl,.racc label,.rvoto label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.rlbl{margin-top:6px}.rchips{display:flex;flex-wrap:wrap;gap:6px}.rchip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg);font:inherit;font-size:14px;cursor:pointer;min-height:36px}.rchip.on{background:var(--oksoft);border-color:var(--ok);color:var(--ok);font-weight:700}.rpunto{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.rph{display:flex;gap:8px;align-items:center}.rph .rtit{flex:1;font-weight:700}.rnum{font-size:18px;min-width:20px}.rbtns{display:flex;gap:2px}.rvoto{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}.rvoto input{width:80px}.racc{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 140px 120px 32px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}@media(max-width:700px){.racc{grid-template-columns:1fr 1fr}.racc .rtit{grid-column:1/-1}}.sbck{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.sbck input{width:20px;height:20px;flex:none}.sbck .t{flex:1;min-width:0}.sbbil{font-size:14px;color:var(--ink)}.sbbil b{font-weight:700}.sbmus td{vertical-align:top}
 .tabp{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}.tabp[hidden]{display:none}.tabp .full,.tabp h3{grid-column:1/-1}
 .money{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--wine);color:#fff;border-radius:12px;padding:12px}
 .mb{display:flex;flex-direction:column;gap:2px}.mb span{font-size:13px;color:#ecd3d3}.mb b{font:400 17px/1.3 var(--fd);white-space:nowrap}.mb.tot b{color:var(--gold)}
@@ -198,7 +198,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
 </head><body>
 <header class="top">
  <div class="brand"><h1><img src="logo.png" alt="" width="54" height="54">PUMA'S <b>BAND</b></h1><div class="who"><button type="button" class="bell" id="bell" hidden aria-label="Novedades"><span aria-hidden="true">🔔</span><span id="bellN"></span></button><span id="whoName"></span><span class="role" id="role">Cargando…</span><button type="button" class="role" id="salir" hidden style="cursor:pointer">Salir</button></div></div>
- <nav id="nav" hidden><a href="#calendario">Calendario</a><a href="#cuadrantes">Cuadrantes</a><a href="#presupuestos">Presupuestos</a><a href="#tesoreria">Tesorería</a><a href="#inventario">Inventario</a><a href="#reuniones">Reuniones</a></nav>
+ <nav id="nav" hidden><a href="#calendario">Inicio</a><a href="#cuadrantes">Cuadrantes</a><a href="#presupuestos">Presupuestos</a><a href="#tesoreria">Tesorería</a><a href="#inventario">Inventario</a><a href="#reuniones">Reuniones</a></nav>
 </header>
 <main>
  <div class="note" id="note"></div>
@@ -216,6 +216,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
   </div>
  </section>
  <section id="v-calendario" hidden>
+  <div id="inicio"></div>
   <div class="bar"><h2 id="calTitle">Calendario</h2>
    <button class="btn ghost" id="prev" aria-label="Mes anterior">‹</button><button class="btn" id="hoy">Hoy</button><button class="btn ghost" id="next" aria-label="Mes siguiente">›</button>
    <button class="btn ed" id="gcalBtn" hidden>Traer de Google Calendar</button><button class="btn pri ed" data-new="actos">+ Acto</button></div>
@@ -305,6 +306,7 @@ nav#nav[hidden]{display:none!important}.fb input:disabled,.fb select:disabled,.f
  </section>
 </main>
 <dialog id="dlgNov" aria-labelledby="novT"><div class="dh"><h3 id="novT">Novedades</h3><button type="button" class="x" data-novclose aria-label="Cerrar">×</button></div><div style="padding:14px 20px" id="novB"></div><div class="pushbox" id="pushBox"></div><div class="df"><button type="button" class="btn pri" data-novclose>Entendido</button></div></dialog>
+<dialog id="dlgTarea" aria-labelledby="tsT"><div class="dh"><h3 id="tsT"></h3><button type="button" class="x" data-tsclose aria-label="Cerrar">×</button></div><div class="fb" id="tsB"></div><div class="df" id="tsF"></div></dialog>
 <dialog id="dlgReu" aria-labelledby="ruT"><div class="dh"><h3 id="ruT"></h3><button type="button" class="x" data-ruclose aria-label="Cerrar">×</button></div><div class="fb" id="ruB"></div><div class="df" id="ruF"></div></dialog>
 <dialog id="dlgFac" aria-labelledby="fcT"><div class="dh"><h3 id="fcT"></h3><button type="button" class="x" data-fcclose aria-label="Cerrar">×</button></div><div class="fb" id="fcB"></div><div class="df" id="fcF"></div></dialog>
 <dialog id="dlgAcep" aria-labelledby="acT"><div class="dh"><h3 id="acT">Presupuesto aceptado</h3></div><div class="fb" id="acB"></div><div class="df"><button type="button" class="btn ghost" data-acno>Cancelar</button><button type="button" class="btn pri" data-acok>Aceptar y crear</button></div></dialog>
@@ -354,7 +356,7 @@ let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const VIEWS=['calendario','cuadrantes','presupuestos','documentos','plantilla','tesoreria','inventario','reuniones'];
 const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'calendario';
 function route(){if(!sesion)return;const v=view();for(const x of VIEWS)$('#v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='plantilla'?'cuadrantes':v==='documentos'?'presupuestos':v));const cur=document.querySelector('nav#nav a[aria-current]');if(cur&&innerWidth<=600)cur.scrollIntoView({block:'nearest',inline:'nearest'});render()}
-function render(){if(!sesion)return;updBell();const vv=view();setEd(vv==='tesoreria'?Z.tes:vv==='inventario'?Z.inv:vv==='reuniones'?puedeReu():Z.cua);fillYears();({calendario:()=>{rCal();gInfo()},cuadrantes:rCua,presupuestos:rPpto,documentos:rDocsTodos,plantilla:rPl,tesoreria:rTes,inventario:rInv,reuniones:rReu})[view()]()}
+function render(){if(!sesion)return;updBell();const vv=view();setEd(vv==='tesoreria'?Z.tes:vv==='inventario'?Z.inv:vv==='reuniones'?puedeReu():Z.cua);fillYears();({calendario:()=>{rInicio();rCal();gInfo()},cuadrantes:rCua,presupuestos:rPpto,documentos:rDocsTodos,plantilla:rPl,tesoreria:rTes,inventario:rInv,reuniones:rReu})[view()]()}
 
 function fillYears(){const ys=new Set([yr(TODAY)]);for(const a of S.actos)if(a.fecha)ys.add(yr(a.fecha));for(const m of S.movs)if(m.fecha)ys.add(yr(m.fecha));
  const opts=[...ys].sort().reverse();for(const id of ['#tYear','#plYear']){const s=$(id),v=s.value||yr(TODAY);s.innerHTML=opts.map(y=>`<option${y===v?' selected':''}>${esc(y)}</option>`).join('')}}
@@ -982,14 +984,15 @@ const puedeReu=()=>!sinRed&&(Z.cua||Z.tes||Z.inv||Z.san||Z.adm);
 const fLargaR=f=>{if(!f)return 'Sin fecha';const d=pd(f);return `${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`};
 const mismaPersona=(a,b)=>!!String(a||'').trim()&&normTxt(a)===normTxt(b);
 const musActivos=()=>[...S.musicos].filter(m=>m.activo!=='Baja').sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'));
+const actas=()=>S.reuniones.filter(r=>!esSuelta(r));
 function tareasPend(){const L=[];for(const r of S.reuniones)for(const x of r.acciones||[])if(x.estado!=='Hecho'&&String(x.texto||'').trim())L.push({r,x});return L.sort((p,q)=>String(p.x.fecha||'9999').localeCompare(q.x.fecha||'9999')||String(p.r.fecha||'').localeCompare(q.r.fecha||''))}
 function rReu(){const L=$('#rList');if(!L)return;$('#rNew').hidden=!puedeReu()||reuOk===false;
  if(reuOk===false){$('#rTareas').innerHTML='';L.innerHTML=`<div class="card"><p style="margin:0"><b>Falta un paso de instalación.</b> ${Z.adm?'Ejecuta en Supabase el archivo «10-reuniones.sql» (SQL Editor → Run) y recarga la página.':'Avisa a Alejandro Gandía para que lo active.'}</p></div>`;return}
  const tp=tareasPend(),pe=puedeReu();
- $('#rTareas').innerHTML=tp.length?`<div class="card" style="margin-bottom:16px"><h3>Tareas pendientes de las reuniones · ${tp.length}</h3><p class="small muted" style="margin:2px 0 6px">Del plan de acción de cada acta.${pe?' Toca el estado para cambiarlo.':''}</p>${tp.map(({r,x})=>`<div class="rtar"><button type="button" class="badge ${A_CLS[x.estado||'Pendiente']}" data-rtest="${esc(r.id)}|${esc(x.id)}"${pe?'':' disabled'}>${esc(x.estado||'Pendiente')}</button><span class="t"><b>${esc(x.texto)}</b><br><span class="small muted">${x.resp?esc(x.resp):'Sin responsable'}${x.fecha?` · <span class="${x.fecha<TODAY?'warn':''}">antes del ${esc(fdmy(x.fecha))}</span>`:''} · <button type="button" class="lnk" data-ropen="${esc(r.id)}">reunión del ${esc(fdmy(r.fecha))}</button></span></span></div>`).join('')}</div>`:'';
- if(!S.reuniones.length){L.innerHTML=`<div class="card"><p style="margin:0">Todavía no hay actas. ${pe?'Pulsa «+ Nueva reunión» para hacer la primera.':''}</p></div>`;return}
- const yv=yrSel('#rY',S.reuniones.map(r=>yr(r.fecha||TODAY))),q=normTxt($('#rq').value||'');
- const xs=S.reuniones.filter(r=>(!yv||yr(r.fecha||TODAY)===yv)&&(!q||normTxt([r.tipo,r.lugar,r.invitados,...(r.puntos||[]).flatMap(p=>[p.titulo,p.notas,p.acuerdo]),...(r.acciones||[]).flatMap(x=>[x.texto,x.resp])].join(' ')).includes(q))).sort((a,b)=>String(b.fecha||'').localeCompare(a.fecha||'')||String(b.hora||'').localeCompare(a.hora||''));
+ $('#rTareas').innerHTML=tp.length?`<div class="card" style="margin-bottom:16px"><h3>Tareas pendientes de las reuniones · ${tp.length}</h3><p class="small muted" style="margin:2px 0 6px">Del plan de acción de cada acta.${pe?' Toca el estado para cambiarlo.':''}</p>${tp.map(({r,x})=>`<div class="rtar"><button type="button" class="badge ${A_CLS[x.estado||'Pendiente']}" data-rtest="${esc(r.id)}|${esc(x.id)}"${pe?'':' disabled'}>${esc(x.estado||'Pendiente')}</button><span class="t"><b>${esc(x.texto)}</b><br><span class="small muted">${x.resp?esc(x.resp):'Sin responsable'}${x.fecha?` · <span class="${x.fecha<TODAY?'warn':''}">antes del ${esc(fdmy(x.fecha))}</span>`:''} ${esSuelta(r)?'':` · <button type="button" class="lnk" data-ropen="${esc(r.id)}">reunión del ${esc(fdmy(r.fecha))}</button>`}</span></span></div>`).join('')}</div>`:'';
+ if(!actas().length){L.innerHTML=`<div class="card"><p style="margin:0">Todavía no hay actas. ${pe?'Pulsa «+ Nueva reunión» para hacer la primera.':''}</p></div>`;return}
+ const yv=yrSel('#rY',actas().map(r=>yr(r.fecha||TODAY))),q=normTxt($('#rq').value||'');
+ const xs=actas().filter(r=>(!yv||yr(r.fecha||TODAY)===yv)&&(!q||normTxt([r.tipo,r.lugar,r.invitados,...(r.puntos||[]).flatMap(p=>[p.titulo,p.notas,p.acuerdo]),...(r.acciones||[]).flatMap(x=>[x.texto,x.resp])].join(' ')).includes(q))).sort((a,b)=>String(b.fecha||'').localeCompare(a.fecha||'')||String(b.hora||'').localeCompare(a.hora||''));
  if(!xs.length){L.innerHTML='<div class="card"><p class="muted" style="margin:0">No hay actas con ese filtro.</p></div>';return}
  L.innerHTML=xs.map(r=>{const d=pd(r.fecha||TODAY),pa=(r.acciones||[]).filter(x=>x.estado!=='Hecho'&&String(x.texto||'').trim()).length,pu=(r.puntos||[]).filter(p=>String(p.titulo||'').trim());
   return `<button type="button" class="pa rcard" data-ropen="${esc(r.id)}"><span class="d">${d.getDate()}<small>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</small></span><span><span class="t">Reunión ${esc((r.tipo||'Ordinaria').toLowerCase())}</span> <span class="badge ${r.estado==='Cerrada'?'st-Cobrado':'st-Pendiente'}">${r.estado==='Cerrada'?'Acta cerrada':'Borrador'}</span><br><span class="small muted">${esc(fLargaR(r.fecha))}${r.hora?' · '+esc(r.hora):''}${r.lugar?' · '+esc(r.lugar):''}</span><br><span class="small">${(r.asistentes||[]).length} asistentes · ${pu.length} punto${pu.length===1?'':'s'}${pa?` · <b class="warn">${pa} tarea${pa===1?'':'s'} pendiente${pa===1?'':'s'}</b>`:''}</span>${pu.length?`<br><span class="small muted">${pu.slice(0,3).map(p=>esc(p.titulo)).join(' · ')}${pu.length>3?' · …':''}</span>`:''}</span></button>`}).join('')}
@@ -1047,8 +1050,8 @@ async function cambiarTarea(btn){if(!puedeReu())return;const [rid,xid]=btn.datas
  try{await db.collection('reuniones').doc(id).set(rec)}catch(e){btn.disabled=false;note('No se pudo guardar ('+(e?.message||'error')+').')}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.rf;if(!k||!ru||!$('#dlgReu').contains(e.target))return;ruSet(k,e.target.value)});
 document.addEventListener('change',e=>{const k=e.target.dataset?.rf;if(!k||!ru||!$('#dlgReu').contains(e.target))return;ruSet(k,e.target.value)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-ropen],[data-rtest],#rNew');if(!t||!$('#v-reuniones')?.contains(t))return;
- if(t.id==='rNew'){abrirReu(null);return}if(t.dataset.rtest){cambiarTarea(t);return}abrirReu(t.dataset.ropen)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ropen],[data-rtest],#rNew');if(!t||!($('#v-reuniones')?.contains(t)||$('#inicio')?.contains(t)))return;
+ if(t.id==='rNew'){abrirReu(null);return}if(t.dataset.rtest){cambiarTarea(t);return}if($('#inicio').contains(t))location.hash='#reuniones';abrirReu(t.dataset.ropen)});
 document.addEventListener('click',e=>{const t=e.target.closest('#dlgReu [data-rasis],#dlgReu [data-rasall],#dlgReu [data-rasnone],#dlgReu [data-rcasa],#dlgReu [data-rpadd],#dlgReu [data-rpdel],#dlgReu [data-rpmov],#dlgReu [data-rvoto],#dlgReu [data-rxadd],#dlgReu [data-rxdel],#dlgReu [data-rsave],#dlgReu [data-rcerrar],#dlgReu [data-rdel],#dlgReu [data-rwa],#dlgReu [data-rpdf],#dlgReu [data-rclose],#dlgReu [data-ruclose]');if(!t||!ru)return;const d=t.dataset;
  if(d.ruclose!==undefined||d.rclose!==undefined){$('#dlgReu').close();return}
  if(d.rwa!==undefined){const txt=ruTxtOrden(ruLimpio());navigator.clipboard.writeText(txt).then(()=>{t.textContent='¡Copiado!';setTimeout(()=>{if(t.isConnected)t.textContent='Copiar orden del día'},2500)}).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='width:100%;min-height:160px;margin-top:8px';$('#ruB').appendChild(ta);ta.focus();ta.select()});return}
@@ -1068,6 +1071,48 @@ document.addEventListener('click',e=>{const t=e.target.closest('#dlgReu [data-ra
  if(d.rcerrar!==undefined){guardarReu(t,{estado:ru.estado==='Cerrada'?'Borrador':'Cerrada'});return}
  if(d.rsave!==undefined){guardarReu(t)}});
 $('#rq').oninput=rReu;$('#rY').onchange=rReu;$('#dlgReu').addEventListener('close',()=>{ru=null;render()});
+
+/* ---------- INICIO: resumen arriba del calendario (decidido por Alejandro el 22/12/2026) ---------- */
+// Las tareas sueltas (creadas con «+ Tarea», sin reunión) viven en reuniones/tareas: así la función «avisos» avisa igual que con las de las actas.
+const TAREAS_ID='tareas',esSuelta=r=>r?.id===TAREAS_ID;
+let tsEd=null,tsDel=false;
+const faltaEnActo=a=>{if(!esActuacion(a))return [];const f=[];if(!(a.musicos||[]).length)f.push('músicos');if(!a.uniforme)f.push('uniforme');if(!(a.coches||[]).some(c=>c.cmid||c.conductor))f.push('coches');return f};
+function filaTarea({r,x},conResp){const pe=puedeReu(),vence=x.fecha&&x.fecha<TODAY;
+ return `<div class="rtar"><button type="button" class="badge ${A_CLS[x.estado||'Pendiente']}" data-rtest="${esc(r.id)}|${esc(x.id)}"${pe?'':' disabled'} title="Cambiar estado">${esc(x.estado||'Pendiente')}</button><span class="t">${esSuelta(r)&&pe?`<button type="button" class="lnk tsed" data-tsedit="${esc(x.id)}"><b>${esc(x.texto)}</b></button>`:`<b>${esc(x.texto)}</b>`}<br><span class="small muted">${conResp?(x.resp?esc(x.resp)+' · ':'<span class="warn">sin responsable</span> · '):''}${x.fecha?`<span class="${vence?'warn':''}">${vence?'¡se pasó! ':''}antes del ${esc(fdmy(x.fecha))}</span>`:'sin fecha'}${esSuelta(r)?'':` · <button type="button" class="lnk" data-ropen="${esc(r.id)}">reunión del ${esc(fdmy(r.fecha))}</button>`}</span></span></div>`}
+function rInicio(){const box=$('#inicio');if(!box)return;const yo=yoN(),pe=puedeReu();
+ const tp=tareasPend(),mias=tp.filter(({x})=>mismaPersona(x.resp,yo)),otras=tp.filter(({x})=>!mismaPersona(x.resp,yo));
+ const porPersona={};for(const t of otras)(porPersona[t.x.resp||'Sin responsable']??=[]).push(t);
+ // sobres y cobros (solo actuaciones ya pasadas)
+ let sN=0,sHecho=0,sTot=0;for(const a of S.actos){if(!esActuacion(a)||a.estado==='Cancelado'||a.fecha>TODAY)continue;for(const mid of a.musicos||[]){const e=estDe(a,mid);if(e==='Pagado')continue;sN++;if(e==='Sobre hecho')sHecho++;sTot+=Math.max(0,sbNeto(a,mid))}}
+ const pc=S.actos.filter(a=>esActuacion(a)&&a.estado!=='Cancelado'&&a.estado!=='Cobrado'&&a.fecha<=TODAY&&num(a.importe)>0),pcTot=pc.reduce((t,a)=>t+num(a.importe),0);
+ const esp=S.presupuestos.filter(r=>r.estado==='Enviado').map(r=>({r,env:[...(r.hist||[])].reverse().find(x=>x.est==='Enviado')})).filter(({env})=>env&&diasDesde(env.fecha)>=7).sort((p,q)=>p.env.fecha-q.env.fecha);
+ const prox=S.actos.filter(a=>a.fecha>=TODAY&&a.fecha<=iso(new Date(Date.now()+10*864e5))&&a.estado!=='Cancelado'&&faltaEnActo(a).length);
+ let h=`<div class="inigrid">`;
+ h+=`<div class="card"><div class="bar2"><h3>Mis tareas${mias.length?' · '+mias.length:''}</h3>${pe&&reuOk!==false?'<button type="button" class="btn" data-tsnew>+ Tarea</button>':''}</div>${mias.length?mias.map(t=>filaTarea(t,false)).join(''):`<p class="muted small" style="margin:6px 0 0">${yo?'No tienes tareas pendientes. 👍':'—'}</p>`}</div>`;
+ h+=`<div class="card"><h3>Dinero</h3>
+  <button type="button" class="pa inipa" data-ir="tesoreria" data-irseg="sob"><span><span class="t">Sobres por entregar</span><br><span class="small muted">${sN?`${sN} sobre${sN===1?'':'s'}${sHecho?` · ${sHecho} ya preparado${sHecho===1?'':'s'}`:''}`:'Todos entregados'}</span></span><b class="num">${eur(sTot)}</b></button>
+  <button type="button" class="pa inipa" data-ir="tesoreria" data-irseg="pend"><span><span class="t">Por cobrar</span><br><span class="small muted">${pc.length?`${pc.length} acto${pc.length===1?'':'s'} ya hecho${pc.length===1?'':'s'} sin cobrar`:'Todo cobrado'}</span></span><b class="num">${eur(pcTot)}</b></button></div>`;
+ if(esp.length)h+=`<div class="card"><h3>Presupuestos esperando respuesta · ${esp.length}</h3><p class="small muted" style="margin:2px 0 6px">Enviados hace una semana o más. Quizá toca llamar.</p>${esp.map(({r,env})=>`<button type="button" class="pa inipa" data-ir="presupuestos"><span><span class="t">${esc(r.titulo||'Sin nombre')}</span><br><span class="small muted">${esc([r.pueblo,r.cliente].filter(Boolean).join(' · '))}</span></span><b class="warn small">hace ${diasDesde(env.fecha)} días</b></button>`).join('')}</div>`;
+ if(prox.length)h+=`<div class="card"><h3>Actos próximos a los que les falta algo</h3>${prox.sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(a=>`<button type="button" class="pa inipa" data-open="actos:${esc(a.id)}"><span><span class="t">${esc(fdmy(a.fecha))} · ${esc(a.titulo||a.pueblo||'Acto')}</span><br><span class="small warn">Falta: ${faltaEnActo(a).join(', ')}</span></span></button>`).join('')}</div>`;
+ if(otras.length)h+=`<div class="card"><h3>Tareas del grupo · ${otras.length}</h3>${Object.entries(porPersona).sort((p,q)=>p[0].localeCompare(q[0],'es')).map(([n,ts])=>`<p class="small" style="margin:10px 0 0"><b>${esc(n)}</b></p>${ts.map(t=>filaTarea(t,false)).join('')}`).join('')}</div>`;
+ box.innerHTML=h+'</div>'}
+function abrirTarea(xid){if(!puedeReu())return;const r=S.reuniones.find(esSuelta),x=xid?(r?.acciones||[]).find(y=>y.id===xid):null;if(xid&&!x)return;
+ tsEd=x?{...x}:{id:newId(),texto:'',resp:yoN(),fecha:'',estado:'Pendiente'};tsEd._resp0=x?x.resp:'';tsDel=false;
+ $('#tsT').textContent=x?'Tarea':'Nueva tarea';
+ $('#tsB').innerHTML=`<label class="rlbl">Qué hay que hacer<input id="tsTxt" value="${esc(tsEd.texto)}" placeholder="Ej.: Llamar a la comparsa de Elda"></label><div class="rgrid" style="margin-top:6px"><label>Quién<input id="tsResp" value="${esc(tsEd.resp)}" list="dl-tsresp" placeholder="Nombre"></label><label>Para cuándo<input id="tsFecha" type="date" value="${esc(tsEd.fecha)}"></label>${x?`<label>Estado<select id="tsEst">${A_EST.map(e=>`<option${e===(x.estado||'Pendiente')?' selected':''}>${e}</option>`).join('')}</select></label>`:''}</div><datalist id="dl-tsresp">${[...new Set([...S.musicos.map(m=>m.nombre),...S.config.filter(c=>String(c.id).startsWith('push-')).map(c=>c.nombre)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><p class="small muted" style="margin:8px 0 0">Si se la pones a otro, le avisará la app.</p>`;
+ $('#tsF').innerHTML=`${x?'<button type="button" class="btn ghost" data-tsdel style="color:var(--red);margin-right:auto">Borrar</button>':''}<button type="button" class="btn ghost" data-tsclose>Cancelar</button><button type="button" class="btn pri" data-tssave>Guardar</button>`;
+ $('#dlgTarea').showModal();$('#tsTxt').focus()}
+async function guardarSueltas(fn,btn){const r=S.reuniones.find(esSuelta)||{id:TAREAS_ID,suelta:true,acciones:[]},{id,...rec}=clonar(r);rec.suelta=true;rec.acciones=fn(rec.acciones||[]);rec.upd=Date.now();rec.updPor=yoN();
+ btn.disabled=true;try{await db.collection('reuniones').doc(TAREAS_ID).set(rec);$('#dlgTarea').close();render();return true}catch(e){btn.disabled=false;note('No se pudo guardar ('+(e?.message||'error')+').');return false}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tsnew],[data-tsedit],[data-tssave],[data-tsdel],[data-tsclose],[data-ir]');if(!t)return;const d=t.dataset;
+ if(d.ir){location.hash='#'+d.ir;if(d.irseg)setTimeout(()=>document.querySelector(`[data-tseg="${d.irseg}"]`)?.click(),50);return}
+ if(d.tsnew!==undefined){abrirTarea(null);return}if(d.tsedit){abrirTarea(d.tsedit);return}
+ if(d.tsclose!==undefined){$('#dlgTarea').close();return}
+ if(d.tsdel!==undefined){if(!tsDel){tsDel=true;t.textContent='¿Seguro? Pulsa otra vez';return}guardarSueltas(L=>L.filter(x=>x.id!==tsEd.id),t);return}
+ if(d.tssave!==undefined){const texto=$('#tsTxt').value.trim();if(!texto){note('Escribe qué hay que hacer.');return}const resp=$('#tsResp').value.trim(),yo=yoN();
+  const x={id:tsEd.id,texto,resp,fecha:$('#tsFecha').value||'',estado:$('#tsEst')?.value||tsEd.estado||'Pendiente',t:tsEd.t||0,por:tsEd.por||''};
+  if(resp&&!mismaPersona(resp,tsEd._resp0||'')){x.t=Date.now();x.por=yo}
+  guardarSueltas(L=>L.some(y=>y.id===x.id)?L.map(y=>y.id===x.id?x:y):[...L,x],t)}});
 
 /* ---------- Tesorería › Sobres: cuánto va en cada sobre y en qué billetes ---------- */
 const BILLETES=[5000,2000,1000,500,200,100,50,20,10,5,2,1]; // en céntimos: billetes de 50, 20, 10 y 5; monedas de 2 €, 1 €, 50, 20, 10, 5, 2 y 1 céntimo
@@ -1738,7 +1783,7 @@ function novedades(){const v=S.config.find(x=>x.id===visId());if(!v||!loaded||si
  const ids=new Set(S.actos.map(a=>a.id));
  for(const [id,h] of Object.entries(snap)){if(ids.has(id))continue;const [f,,,tit,pue]=h.split('|');if(f>=TODAY)L.push({t:0,ic:'🗑️',txt:`Acto borrado: ${fdmy(f)} · ${tit||'Acto'}${pue?' · '+pue:''}`})}
  for(const r of S.presupuestos)for(const x of r.hist||[])if(x.fecha>t&&x.por!==yo)L.push({t:x.fecha,ic:'📄',txt:`Presupuesto «${r.titulo||'sin nombre'}»${r.pueblo?' ('+r.pueblo+')':''}: ${x.est==='Borrador'?'nuevo':(P_TXT[x.est]||x.est).toLowerCase()}`,por:x.por,ppto:r.id});
- for(const r of S.reuniones)for(const x of r.acciones||[])if(mismaPersona(x.resp,yo)&&(x.t||0)>t&&x.por!==yo&&x.estado!=='Hecho')L.push({t:x.t,ic:'📌',txt:`Tarea para ti: ${x.texto}${x.fecha?' (antes del '+fdmy(x.fecha)+')':''} · reunión del ${fdmy(r.fecha)}`,por:x.por,reu:r.id});
+ for(const r of S.reuniones)for(const x of r.acciones||[])if(mismaPersona(x.resp,yo)&&(x.t||0)>t&&x.por!==yo&&x.estado!=='Hecho')L.push({t:x.t,ic:'📌',txt:`Tarea para ti: ${x.texto}${x.fecha?' (antes del '+fdmy(x.fecha)+')':''}${esSuelta(r)?'':' · reunión del '+fdmy(r.fecha)}`,por:x.por,...(esSuelta(r)?{ini:1}:{reu:r.id})});
  return L.sort((a,b)=>b.t-a.t)}
 let novCreada=false,novVistas=null;
 function updBell(){const b=$('#bell');if(!b)return;b.hidden=!sesion||sinRed;if(b.hidden)return;
@@ -1747,9 +1792,10 @@ function updBell(){const b=$('#bell');if(!b)return;b.hidden=!sesion||sinRed;if(b
 async function marcarVisto(){await db.doc('config/'+visId()).set({t:Date.now(),a:foto(),nombre:yoN()})}
 function abrirNov(){const L=novedades();if(L.length||!novVistas)novVistas=L;
  $('#novB').innerHTML=(L.length?'':`<p class="muted" style="margin:0 0 10px">No hay nada nuevo desde la última vez que miraste.${novVistas.length?' Esto es lo que viste la última vez:':''}</p>`)+
-  (novVistas.length?`<div class="novl">${novVistas.map(x=>`<button type="button" class="pa nov${L.length?'':' vista'}" ${x.acto?`data-novacto="${esc(x.acto)}"`:x.ppto?`data-novppto="${esc(x.ppto)}"`:x.reu?`data-novreu="${esc(x.reu)}"`:'disabled'}><span class="novi" aria-hidden="true">${x.ic}</span><span><span class="t">${esc(x.txt)}</span><br><span class="small muted">${esc([x.por==='Google Calendar'?'Desde Google Calendar':x.por?'Por '+pila(x.por):'',haceTxt(x.t)].filter(Boolean).join(' · '))}</span></span></button>`).join('')}</div>`:'');
+  (novVistas.length?`<div class="novl">${novVistas.map(x=>`<button type="button" class="pa nov${L.length?'':' vista'}" ${x.acto?`data-novacto="${esc(x.acto)}"`:x.ppto?`data-novppto="${esc(x.ppto)}"`:x.reu?`data-novreu="${esc(x.reu)}"`:x.ini?'data-novini':'disabled'}><span class="novi" aria-hidden="true">${x.ic}</span><span><span class="t">${esc(x.txt)}</span><br><span class="small muted">${esc([x.por==='Google Calendar'?'Desde Google Calendar':x.por?'Por '+pila(x.por):'',haceTxt(x.t)].filter(Boolean).join(' · '))}</span></span></button>`).join('')}</div>`:'');
  $('#dlgNov').showModal();rPush();if(L.length)marcarVisto().then(updBell).catch(()=>note('No se pudieron marcar las novedades como vistas. Comprueba la conexión.'))}
-document.addEventListener('click',e=>{const t=e.target.closest('#bell,[data-novclose],[data-novacto],[data-novppto],[data-novreu]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('#bell,[data-novclose],[data-novacto],[data-novppto],[data-novreu],[data-novini]');if(!t)return;
+ if(t.dataset.novini!==undefined){$('#dlgNov').close();location.hash='#calendario';return}
  if(t.dataset.novreu){$('#dlgNov').close();location.hash='#reuniones';abrirReu(t.dataset.novreu);return}
  if(t.id==='bell'){abrirNov();return}
  $('#dlgNov').close();

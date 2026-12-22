@@ -15,6 +15,7 @@ Tras cada cambio, todas deben acabar en «TODO OK».
 | `prueba_devoluciones_sql.mjs` | Regla de la base de datos: solo «devoluciones» marca una compra como devuelta | `NODE_PATH=<carpeta con @electric-sql/pglite> node tools/prueba_devoluciones_sql.mjs` (`npm i @electric-sql/pglite@0.2`) |
 | `prueba_borrar_presupuestos.py` | Borrar presupuestos (también aceptados, con o sin su acto) y contratos | `python3 tools/prueba_borrar_presupuestos.py` |
 | `prueba_sobres.py` | Tesorería › Sobres: importe de cada sobre, varios actos y desglose en billetes | `python3 tools/prueba_sobres.py` |
+| `prueba_inicio.py` | Pestaña Inicio: mis tareas, tareas del grupo y sueltas, dinero, presupuestos esperando, actos con cosas por hacer | `python3 tools/prueba_inicio.py` |
 | `prueba_reuniones.py` | Pestaña Reuniones: actas, asistentes, votaciones, plan de acción, PDF, campanita | `python3 tools/prueba_reuniones.py` |
 | `prueba_avisos.py` | Campanita, número en el icono y activar avisos en el móvil | `python3 tools/prueba_avisos.py` |
 | `prueba_calendario.mjs` | Ida y vuelta con Google Calendar (script + función + sincronización) | `TZ=Europe/Madrid node tools/prueba_calendario.mjs` |
