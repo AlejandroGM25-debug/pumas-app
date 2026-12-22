@@ -1,6 +1,6 @@
 /* Puma's Band · guarda la app en el móvil para poder abrirla sin internet.
    Los datos NO pasan por aquí: la app guarda su propia copia. */
-const V='pumas-v4';
+const V='pumas-v5';
 const BASE=['/','/favicon.png','/logo.png','/logo-doc.jpg','/monument.woff2','/manifest.webmanifest','/apple-touch-icon.png','/icon-192.png','/fonts/atkinson-400-normal.woff2','/fonts/atkinson-700-normal.woff2','/fonts/atkinson-400-italic.woff2',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(BASE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
