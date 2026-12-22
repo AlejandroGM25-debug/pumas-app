@@ -26,13 +26,14 @@ ver(f1['Hora de quedada'] === '10:30' && f1['Especificaciones de la hora'] === '
 ver(f1['Más ubicaciones'] === 'Quedada: Casa de la Música https://maps/q' && /puntuales/.test(f1['Coches']), 'Actos: más ubicaciones y especificaciones de la hora del coche');
 const Mu = L['1 Actos y cuadrantes']['Músicos por acto'], ana = fila(Mu, Mu.findIndex((r) => r.includes('Ana')));
 ver(ana['Gasolina (€)'] === 10 && ana['Sobre (€)'] === 60, 'el sobre de quien conduce lleva su gasolina (50 + 10)');
-const sal = Object.fromEntries(L['2 Tesorería'].Saldos.slice(1));
+const sal = Object.fromEntries(L['2 Contabilidad'].Saldos.slice(1));
 ver(sal['Efectivo'] === 40 && sal['(en sobres hechos sin entregar)'] === 40, 'saldo como en la app: 100 − 60 del sobre pagado; el ensayo (no es actuación) no cuenta');
-ver(!L['2 Tesorería']['Pendiente de cobrar'].some((r) => r.includes('Ensayo')), 'lo que no es actuación no sale en «pendiente de cobrar»');
+ver(!L['2 Contabilidad']['Pendiente de cobrar'].some((r) => r.includes('Ensayo')), 'lo que no es actuación no sale en «pendiente de cobrar»');
 const R = L['5 Reuniones'];
 ver(R && R.Actas.length === 2 && fila(R.Actas, 1)['Asistentes'] === 'Ana, Berto' && fila(R.Actas, 1)['No asistieron'] === 'Carla', 'libro «5 Reuniones»: actas con quién vino y quién no (las tareas sueltas no son un acta)');
 ver(R['Puntos y acuerdos'][1].join('|') === '2026-12-20|1|Bombo||Se compra|7|1|0', 'puntos con su acuerdo y votación');
 ver(R.Tareas.length === 3 && R.Tareas[1][0] === 'Pedir presupuesto' && R.Tareas[2][4] === 'Tarea suelta', 'tareas de las actas y sueltas, primero las pendientes');
+ver(j.leeme.some((t) => t.startsWith('5 Reuniones')) && j.leeme.some((t) => t.startsWith('2 Contabilidad')), 'manda el texto del LÉEME con los nombres nuevos');
 DB.reuniones = undefined;
 const j2 = await (await handler({ headers: { get: () => 's' } })).json();
 ver(!j2.error && j2.libros['5 Reuniones'].Actas.length === 1, 'si la tabla de reuniones no existe, la copia sigue funcionando');

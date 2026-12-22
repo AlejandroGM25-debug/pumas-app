@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // ---- 2 · Tesorería
+    // ---- 2 · Contabilidad (antes Tesorería)
     const c = config.find((x) => x.id === 'saldos');
     const hSal = [['Cuenta', 'Saldo (€)']];
     if (c) {
@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
       for (const d of a.docs || []) if (d.path) pedir.push({ bucket: 'documentos', path: d.path, carpeta: 'Documentos de los actos/' + carpetaActo(a), nombre: limpio(d.nombre || d.path.split('/').pop()).replace(/(\.pdf)?$/i, '') + (/\.[a-z0-9]{2,4}$/i.test(d.path) ? d.path.slice(d.path.lastIndexOf('.')) : '.pdf'), version: d.fecha || '' });
       for (const [mid, f] of Object.entries(a.firmas || {})) if (f.path) pedir.push({ bucket: 'documentos', path: f.path, carpeta: 'Documentos de los actos/' + carpetaActo(a) + '/Firmas de los sobres', nombre: limpio(`Firma ${quien(mid)} - ${num(f.importe)} euros`) + '.png', version: f.fecha || '' });
     }
-    for (const m of movs) if (String(m.ticket || '').startsWith('tk/')) pedir.push({ bucket: 'tickets', path: m.ticket, carpeta: 'Tickets de Tesorería/' + (String(m.fecha || '').slice(0, 4) || 'Sin fecha'), nombre: limpio(`${m.fecha || ''} ${m.concepto || 'ticket'} ${num(m.importe)} euros`) + m.ticket.slice(m.ticket.lastIndexOf('.')), version: '' });
+    for (const m of movs) if (String(m.ticket || '').startsWith('tk/')) pedir.push({ bucket: 'tickets', path: m.ticket, carpeta: 'Tickets de Contabilidad/' + (String(m.fecha || '').slice(0, 4) || 'Sin fecha'), nombre: limpio(`${m.fecha || ''} ${m.concepto || 'ticket'} ${num(m.importe)} euros`) + m.ticket.slice(m.ticket.lastIndexOf('.')), version: '' });
     const archivos = [];
     for (const bucket of ['documentos', 'tickets']) {
       const lista = pedir.filter((p) => p.bucket === bucket); if (!lista.length) continue;
@@ -148,11 +148,21 @@ Deno.serve(async (req) => {
       generado: new Date().toISOString(),
       libros: {
         '1 Actos y cuadrantes': { 'Actos': hActos, 'Músicos por acto': hMus },
-        '2 Tesorería': { 'Saldos': hSal, 'Pendiente de cobrar': hCob, 'Pendiente de pagar': hPag, 'Movimientos': hMov, 'Entregas de sobres': hFir },
+        '2 Contabilidad': { 'Saldos': hSal, 'Pendiente de cobrar': hCob, 'Pendiente de pagar': hPag, 'Movimientos': hMov, 'Entregas de sobres': hFir },
         '3 Inventario': { 'Inventario': hInv },
         '4 Músicos': { 'Músicos': hMu },
         '5 Reuniones': { 'Actas': hAct, 'Puntos y acuerdos': hPun, 'Tareas': hTar },
       },
+      // texto del documento LÉEME del Drive (el script lo usa si viene; así no hay que tocar el script para cambiarlo)
+      leeme: [
+        '1 Actos y cuadrantes: todos los actos y, en la otra pestaña, los músicos de cada acto con lo que cobran y si están pagados.',
+        '2 Contabilidad: saldos, lo pendiente de cobrar y de pagar, los movimientos y las entregas de sobres.',
+        '3 Inventario: todo el material y su estado.',
+        '4 Músicos: la bolsa de músicos con sus teléfonos.',
+        '5 Reuniones: las actas (quién vino, los puntos, lo acordado y las votaciones) y todas las tareas.',
+        'Documentos de los actos: una carpeta por año y otra por acto, con presupuestos, contratos y firmas de los sobres.',
+        'Tickets de Contabilidad: las fotos de los tickets, por año.',
+      ],
       archivos,
     }), { headers: { 'Content-Type': 'application/json' } });
   } catch (e) {

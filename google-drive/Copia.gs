@@ -4,9 +4,9 @@
  * Este script vive en la cuenta de Google de pumasbandinfo. Cada hora pide a la app
  * (app.pumasband.com) todos sus datos y los copia en la carpeta
  * «PUMA'S BAND · Copia de la app» de Google Drive:
- *   - 1 Actos y cuadrantes, 2 Tesorería, 3 Inventario y 4 Músicos (hojas de cálculo)
+ *   - 1 Actos y cuadrantes, 2 Contabilidad, 3 Inventario, 4 Músicos y 5 Reuniones (hojas de cálculo)
  *   - Documentos de los actos (presupuestos, contratos y firmas de los sobres, por acto)
- *   - Tickets de Tesorería
+ *   - Tickets de Contabilidad
  *   - LÉEME (cuándo usar la copia y a qué hora se actualizó)
  *
  * La copia va en un solo sentido: de la app al Drive. Lo que se cambie en el Drive
@@ -71,7 +71,7 @@ function actualizarCopia() {
     copiados++;
   }
 
-  leeme_(raiz, props, datos.generado, pendientes ? 'Quedan ' + pendientes + ' archivos por copiar: se copiarán en la próxima hora.' : '');
+  leeme_(raiz, props, datos.generado, pendientes ? 'Quedan ' + pendientes + ' archivos por copiar: se copiarán en la próxima hora.' : '', datos.leeme);
   console.log('Copia hecha. Archivos nuevos: ' + copiados + (pendientes ? ' · pendientes: ' + pendientes : ''));
 }
 
@@ -131,7 +131,7 @@ function escribirLibro_(raiz, props, nombreLibro, hojas) {
   for (const sh of ss.getSheets()) if (nombres.indexOf(sh.getName()) < 0 && ss.getSheets().length > 1) ss.deleteSheet(sh);
 }
 
-function leeme_(raiz, props, generado, aviso) {
+function leeme_(raiz, props, generado, aviso, lista) {
   const id = archivoEnCarpeta_(raiz, props, 'LEEME', function () { return DocumentApp.create('LÉEME').getId(); });
   const doc = DocumentApp.openById(id), b = doc.getBody();
   const cuando = generado ? Utilities.formatDate(new Date(generado), 'Europe/Madrid', "EEEE d 'de' MMMM 'a las' HH:mm") : '';
@@ -142,14 +142,14 @@ function leeme_(raiz, props, generado, aviso) {
   b.appendParagraph('Qué es').setHeading(DocumentApp.ParagraphHeading.HEADING2);
   b.appendParagraph('Es una copia de todo lo que hay en app.pumasband.com. Se actualiza sola cada hora. Úsala solo si la app no funciona o no consigues entrar.');
   b.appendParagraph('Qué hay en cada sitio').setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  [
+  (lista && lista.length ? lista : [
     '1 Actos y cuadrantes: todos los actos y, en la otra pestaña, los músicos de cada acto con lo que cobran y si están pagados.',
-    '2 Tesorería: saldos, lo pendiente de cobrar y de pagar, los movimientos y las entregas de sobres.',
+    '2 Contabilidad: saldos, lo pendiente de cobrar y de pagar, los movimientos y las entregas de sobres.',
     '3 Inventario: todo el material y su estado.',
     '4 Músicos: la bolsa de músicos con sus teléfonos.',
     'Documentos de los actos: una carpeta por año y otra por acto, con presupuestos, contratos y firmas de los sobres.',
-    'Tickets de Tesorería: las fotos de los tickets, por año.',
-  ].forEach(function (t) { b.appendListItem(t).setGlyphType(DocumentApp.GlyphType.BULLET); });
+    'Tickets de Contabilidad: las fotos de los tickets, por año.',
+  ]).forEach(function (t) { b.appendListItem(t).setGlyphType(DocumentApp.GlyphType.BULLET); });
   b.appendParagraph('Importante').setHeading(DocumentApp.ParagraphHeading.HEADING2);
   b.appendParagraph('No cambies nada aquí: la copia se sobrescribe cada hora y lo que cambies se pierde. Si hay que apuntar algo mientras la app no funciona, apúntalo aparte (en papel o en WhatsApp) y pásalo a la app cuando vuelva.');
   doc.saveAndClose();
