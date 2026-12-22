@@ -19,6 +19,7 @@ Tras cada cambio, todas deben acabar en «TODO OK».
 | `prueba_reuniones.py` | Pestaña Reuniones: actas, asistentes, votaciones, plan de acción, PDF, campanita | `python3 tools/prueba_reuniones.py` |
 | `prueba_avisos.py` | Campanita, número en el icono y activar avisos en el móvil | `python3 tools/prueba_avisos.py` |
 | `prueba_calendario.mjs` | Ida y vuelta con Google Calendar (script + función + sincronización) | `TZ=Europe/Madrid node tools/prueba_calendario.mjs` |
+| `prueba_copia.mjs` | Función «copia» del Drive: hojas, sobres con gasolina, saldos como en la app y libro «5 Reuniones» | `node tools/prueba_copia.mjs` |
 | `prueba_push.mjs` | Función «avisos»: cifrado, firma, a quién avisar; `web/sw.js` | `NODE_PATH=<carpeta con http_ece> node tools/prueba_push.mjs` (`npm i http_ece@1.2.0` en esa carpeta) |
 
 Las `.py` necesitan Playwright (`pip install playwright`) y Chrome en `/usr/bin/google-chrome`.

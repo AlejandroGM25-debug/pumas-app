@@ -29,11 +29,19 @@ Deno.serve(async (req) => {
     if (!sec || req.headers.get('x-copia') !== sec) return new Response(JSON.stringify({ error: 'no autorizado' }), { status: 401 });
     const db = createClient(Deno.env.get('SUPABASE_URL'), claveSecreta(), { auth: { persistSession: false } });
     const [actos, musicos, movs, inv, config] = await Promise.all(['actos', 'musicos', 'movs', 'inv', 'config'].map((t) => todo(db, t)));
+    const reuniones = await todo(db, 'reuniones').catch(() => []);
 
     const M = Object.fromEntries(musicos.map((m) => [m.id, m.nombre || m.id]));
     const I = Object.fromEntries(inv.map((i) => [i.id, i.nombre || i.id]));
     const quien = (x) => M[x] || x || '';
     const multaDe = (aid, mid) => movs.filter((m) => m.tipo === 'Multa' && num(m.importe) > 0 && m.acto === aid && m.musico === mid).reduce((s, m) => s + num(m.importe), 0);
+    // igual que en la app: la gasolina de quien conduce va en su sobre; los tipos que «no son actuación» no cuentan en el dinero
+    const gasDeA = (a, mid) => (a.coches || []).reduce((s, c) => s + (c.cmid === mid ? num(c.importe) : 0), 0);
+    const gasRestoA = (a) => Math.max(0, num(a.gasolina) - (a.musicos || []).reduce((s, m) => s + gasDeA(a, m), 0));
+    const sobreDe = (a, mid) => num(a.pagos?.[mid]) - multaDe(a.id, mid) + gasDeA(a, mid);
+    const normTxt = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const tipos = config.find((x) => x.id === 'tipos')?.lista || [];
+    const esActuacion = (a) => !tipos.some((t) => t.actuacion === false && normTxt(t.nombre) === normTxt(a?.tipo));
     const estDe = (a, mid) => a.estPago?.[mid] || (a.pagadoMus === 'Sí' ? 'Pagado' : 'No pagado');
     // cobro repartido entre cuentas (a.cobros); si no cuadra con el contrato, todo en «Cobrado en»
     const repCobro = (a) => { const t = num(a.importe), c = a.cobros; if (c && typeof c === 'object') { const e = Object.entries(c).filter(([k, v]) => CUENTAS.includes(k) && num(v) > 0); if (e.length > 1 && Math.abs(e.reduce((s, [, v]) => s + num(v), 0) - t) < 0.005) return Object.fromEntries(e.map(([k, v]) => [k, num(v)])); } return CUENTAS.includes(a.cobro) ? { [a.cobro]: t } : {}; };
@@ -43,15 +51,18 @@ Deno.serve(async (req) => {
     const carpetaActo = (a) => `${String(a.fecha || '').slice(0, 4) || 'Sin fecha'}/${limpio(`${a.fecha || ''} ${a.pueblo || ''} - ${a.titulo || 'Acto'}`)}`;
 
     // ---- 1 · Actos y cuadrantes
-    const hActos = [['Fecha', 'Hora', 'Llegada', 'Acto', 'Pueblo', 'Lugar / punto de encuentro', 'Tipo', 'Estado', 'Cobrado en', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
-    const hMus = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Instrumento', 'Cobra (€)', 'Multa (€)', 'Sobre (€)', 'Estado del pago', 'Firma']];
+    const UBIC = [['quedada', 'Quedada'], ['aparcamiento', 'Aparcamiento'], ['comienzo', 'Comienzo']];
+    const hActos = [['Fecha', 'Hora del acto', 'Especificaciones de la hora', 'Hora de quedada', 'Acto', 'Pueblo', 'Lugar del acto', 'Mapa', 'Más ubicaciones', 'Tipo', 'Estado', 'Cobrado en', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
+    const hMus = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Instrumento', 'Cobra (€)', 'Multa (€)', 'Gasolina (€)', 'Sobre (€)', 'Estado del pago', 'Firma']];
     for (const a of ord) {
-      const coches = (a.coches || []).filter((c) => c.cmid || c.conductor || c.salida || c.lleva || (c.pax || []).length).map((c) => `${c.cmid ? quien(c.cmid) : quien(c.conductor) || '?'}${c.salida ? ' (sale de ' + c.salida + (c.hora ? ' a las ' + c.hora : '') + ')' : ''}${(c.pax || []).filter((m) => !(c.sube?.[m] > 0)).length ? ': ' + c.pax.filter((m) => !(c.sube?.[m] > 0)).map(quien).join(', ') : ''}${(c.paradas || []).map((x, j) => { const ps = (c.pax || []).filter((m) => c.sube?.[m] === j + 1).map(quien); return ` → parada en ${x.lugar || '?'}${x.hora ? ' a las ' + x.hora : ''}${ps.length ? ': ' + ps.join(', ') : ''}`; }).join('')}${c.lleva ? ' lleva a ' + c.lleva : ''}`).join(' | ') + ((a.yaAlli || []).length ? `${(a.coches || []).length ? ' | ' : ''}Ya en ${a.pueblo || 'el pueblo'}: ${a.yaAlli.map(quien).join(', ')}` : '');
+      const coches = (a.coches || []).filter((c) => c.cmid || c.conductor || c.salida || c.lleva || (c.pax || []).length).map((c) => `${c.cmid ? quien(c.cmid) : quien(c.conductor) || '?'}${c.salida ? ' (sale de ' + c.salida + (c.hora ? ' a las ' + c.hora : '') + (c.horaNota ? ', ' + c.horaNota : '') + ')' : ''}${(c.pax || []).filter((m) => !(c.sube?.[m] > 0)).length ? ': ' + c.pax.filter((m) => !(c.sube?.[m] > 0)).map(quien).join(', ') : ''}${(c.paradas || []).map((x, j) => { const ps = (c.pax || []).filter((m) => c.sube?.[m] === j + 1).map(quien); return ` → parada en ${x.lugar || '?'}${x.hora ? ' a las ' + x.hora : ''}${ps.length ? ': ' + ps.join(', ') : ''}`; }).join('')}${c.lleva ? ' lleva a ' + c.lleva : ''}`).join(' | ') + ((a.yaAlli || []).length ? `${(a.coches || []).length ? ' | ' : ''}Ya en ${a.pueblo || 'el pueblo'}: ${a.yaAlli.map(quien).join(', ')}` : '');
       const mat = (a.material || []).map((m) => `${I[m.inv] || m.inv}${m.quien ? ' → ' + quien(m.quien) : ''}`).join(' | ');
-      hActos.push([a.fecha || '', a.hora || '', a.llegada || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.tipo || '', a.estado || '', a.estado === 'Cobrado' ? Object.entries(repCobro(a)).map(([k, v]) => Object.keys(repCobro(a)).length > 1 ? `${k} ${v} €` : k).join(' + ') : '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
+      const ub = UBIC.filter(([k]) => a.ubic?.[k]?.lugar || a.ubic?.[k]?.mapa).map(([k, t]) => `${t}: ${a.ubic[k].lugar || ''}${a.ubic[k].mapa ? ' ' + a.ubic[k].mapa : ''}`).join(' | ');
+      hActos.push([a.fecha || '', a.hora || '', a.horaNota || '', a.llegada || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.mapa || '', ub, a.tipo || '', a.estado || '', a.estado === 'Cobrado' ? Object.entries(repCobro(a)).map(([k, v]) => Object.keys(repCobro(a)).length > 1 ? `${k} ${v} €` : k).join(' + ') : '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
       for (const mid of a.musicos || []) {
         const cobra = num(a.pagos?.[mid]), mu = multaDe(a.id, mid), f = a.firmas?.[mid];
-        hMus.push([a.fecha || '', a.titulo || '', a.pueblo || '', quien(mid), a.inst?.[mid] || '', cobra, mu || '', cobra - mu, estDe(a, mid), f ? (f.sin ? 'Pagado sin firma' : 'Firmado') : '']);
+        const ga = gasDeA(a, mid);
+        hMus.push([a.fecha || '', a.titulo || '', a.pueblo || '', quien(mid), a.inst?.[mid] || '', cobra, mu || '', ga || '', cobra - mu + ga, estDe(a, mid), f ? (f.sin ? 'Pagado sin firma' : 'Firmado') : '']);
       }
     }
 
@@ -61,11 +72,11 @@ Deno.serve(async (req) => {
     if (c) {
       const F = c.fecha || '', b = {}; for (const k of CUENTAS) b[k] = num(c[k]); let sobres = 0;
       for (const a of actos) {
-        if (!a.fecha || a.fecha < F || a.estado === 'Cancelado') continue;
+        if (!a.fecha || a.fecha < F || a.estado === 'Cancelado' || !esActuacion(a)) continue;
         if (a.estado === 'Cobrado') for (const [k, v] of Object.entries(repCobro(a))) b[k] += v;
         if (a.estPago) {
-          for (const mid of a.musicos || []) { const neto = num(a.pagos?.[mid]) - multaDe(a.id, mid), e = a.estPago[mid]; if (e === 'Pagado') b.Efectivo -= neto; else if (e === 'Sobre hecho') sobres += neto; }
-          if ((a.musicos || []).length && (a.musicos || []).every((mid) => a.estPago[mid] === 'Pagado')) b.Efectivo -= num(a.gasolina);
+          for (const mid of a.musicos || []) { const neto = sobreDe(a, mid), e = a.estPago[mid]; if (e === 'Pagado') b.Efectivo -= neto; else if (e === 'Sobre hecho') sobres += neto; }
+          if ((a.musicos || []).length && (a.musicos || []).every((mid) => a.estPago[mid] === 'Pagado')) b.Efectivo -= gasRestoA(a);
         }
       }
       for (const m of movs) {
@@ -82,9 +93,9 @@ Deno.serve(async (req) => {
     const hCob = [['Fecha', 'Acto', 'Pueblo', 'Cliente', 'Importe (€)']];
     const hPag = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Sobre (€)', 'Estado']];
     for (const a of ord) {
-      if (!a.fecha || a.fecha > hoy || a.estado === 'Cancelado') continue;
+      if (!a.fecha || a.fecha > hoy || a.estado === 'Cancelado' || !esActuacion(a)) continue;
       if (a.estado !== 'Cobrado' && num(a.importe) > 0) hCob.push([a.fecha, a.titulo || '', a.pueblo || '', a.cliente || '', num(a.importe)]);
-      for (const mid of a.musicos || []) { const e = estDe(a, mid); if (e !== 'Pagado') hPag.push([a.fecha, a.titulo || '', a.pueblo || '', quien(mid), num(a.pagos?.[mid]) - multaDe(a.id, mid), e]); }
+      for (const mid of a.musicos || []) { const e = estDe(a, mid); if (e !== 'Pagado') hPag.push([a.fecha, a.titulo || '', a.pueblo || '', quien(mid), sobreDe(a, mid), e]); }
     }
     const hMov = [['Fecha', 'Tipo', 'Concepto', 'Proveedor / músico', 'Cuenta', 'Importe (€)', 'Categoría', 'Acto', 'Notas']];
     const AI = Object.fromEntries(actos.map((a) => [a.id, nombreActo(a)]));
@@ -103,6 +114,20 @@ Deno.serve(async (req) => {
     const hMu = [['Nombre', 'Instrumento', 'Teléfono', 'Estado', 'Actos este año', 'Notas']];
     const anio = hoy.slice(0, 4);
     for (const m of [...musicos].sort((a, b) => String(a.nombre || '').localeCompare(b.nombre || ''))) hMu.push([m.nombre || '', m.instrumento || '', m.telefono || '', m.activo || '', actos.filter((a) => String(a.fecha || '').startsWith(anio) && a.estado !== 'Cancelado' && (a.musicos || []).includes(m.id)).length, m.notas || '']);
+
+    // ---- 5 · Reuniones (actas y tareas)
+    const actas = reuniones.filter((r) => r.id !== 'tareas').sort((a, b) => String(b.fecha || '').localeCompare(a.fecha || ''));
+    const activos = musicos.filter((m) => m.activo !== 'Baja');
+    const hAct = [['Fecha', 'Hora', 'Tipo', 'Lugar', 'Estado', 'Asistentes', 'No asistieron', 'Invitados', 'Próxima reunión']];
+    const hPun = [['Fecha de la reunión', 'Nº', 'Punto', 'Lo que se habló', 'Lo que se decidió', 'A favor', 'En contra', 'Abstenciones']];
+    const hTar = [['Tarea', 'Responsable', 'Fecha límite', 'Estado', 'De dónde sale', 'Puesta por']];
+    for (const r of actas) {
+      const as = new Set(r.asistentes || []);
+      hAct.push([r.fecha || '', r.hora || '', r.tipo || '', r.lugar || '', r.estado || 'Borrador', (r.asistentes || []).map(quien).join(', '), activos.filter((m) => !as.has(m.id)).map((m) => m.nombre).join(', '), r.invitados || '', r.proxima?.fecha ? r.proxima.fecha + (r.proxima.hora ? ' ' + r.proxima.hora : '') : '']);
+      (r.puntos || []).forEach((p, i) => hPun.push([r.fecha || '', i + 1, p.titulo || '', p.notas || '', p.acuerdo || '', p.voto ? num(p.voto.si) : '', p.voto ? num(p.voto.no) : '', p.voto ? num(p.voto.abs) : '']));
+    }
+    for (const r of reuniones) for (const x of r.acciones || []) hTar.push([x.texto || '', x.resp || '', x.fecha || '', x.estado || 'Pendiente', r.id === 'tareas' ? 'Tarea suelta' : 'Reunión del ' + (r.fecha || ''), x.por || '']);
+    hTar.splice(1, hTar.length - 1, ...hTar.slice(1).sort((a, b) => (a[3] === 'Hecho') - (b[3] === 'Hecho') || String(a[2] || '9999').localeCompare(String(b[2] || '9999'))));
 
     // ---- Archivos: documentos de cada acto, firmas y tickets (con enlace temporal de 1 hora)
     const pedir = [];
@@ -126,6 +151,7 @@ Deno.serve(async (req) => {
         '2 Tesorería': { 'Saldos': hSal, 'Pendiente de cobrar': hCob, 'Pendiente de pagar': hPag, 'Movimientos': hMov, 'Entregas de sobres': hFir },
         '3 Inventario': { 'Inventario': hInv },
         '4 Músicos': { 'Músicos': hMu },
+        '5 Reuniones': { 'Actas': hAct, 'Puntos y acuerdos': hPun, 'Tareas': hTar },
       },
       archivos,
     }), { headers: { 'Content-Type': 'application/json' } });
