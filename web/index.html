@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-23-zona-repertorio">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-23-precio-por-acto">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -928,8 +928,8 @@ function rEditor(){const D=ed.datos,es=ed.tipo==='presupuesto',a=ed.pid?pptoPseu
    ${D.tipoCli==='persona'?'':`<label class="full">Entidad *<input data-k="entidad" list="ddClientes" value="${esc(D.entidad)}" placeholder="Asociación Cultural Comparsa…"><datalist id="ddClientes">${opts}</datalist></label>
    ${I('cif','C.I.F. de la entidad')}<label>Cargo del representante<input data-k="cargo" value="${esc(D.cargo)}" list="ddCargos"><datalist id="ddCargos"><option value="presidente"><option value="presidenta"><option value="alcalde"><option value="alcaldesa"><option value="concejal de fiestas"><option value="concejala de fiestas"></datalist></label>`}
    <label>Tratamiento<select data-k="trat">${['D.','Dña.'].map(o=>`<option${o===D.trat?' selected':''}>${o}</option>`).join('')}</select></label>${I('rep',D.tipoCli==='persona'?'Nombre y apellidos *':'Nombre del representante *')}${I('nif',D.tipoCli==='persona'?'N.I.F.':'N.I.F. del representante')}`}
- h+=`<div class="sub"><h3 style="margin:0">Actuaciones</h3><p class="small muted" style="margin:2px 0 0">Para poner algo en negrita, escríbelo entre dos asteriscos: **Batería**.</p></div>`;
- D.filas.forEach((f,i)=>{h+=`<div class="dfila full"><label>Fecha<input type="date" data-fi="${i}" data-fk="fecha" value="${esc(f.fecha)}"></label><label>Franja<select data-fi="${i}" data-fk="franja">${FRANJAS.map(o=>`<option value="${o}"${o===f.franja?' selected':''}>${o||'—'}</option>`).join('')}</select></label><label>Músicos<input data-fi="${i}" data-fk="musicos" inputmode="numeric" value="${esc(f.musicos)}"></label>
+ h+=`<div class="sub"><h3 style="margin:0">Actuaciones</h3><p class="small muted" style="margin:2px 0 0">Para poner algo en negrita, escríbelo entre dos asteriscos: **Batería** (también en «Músicos»).${D.filas.length>1&&ed.tipo==='presupuesto'?' Con varias actuaciones, pon el precio de cada una: saldrá en su columna y el total se suma solo.':''}</p></div>`;
+ D.filas.forEach((f,i)=>{h+=`<div class="dfila full"><label>Fecha<input type="date" data-fi="${i}" data-fk="fecha" value="${esc(f.fecha)}"></label><label>Franja<select data-fi="${i}" data-fk="franja">${FRANJAS.map(o=>`<option value="${o}"${o===f.franja?' selected':''}>${o||'—'}</option>`).join('')}</select></label><label>Músicos<input data-fi="${i}" data-fk="musicos" value="${esc(f.musicos)}" placeholder="12 · o «**36 músicos** + 2 tiradores»"></label>${D.filas.length>1&&ed.tipo==='presupuesto'?`<label>Precio de este acto (€)<input data-fi="${i}" data-fk="precio" type="number" step="0.01" inputmode="decimal" value="${esc(f.precio??'')}"></label>`:''}
   <label class="dfw">Evento/s<textarea data-fi="${i}" data-fk="evento" rows="3">${esc(f.evento)}</textarea></label><label class="dfw">Duración<textarea data-fi="${i}" data-fk="duracion" rows="2" placeholder="2h 30min aprox. (de 11:30h a 14:00h)">${esc(f.duracion)}</textarea></label>
   ${D.filas.length>1?`<button type="button" class="lnk" data-drowdel="${i}" style="color:var(--red)">Quitar esta actuación</button>`:''}</div>`});
  h+=`<div class="full dacts" style="margin-top:4px"><button type="button" class="btn" data-dadd>+ Añadir actuación</button>${cerca.length?`<select data-dcopy style="width:auto;max-width:100%"><option value="">Copiar otro acto de ${esc(a.pueblo||'este pueblo')}…</option>${cerca.map(x=>`<option value="${esc(x.id)}">${esc(actoLbl(x))}</option>`).join('')}</select>`:''}</div>`;
@@ -937,6 +937,7 @@ function rEditor(){const D=ed.datos,es=ed.tipo==='presupuesto',a=ed.pid?pptoPseu
  $('#ddB').innerHTML=h;
  $('#ddF').innerHTML=`<button type="button" class="btn ghost" data-dclose>Cancelar</button><button type="button" class="btn" data-dprev>Vista previa</button><button type="button" class="btn pri" data-dsave>${ed.docId?'Guardar cambios':ed.pid?'Guardar presupuesto':'Guardar en el acto'}</button>`}
 function faltaEnDoc(){const D=ed.datos;if(ed.pid&&!String(ed.rec.titulo||'').trim())return 'Pon el nombre del acto.';if(ed.pid&&!String(ed.rec.pueblo||'').trim())return 'Pon el pueblo.';if(!D.fecha)return 'Pon la fecha del documento.';if(!D.filas.length||D.filas.some(f=>!f.fecha))return 'Cada actuación necesita su fecha.';if(!(num(D.total)>0))return 'Pon el precio total.';
+ if(ed.tipo==='presupuesto'&&D.filas.length>1&&D.filas.some(f=>num(f.precio)>0)){if(D.filas.some(f=>!(num(f.precio)>0)))return 'Pon el precio de cada actuación (o déjalos todos vacíos).';const su=Math.round(D.filas.reduce((s,f)=>s+num(f.precio),0)*100)/100;if(Math.abs(su-num(D.total))>0.009)return `La suma de los precios por acto (${eurDoc(su)}) no coincide con el precio total (${eurDoc(D.total)}).`}
  if(ed.tipo==='contrato'){if(D.tipoCli!=='persona'&&!String(D.entidad||'').trim())return 'Pon el nombre de la entidad que contrata.';if(!String(D.rep||'').trim())return 'Pon el nombre del representante del cliente.';const g=agr();if(!g.cif||!g.presidente||!g.nifPresidente)return 'Faltan los datos de la agrupación (CIF y presidente).'}
  return ''}
 const nombreDoc=(tipo,anio,n,D,a)=>tipo==='presupuesto'
@@ -954,10 +955,14 @@ function rico(t){const s=String(t||''),out=[],re=/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
  while((m=re.exec(s))){if(m.index>i)out.push({text:s.slice(i,m.index)});const v=m[0];out.push(v.startsWith('**')?{text:v.slice(2,-2),bold:true}:{text:v.slice(1,-1),italics:true});i=m.index+v.length}
  if(i<s.length)out.push({text:s.slice(i)});return out.length?out:[{text:''}]}
 const caja=w=>({hLineWidth:()=>w,vLineWidth:()=>w,hLineColor:()=>'#000',vLineColor:()=>'#000'});
-function tablaFilas(filas,hMus,fechaNegrita){const H=t=>({text:t,bold:true,alignment:'center',fillColor:'#a4c2f4',margin:[2,6,2,6]}),C={alignment:'center',margin:[3,8,3,8]};
- const body=[[H('FECHA'),H('EVENTO/S'),H(hMus),H('DURACIÓN\nEVENTO/S')]];
- for(const f of filas)body.push([{...C,text:[{text:fLarga(f.fecha),bold:true},f.franja?{text:` (${f.franja})`,bold:!!fechaNegrita}:'']},{...C,text:rico(f.evento)},{...C,text:String(f.musicos||''),bold:true},{...C,text:rico(f.duracion)}]);
- return {table:{headerRows:1,dontBreakRows:true,widths:[82,'*',60,88],body},layout:caja(1)}}
+// conPrecio: columna «PRECIO (por acto)» en los presupuestos de varias actuaciones (pedido por Antonio el 23/12/2026)
+function tablaFilas(filas,hMus,fechaNegrita,conPrecio){const H=t=>({text:t,bold:true,alignment:'center',fillColor:'#a4c2f4',margin:[2,6,2,6]}),C={alignment:'center',margin:[3,8,3,8]};
+ const pr=!!conPrecio&&filas.length>1&&filas.some(f=>num(f.precio)>0);
+ const body=[[H('FECHA'),H('EVENTO/S'),H(hMus),H('DURACIÓN\nEVENTO/S'),...(pr?[H('PRECIO\n(por acto)')]:[])]];
+ // músicos: en negrita entera, salvo que se marque con **…** qué parte va en negrita
+ const mus=m=>{const t=String(m||'');return /\*/.test(t)?{text:rico(t)}:{text:t,bold:true}};
+ for(const f of filas)body.push([{...C,text:[{text:fLarga(f.fecha),bold:true},f.franja?{text:` (${f.franja})`,bold:!!fechaNegrita}:'']},{...C,text:rico(f.evento)},{...C,...mus(f.musicos)},{...C,text:rico(f.duracion)},...(pr?[{...C,text:num(f.precio)>0?eurDoc(f.precio):'',bold:true}]:[])]);
+ return {table:{headerRows:1,dontBreakRows:true,widths:pr?[74,'*',58,78,58]:[82,'*',60,88],body},layout:caja(1)}}
 function defPresupuesto(D,numero,logo,g){const em=g.email||'pumasbandinfo@gmail.com',tel=g.telefonos||'643 05 79 00 / 655 03 66 79',ig=g.instagram||'@pumasband',d0=pd(D.fecha);
  return {pageSize:'A4',pageMargins:[60,46,60,84],info:{title:'Presupuesto '+numero},defaultStyle:{fontSize:10.5,lineHeight:1.15},
   footer:()=>({stack:['AGRUPACIÓN MUSICAL “LA MONFORTINA” MONFORTE DEL CID (ALICANTE)',`TELF(S).: ${tel}`,`E-MAIL: ${em.toUpperCase()}`],alignment:'center',italics:true,fontSize:10,margin:[0,14,0,0]}),
@@ -970,7 +975,7 @@ function defPresupuesto(D,numero,logo,g){const em=g.email||'pumasbandinfo@gmail.
      {margin:[0,24,0,0],columns:[{width:'*',text:''},{width:155,table:{widths:['*'],body:[[{text:`PRESUPUESTO\nNº ${numero}`,bold:true,alignment:'center',fillColor:'#a2c4c9',fontSize:11,margin:[4,9,4,9]}]]},layout:caja(2)}]}]}]},
    {margin:[0,26,0,0],columns:[{width:205,table:{widths:['*'],body:[[{stack:[D.t1?{text:D.t1,bold:true,decoration:'underline'}:'',D.t2?{text:D.t2,bold:true,italics:true,decoration:'underline'}:'',D.t3?{text:D.t3,bold:true,italics:true}:''],alignment:'center',fillColor:'#ffe599',margin:[4,6,4,6]}]]},layout:caja(1.5)},{width:'*',text:''}]},
    {margin:[0,16,0,0],columns:[{width:190,table:{widths:['*'],body:[[{text:`En ${D.lugar||'Monforte del Cid'}, a ${DIAS_S[d0.getDay()]}\n${fLarga(D.fecha)}.`,margin:[4,3,4,3]}]]},layout:caja(1)},{width:'*',text:''}]},
-   {margin:[0,24,0,0],...tablaFilas(D.filas,'NÚMERO\nMÚSICOS',false)},
+   {margin:[0,24,0,0],...tablaFilas(D.filas,'NÚMERO\nMÚSICOS',false,true)},
    {margin:[0,26,0,0],columns:[{width:'*',text:''},{width:155,table:{widths:['*'],body:[[{text:'PRECIO TOTAL',bold:true,alignment:'center',fillColor:'#a4c2f4',margin:[4,5,4,5]}],[{text:eurDoc(D.total),bold:true,decoration:'underline',alignment:'center',margin:[4,5,4,5]}]]},layout:caja(1)}]},
    {text:[{text:'NOTA: ',bold:true},'Este presupuesto solamente tiene validez para los presentes actos y está sujeto a modificaciones.'],alignment:'center',fontSize:9,margin:[0,26,0,0]},
    {text:[{text:'Presupuesto exento de IVA',bold:true},'.'],alignment:'center',fontSize:9,margin:[0,20,0,0]},
@@ -1050,7 +1055,9 @@ async function selloDe(file){const img=await new Promise((res,rej)=>{const i=new
 /* ---- eventos del módulo ---- */
 document.addEventListener('input',e=>{if(!ed||!e.target.closest('#dlgDoc'))return;const t=e.target,d=t.dataset;
  if(d.k){ed.datos[d.k]=t.value;if(d.k==='entidad'&&ed.tipo==='contrato'){const c=clienteConocido(t.value);if(c){for(const k of ['cif','trat','rep','nif','cargo'])if(!ed.datos[k]||ed.datos[k]==='D.'||ed.datos[k]==='presidente')ed.datos[k]=c[k];rEditor();const el=$('#ddB [data-k=entidad]');el.focus();el.setSelectionRange(el.value.length,el.value.length)}}if(d.k==='fecha'&&!ed.docId)verNumero();if(d.k==='tipoCli')rEditor()}
- else if(d.fi!==undefined)ed.datos.filas[+d.fi][d.fk]=t.value});
+ else if(d.fi!==undefined){ed.datos.filas[+d.fi][d.fk]=t.value;
+  // con el precio de cada acto puesto en todas, el total es la suma
+  if(d.fk==='precio'){const F=ed.datos.filas;if(F.length>1&&F.every(f=>num(f.precio)>0)){const tot=Math.round(F.reduce((s,f)=>s+num(f.precio),0)*100)/100;ed.datos.total=tot;const el=$('#ddB [data-k=total]');if(el)el.value=tot}}}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.matches?.('[data-dup]')){adjuntar(t);return}
  if(t.matches?.('[data-dcopy]')&&ed){const x=S.actos.find(a=>a.id===t.value);if(x){ed.datos.filas.push(filaDe(x));if(ed.tipo&&num(x.importe))ed.datos.total=num(ed.datos.total)+num(x.importe);rEditor();if(!ed.docId)verNumero()}return}
@@ -1592,7 +1599,7 @@ let pAc=null;
 function abrirAceptar(pid){const r=S.presupuestos.find(x=>x.id===pid);if(!r)return;const D=pPpto(r)?.datos||{},fs=[...new Set((D.filas||[]).map(x=>x.fecha).filter(Boolean))].sort();
  if(!fs.length){note('El presupuesto no tiene ninguna fecha de actuación. Edítalo y ponla.');return}
  const tot=num(D.total),parte=Math.floor(tot/fs.length*100)/100;
- pAc={r,items:fs.map((f,i)=>{const fi=(D.filas||[]).find(x=>x.fecha===f)||{};const hm=String(fi.duracion||'').match(/(\d{1,2})[:.h](\d{2})/);return {fecha:f,titulo:fs.length>1?`${r.titulo} (${fdmy(f)})`:r.titulo,hora:hm?hm[1].padStart(2,'0')+':'+hm[2]:'',importe:i===fs.length-1?Math.round((tot-parte*(fs.length-1))*100)/100:parte}})};
+ pAc={r,items:fs.map((f,i)=>{const fi=(D.filas||[]).find(x=>x.fecha===f)||{};const hm=String(fi.duracion||'').match(/(\d{1,2})[:.h](\d{2})/);return {fecha:f,titulo:fs.length>1?`${r.titulo} (${fdmy(f)})`:r.titulo,hora:hm?hm[1].padStart(2,'0')+':'+hm[2]:'',importe:(D.filas||[]).length>1&&(D.filas||[]).every(x=>num(x.precio)>0)?Math.round((D.filas||[]).filter(x=>x.fecha===f).reduce((s,x)=>s+num(x.precio),0)*100)/100:i===fs.length-1?Math.round((tot-parte*(fs.length-1))*100)/100:parte}})};
  rAceptar();$('#dlgAcep').showModal()}
 function rAceptar(){const {r,items}=pAc;
  $('#acB').innerHTML=`<div class="full"><p style="margin:0 0 10px">Al aceptar, la app crea ${items.length>1?`<b>${items.length} actos confirmados</b>, uno por fecha`:'<b>el acto confirmado</b>'} en el calendario, con su presupuesto dentro. Revisa los datos:</p>
@@ -1648,7 +1655,7 @@ async function borrarDocLista(btn){const k=btn.dataset.dalldel;if(dlArm!==k){dlA
  catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
 /* ---- Cuadrantes › Presupuestos y contratos: todos los documentos, agrupados por pueblo para comparar ---- */
 const fdmy=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
-function filaTxt(f){return [f.evento,f.duracion,f.musicos?(/\D/.test(String(f.musicos))?f.musicos:f.musicos+' músicos'):'',f.franja].filter(Boolean).map(String).join(' · ')}
+function filaTxt(f){const m=String(f.musicos||'').replace(/\*/g,'');return [f.evento,f.duracion,m?(/\D/.test(m)?m:m+' músicos'):'',f.franja,num(f.precio)>0?eurDoc(f.precio):''].filter(Boolean).map(x=>String(x).replace(/\*/g,'')).join(' · ')}
 function rDocsTodos(){const L=$('#dList');if(!L)return;
  const q=($('#dq').value||'').trim().toLowerCase(),t=$('#dTipo').value,e=$('#dE').value,ySel=$('#dY');
  const todos=[];for(const a of S.actos)for(const d of a.docs||[])if(d.tipo==='presupuesto'||d.tipo==='contrato')todos.push({a,d});

@@ -1,0 +1,58 @@
+"""Prueba del presupuesto: negrita en «Músicos» y precio por acto con varias actuaciones (pedido por Antonio el 23/12/2026).
+Uso:  python3 tools/prueba_presupuesto_precios.py      (necesita playwright y Chrome; usa tools/mock-supabase.js, no toca datos reales)"""
+import json, re, sys, threading, functools, http.server, pathlib
+from playwright.sync_api import sync_playwright
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+WEB, MOCK = RAIZ / 'web', (RAIZ / 'tools' / 'mock-supabase.js').read_text(encoding='utf-8')
+SEED = {'musicos': [], 'config': [{'id': 'agrupacion', 'iban': 'X'}]}
+fallos = []
+def ver(cond, txt):
+    print(('  OK   ' if cond else '  FALLO ') + txt)
+    if not cond: fallos.append(txt)
+
+class Silencio(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silencio, directory=str(WEB)))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{srv.server_address[1]}/'
+
+def abrir(pw, zonas, seed=SEED):
+    b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = b.new_context(service_workers='block', viewport={'width': 1200, 'height': 900})
+    ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=URL[:-1])
+    ctx.add_init_script(f'window.__SEED={json.dumps(seed)};window.__ZONAS={json.dumps(zonas)};try{{localStorage.clear()}}catch(e){{}}')
+    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
+    ctx.route('**/supabase-js@*/**', lambda r: r.fulfill(body=MOCK, content_type='text/javascript'))
+    # generador de PDF simulado: guarda lo que se iba a imprimir
+    ctx.route('**/pdfmake@*/**', lambda r: r.fulfill(body="window.pdfMake={createPdf:d=>{window.__pdf=d;return {getBlob:cb=>cb(new Blob(['x']))}}};", content_type='text/javascript'))
+    p = ctx.new_page(); errores = []
+    p.on('pageerror', lambda e: errores.append(str(e)))
+    p.goto(URL + '#presupuestos'); p.wait_for_selector('#pNew:not([hidden])')
+    return b, p, errores
+
+with sync_playwright() as pw:
+    b, p, errores = abrir(pw, ['cuadrantes'])
+    p.click('#pNew'); p.wait_for_selector('#dlgDoc[open]')
+    p.fill('#ddB [data-pk="titulo"]', 'Hoguera Barrio Obrero'); p.fill('#ddB [data-pk="pueblo"]', 'Alicante')
+    p.fill('#ddB [data-k="t1"]', 'HOGUERA BARRIO OBRERO')
+    ver(p.locator('#ddB [data-fk="precio"]').count() == 0, 'con una sola actuación no hay precio por acto')
+    p.fill('#ddB [data-fi="0"][data-fk="fecha"]', '2027-06-20'); p.fill('#ddB [data-fi="0"][data-fk="musicos"]', '**36 músicos** + 2 tiradores'); p.fill('#ddB [data-fi="0"][data-fk="evento"]', 'Desfile')
+    p.click('#ddB [data-dadd]')
+    ver(p.locator('#ddB [data-fk="precio"]').count() == 2, 'con varias actuaciones, cada una tiene su precio')
+    p.fill('#ddB [data-fi="1"][data-fk="fecha"]', '2027-06-21'); p.fill('#ddB [data-fi="1"][data-fk="musicos"]', '12'); p.fill('#ddB [data-fi="1"][data-fk="evento"]', 'Charanga')
+    p.fill('#ddB [data-fi="0"][data-fk="precio"]', '1900'); p.fill('#ddB [data-fi="1"][data-fk="precio"]', '750')
+    ver(p.input_value('#ddB [data-k="total"]') == '2650', 'el total se suma solo (1900 + 750)')
+    p.fill('#ddB [data-k="total"]', '2000'); p.evaluate("document.querySelector('#ddB [data-k=total]').dispatchEvent(new Event('input',{bubbles:true}))")
+    p.click('#ddF [data-dprev]'); p.wait_for_timeout(300)
+    ver('no coincide con el precio total' in p.inner_text('#note'), 'si la suma no coincide con el total, avisa')
+    p.fill('#ddB [data-k="total"]', '2650'); p.evaluate("document.querySelector('#ddB [data-k=total]').dispatchEvent(new Event('input',{bubbles:true}))")
+    with p.expect_popup(): p.click('#ddF [data-dprev]')
+    p.wait_for_timeout(500)
+    t = p.evaluate("JSON.stringify(window.__pdf.content)")
+    ver('PRECIO\\n(por acto)' in t and '1900€' in t and '750€' in t, 'el PDF lleva la columna «PRECIO (por acto)» con cada precio')
+    ver('"text":"36 músicos","bold":true' in t and '**' not in t and '"text":" + 2 tiradores"' in t, 'en «Músicos» la negrita funciona y no salen los asteriscos')
+    ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
+    b.close()
+srv.shutdown()
+print('TODO OK' if not fallos else f'{len(fallos)} FALLO(S)'); sys.exit(1 if fallos else 0)
