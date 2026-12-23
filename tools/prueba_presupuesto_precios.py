@@ -5,7 +5,9 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 WEB, MOCK = RAIZ / 'web', (RAIZ / 'tools' / 'mock-supabase.js').read_text(encoding='utf-8')
-SEED = {'musicos': [], 'config': [{'id': 'agrupacion', 'iban': 'X'}]}
+SEED = {'musicos': [], 'config': [{'id': 'agrupacion', 'iban': 'X'}],
+        'presupuestos': [{'id': 'pv', 'titulo': 'Desfile', 'pueblo': 'Elda', 'estado': 'Enviado', 'creado': '2026-12-01', 'hist': [], 'actos': [], 'total': 900,
+                          'docs': [{'id': 'dv', 'tipo': 'presupuesto', 'num': '120/2026', 'n': 120, 'anio': 2026, 'nombre': '2026.PPTO.120_PUMAS BAND - DESFILE.pdf', 'path': 'presupuestos/pv/ppto-2026-120.pdf', 'fecha': '2026-12-01', 'datos': {}}]}]}
 fallos = []
 def ver(cond, txt):
     print(('  OK   ' if cond else '  FALLO ') + txt)
@@ -55,15 +57,22 @@ with sync_playwright() as pw:
     print('Nombre del archivo')
     p.fill('#ddB [data-pk="titulo"]', 'Desfile'); p.fill('#ddB [data-pk="pueblo"]', 'Elda')
     p.click('#ddF [data-dsave]'); p.wait_for_selector('#dlgDoc', state='hidden'); p.wait_for_timeout(300)
-    doc = p.evaluate("window.__DB.presupuestos[0].data.docs[0]")
+    doc = p.evaluate("window.__DB.presupuestos.find(r=>r.id!=='pv').data.docs[0]")
     ver(doc['nombre'] == 'PPTO-1-2026-DESFILE ELDA.pdf', 'se guarda como «PPTO-1-2026-DESFILE ELDA.pdf» (número, año, acto y municipio): ' + doc['nombre'])
     ver(doc['path'].endswith('/PPTO-1-2026-DESFILE ELDA.pdf'), 'el archivo guardado también lleva ese nombre, para que salga bien al compartirlo desde «Ver PDF»')
     p.evaluate("window.__PDFS=[]")
     firmas = []
     p.on('console', lambda m: firmas.append(json.loads(m.text[8:])) if m.text.startswith('FIRMADO ') else None)
-    p.click('[data-pdes]'); p.wait_for_timeout(600)
+    p.click('[data-pdes][data-pdes="' + p.evaluate("window.__DB.presupuestos.find(r=>r.id!=='pv').id") + '"]'); p.wait_for_timeout(600)
     f = firmas[-1] if firmas else None
     ver(f and f['o'] and f['o']['download'] == 'PPTO-1-2026-DESFILE ELDA.pdf', '«Descargar PDF» lo baja con ese nombre')
+    print('Presupuesto antiguo')
+    p.goto(URL + '#presupuestos'); p.wait_for_selector('[data-pdes="pv"]')
+    firmas.clear(); p.click('[data-pdes="pv"]'); p.wait_for_timeout(800)
+    f = firmas[-1] if firmas else {}
+    ver(f.get('p') == 'presupuestos/pv/PPTO-120-2026-DESFILE ELDA.pdf' and f['o']['download'] == 'PPTO-120-2026-DESFILE ELDA.pdf', 'uno antiguo se pasa una vez a su nombre bueno, para que la vista previa del iPhone lo enseñe: ' + str(f))
+    dv = p.evaluate("window.__DB.presupuestos.find(r=>r.id==='pv').data.docs[0]")
+    ver(dv['path'] == 'presupuestos/pv/PPTO-120-2026-DESFILE ELDA.pdf' and 'presupuestos/pv/ppto-2026-120.pdf' in p.evaluate('window.__BORRADOS||[]').__str__().replace('documentos/', ''), 'queda apuntado el archivo nuevo y se borra el viejo')
     ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
     b.close()
 srv.shutdown()

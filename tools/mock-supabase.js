@@ -26,7 +26,7 @@
     rpc: (n) => n === 'yo' ? ok({ nombre: 'Prueba', zonas: window.__ZONAS || ['tesoreria', 'cuadrantes', 'inventario', 'admin'] }) : n === 'siguiente_numero' ? ok(1) : ok(true),
     from: query,
     channel: () => { const c = { on: () => c, subscribe: (cb) => { cb && cb('SUBSCRIBED'); return c; } }; return c; },
-    storage: { from: (b) => ({ upload: (p) => { (window.__SUBIDOS ??= []).push(b + '/' + p); return ok({}); }, createSignedUrl: (p, t, o) => { window.__FIRMADO = { b, p, o }; console.log('FIRMADO ' + JSON.stringify({ b, p, o })); return ok({ signedUrl: 'about:blank' }); }, remove: (L) => { (window.__BORRADOS ??= []).push(...L.map((x) => b + '/' + x)); return ok(null); } }) },
+    storage: { from: (b) => ({ upload: (p) => { (window.__SUBIDOS ??= []).push(b + '/' + p); return ok({}); }, copy: (a, c) => { (window.__COPIADOS ??= []).push(b + '/' + a + ' -> ' + c); return ok({}); }, createSignedUrl: (p, t, o) => { window.__FIRMADO = { b, p, o }; console.log('FIRMADO ' + JSON.stringify({ b, p, o })); return ok({ signedUrl: 'about:blank' }); }, remove: (L) => { (window.__BORRADOS ??= []).push(...L.map((x) => b + '/' + x)); return ok(null); } }) },
     functions: { invoke: () => ok({ mensaje: 'ok' }) }
   };
   window.supabase = { createClient: () => client };

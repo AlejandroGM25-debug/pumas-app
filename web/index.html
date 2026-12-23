@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-nombre-presupuestos">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-nombre-presupuestos-2">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -903,9 +903,19 @@ function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')retu
   ${Z.adm&&!falta?'<p style="margin:6px 0 0"><button type="button" class="lnk" data-agr>Datos de la agrupación para los documentos</button></p>':''}`}
 
 /* ---- abrir y descargar ---- */
+// En el iPhone la vista previa enseña el nombre del archivo guardado, no el de la descarga.
+// Por eso un presupuesto con nombre antiguo («ppto-2026-120.pdf») se copia una vez con su nombre bueno y se apuntan todos sus usos (24/12/2026).
+async function rutaBuenaPpto(d,nom){const old=String(d.path||''),dir=old.slice(0,old.lastIndexOf('/')+1),nueva=dir+rutaSegura(nom);
+ if(!dir||old===nueva||!puedeDocs())return old;
+ const st=sb.storage.from('documentos');const {error:ec}=await st.copy(old,nueva);if(ec&&!/exist/i.test(ec.message||''))return old;
+ const fix=docs=>(docs||[]).map(x=>x.path===old?{...x,path:nueva,nombre:nom}:x);
+ try{for(const r of S.presupuestos.filter(r=>(r.docs||[]).some(x=>x.path===old))){const {id,...x}=r;await db.collection('presupuestos').doc(id).set({...x,docs:fix(r.docs)})}
+  for(const a of S.actos.filter(a=>(a.docs||[]).some(x=>x.path===old)))await guardarDocs(a,fix(a.docs));
+  await st.remove([old]).catch(()=>{});d.path=nueva;d.nombre=nom;return nueva}catch(e){return old}}
 async function abrirDoc(d,descargar,ctx){const w=descargar?null:window.open('','_blank');
  const nom=d.tipo==='presupuesto'&&d.n&&d.anio&&ctx?nombreDoc('presupuesto',d.anio,d.n,d.datos||{},ctx):d.nombre;
- const {data,error}=await sb.storage.from('documentos').createSignedUrl(d.path,3600,descargar?{download:nom||true}:undefined);
+ const ruta=d.tipo==='presupuesto'&&nom?await rutaBuenaPpto(d,nom):d.path;
+ const {data,error}=await sb.storage.from('documentos').createSignedUrl(ruta,3600,descargar?{download:nom||true}:undefined);
  if(error||!data?.signedUrl){w&&w.close();note('No se pudo abrir el documento ('+(error?.message||'error')+').');return}
  if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}
 let docCtx=null;
