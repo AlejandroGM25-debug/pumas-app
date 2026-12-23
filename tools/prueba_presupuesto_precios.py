@@ -52,6 +52,18 @@ with sync_playwright() as pw:
     t = p.evaluate("JSON.stringify(window.__pdf.content)")
     ver('PRECIO\\n(por acto)' in t and '1900€' in t and '750€' in t, 'el PDF lleva la columna «PRECIO (por acto)» con cada precio')
     ver('"text":"36 músicos","bold":true' in t and '**' not in t and '"text":" + 2 tiradores"' in t, 'en «Músicos» la negrita funciona y no salen los asteriscos')
+    print('Nombre del archivo')
+    p.fill('#ddB [data-pk="titulo"]', 'Desfile'); p.fill('#ddB [data-pk="pueblo"]', 'Elda')
+    p.click('#ddF [data-dsave]'); p.wait_for_selector('#dlgDoc', state='hidden'); p.wait_for_timeout(300)
+    doc = p.evaluate("window.__DB.presupuestos[0].data.docs[0]")
+    ver(doc['nombre'] == 'PPTO-1-2026-DESFILE ELDA.pdf', 'se guarda como «PPTO-1-2026-DESFILE ELDA.pdf» (número, año, acto y municipio): ' + doc['nombre'])
+    ver(doc['path'].endswith('/PPTO-1-2026-DESFILE ELDA.pdf'), 'el archivo guardado también lleva ese nombre, para que salga bien al compartirlo desde «Ver PDF»')
+    p.evaluate("window.__PDFS=[]")
+    firmas = []
+    p.on('console', lambda m: firmas.append(json.loads(m.text[8:])) if m.text.startswith('FIRMADO ') else None)
+    p.click('[data-pdes]'); p.wait_for_timeout(600)
+    f = firmas[-1] if firmas else None
+    ver(f and f['o'] and f['o']['download'] == 'PPTO-1-2026-DESFILE ELDA.pdf', '«Descargar PDF» lo baja con ese nombre')
     ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
     b.close()
 srv.shutdown()

@@ -67,6 +67,7 @@ with sync_playwright() as pw:
     p.wait_for_function("window.__DB.config.find(r=>r.id==='tipos').data.lista.length===2")
     ver(p.input_value('#fb select[name=tipo]') == 'Reunión', 'el tipo creado queda elegido')
     p.select_option('#fb select[name=tipo]', 'Comida'); p.click('#save'); p.wait_for_selector('#dlg', state='hidden')
+    p.wait_for_function("[...document.querySelectorAll('#cuList .cqc')].some(c=>c.innerText.includes('Comida'))", timeout=5000)
     t = tarjeta(p, 'a3')
     ver('Sin músicos' not in t and 'Falta decidir' not in t and 'Comida' in t, 'la cena ya no avisa de músicos ni uniforme, y enseña su tipo')
     ver('Sin músicos' in tarjeta(p, 'a1'), 'una actuación normal sigue avisando')

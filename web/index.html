@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-23-mensaje-preguntar">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-nombre-presupuestos">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -903,8 +903,9 @@ function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')retu
   ${Z.adm&&!falta?'<p style="margin:6px 0 0"><button type="button" class="lnk" data-agr>Datos de la agrupación para los documentos</button></p>':''}`}
 
 /* ---- abrir y descargar ---- */
-async function abrirDoc(d,descargar){const w=descargar?null:window.open('','_blank');
- const {data,error}=await sb.storage.from('documentos').createSignedUrl(d.path,3600,descargar?{download:d.nombre||true}:undefined);
+async function abrirDoc(d,descargar,ctx){const w=descargar?null:window.open('','_blank');
+ const nom=d.tipo==='presupuesto'&&d.n&&d.anio&&ctx?nombreDoc('presupuesto',d.anio,d.n,d.datos||{},ctx):d.nombre;
+ const {data,error}=await sb.storage.from('documentos').createSignedUrl(d.path,3600,descargar?{download:nom||true}:undefined);
  if(error||!data?.signedUrl){w&&w.close();note('No se pudo abrir el documento ('+(error?.message||'error')+').');return}
  if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}
 let docCtx=null;
@@ -977,8 +978,12 @@ function faltaEnDoc(){const D=ed.datos;if(ed.pid&&!String(ed.rec.titulo||'').tri
  if(ed.tipo==='presupuesto'&&D.filas.length>1&&D.filas.some(f=>num(f.precio)>0)){if(D.filas.some(f=>!(num(f.precio)>0)))return 'Pon el precio de cada actuación (o déjalos todos vacíos).';const su=Math.round(D.filas.reduce((s,f)=>s+num(f.precio),0)*100)/100;if(Math.abs(su-num(D.total))>0.009)return `La suma de los precios por acto (${eurDoc(su)}) no coincide con el precio total (${eurDoc(D.total)}).`}
  if(ed.tipo==='contrato'){if(D.tipoCli!=='persona'&&!String(D.entidad||'').trim())return 'Pon el nombre de la entidad que contrata.';if(!String(D.rep||'').trim())return 'Pon el nombre del representante del cliente.';const g=agr();if(!g.cif||!g.presidente||!g.nifPresidente)return 'Faltan los datos de la agrupación (CIF y presidente).'}
  return ''}
+// Presupuestos (decidido por Alejandro el 24/12/2026): «PPTO-120-2026-DESFILE ELDA.pdf» = número, año, acto y municipio.
+// En los nombres de archivo no puede ir «/», por eso 120/2026 se escribe 120-2026.
+const nomPpto=(anio,n,D,a)=>{const ev=limpioNombre(a?.titulo||D?.t1||''),pu=limpioNombre(a?.pueblo||'');const txt=pu&&!ev.includes(pu)?[ev,pu].filter(Boolean).join(' '):ev;return `PPTO-${n}-${anio}${txt?'-'+txt:''}`};
+const rutaSegura=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]/g,'').replace(/\s+/g,' ').trim();
 const nombreDoc=(tipo,anio,n,D,a)=>tipo==='presupuesto'
- ?`${anio}.PPTO.${p3(n)}_PUMAS BAND - ${limpioNombre([D.t1,String(D.t2||'').replace(/^en (el |la |los |las )?/i,''),a.pueblo].filter(Boolean).join(' '))}.pdf`
+ ?nomPpto(anio,n,D,a)+'.pdf'
  :`${anio}.CTO.${p3(n)}_PUMAS BAND - ${limpioNombre([D.tipoCli==='persona'?D.rep:D.entidad,a.titulo].filter(Boolean).join(' '))}.pdf`;
 
 /* ---- PDF (pdfmake, se carga solo al usarlo) ---- */
@@ -1001,7 +1006,7 @@ function tablaFilas(filas,hMus,fechaNegrita,conPrecio){const H=t=>({text:t,bold:
  for(const f of filas)body.push([{...C,text:[{text:fLarga(f.fecha),bold:true},f.franja?{text:` (${f.franja})`,bold:!!fechaNegrita}:'']},{...C,text:rico(f.evento)},{...C,...mus(f.musicos)},{...C,text:rico(f.duracion)},...(pr?[{...C,text:num(f.precio)>0?eurDoc(f.precio):'',bold:true}]:[])]);
  return {table:{headerRows:1,dontBreakRows:true,widths:pr?[74,'*',58,78,58]:[82,'*',60,88],body},layout:caja(1)}}
 function defPresupuesto(D,numero,logo,g){const em=g.email||'pumasbandinfo@gmail.com',tel=g.telefonos||'643 05 79 00 / 655 03 66 79',ig=g.instagram||'@pumasband',d0=pd(D.fecha);
- return {pageSize:'A4',pageMargins:[60,46,60,84],info:{title:'Presupuesto '+numero},defaultStyle:{fontSize:10.5,lineHeight:1.15},
+ return {pageSize:'A4',pageMargins:[60,46,60,84],info:{title:D.nomArchivo||('Presupuesto '+numero)},defaultStyle:{fontSize:10.5,lineHeight:1.15},
   footer:()=>({stack:['AGRUPACIÓN MUSICAL “LA MONFORTINA” MONFORTE DEL CID (ALICANTE)',`TELF(S).: ${tel}`,`E-MAIL: ${em.toUpperCase()}`],alignment:'center',italics:true,fontSize:10,margin:[0,14,0,0]}),
   content:[
    {text:'PRESUPUESTO DE PRESTACIÓN DE SERVICIOS MUSICALES DE PUMA’S BAND',bold:true,alignment:'center',margin:[0,0,0,14]},
@@ -1048,7 +1053,7 @@ function defContrato(D,numero,g){const tel=g.telefonosContrato||'643057900/ 6550
     P('Leído y ratificado por las partes intervinientes, firman por duplicado ejemplar y a un solo efecto, en el lugar y fecha indicados en el encabezamiento de este documento.',{leadingIndent:36,margin:[0,4,0,22]}),
     {columns:[{width:'*',stack:[{text:'A.M. LA MONFORTINA',bold:true,decoration:'underline',alignment:'center'},{text:pres.toUpperCase(),bold:true,alignment:'center'},g.sello?{image:g.sello,width:115,alignment:'center',margin:[0,10,0,0]}:{text:' ',margin:[0,60,0,0]}]},
      {width:'*',stack:[{text:'CONTRATANTE',bold:true,decoration:'underline',alignment:'center'},{text:String(D.rep||'').trim().toUpperCase(),bold:true,alignment:'center'}]}]}]}]}}
-async function pdfBlob(tipo,D,numero,borrador){const pm=await cargarPdfmake(),g=agr();
+async function pdfBlob(tipo,D,numero,borrador,nomArchivo){if(nomArchivo)D={...D,nomArchivo:String(nomArchivo).replace(/\.pdf$/i,'')};const pm=await cargarPdfmake(),g=agr();
  const def=tipo==='presupuesto'?defPresupuesto(D,numero,await imgData('logo-doc.jpg'),g):defContrato(D,numero,g);
  if(borrador)def.watermark={text:'BORRADOR',opacity:0.1,bold:true};
  return await new Promise((res,rej)=>{try{pm.createPdf(def).getBlob(res)}catch(e){rej(e)}})}
@@ -1066,8 +1071,8 @@ async function guardarDoc(btn){const f=faltaEnDoc();if(f){note(f);return}
   await cargarPdfmake();
   if(!ed.docId){anio=+String(ed.datos.fecha).slice(0,4);const {data,error}=await sb.rpc('siguiente_numero',{p_serie:serie,p_anio:anio});if(error)throw error;n=data}
   const numero=ed.tipo==='presupuesto'?`${n}/${anio}`:`C-${p3(n)}/${anio}`,nombre=nombreDoc(ed.tipo,anio,n,ed.datos,a);
-  const path=ed.path||`actos/${a.id}/${serie.toLowerCase()}-${anio}-${p3(n)}.pdf`;
-  const blob=await pdfBlob(ed.tipo,ed.datos,numero,false);
+  const path=ed.path||(ed.tipo==='presupuesto'?`actos/${a.id}/${rutaSegura(nombre)}`:`actos/${a.id}/${serie.toLowerCase()}-${anio}-${p3(n)}.pdf`);
+  const blob=await pdfBlob(ed.tipo,ed.datos,numero,false,nombre);
   const {error:eu}=await sb.storage.from('documentos').upload(path,blob,{contentType:'application/pdf',upsert:true});if(eu)throw eu;
   const fresh=S.actos.find(x=>x.id===a.id)||a,docs=[...(fresh.docs||[])],entry={id:ed.docId||newId(),tipo:ed.tipo,num:numero,n,anio,nombre,path,fecha:TODAY,por:$('#whoName').textContent||'',datos:ed.datos};
   const i=docs.findIndex(x=>x.id===entry.id);if(i>=0)docs[i]=entry;else docs.push(entry);
@@ -1106,8 +1111,8 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.pk;if(!k||!ed?.r
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dnew],[data-dver],[data-ddes],[data-dedit],[data-ddel],[data-agr],[data-dclose],[data-dprev],[data-dsave],[data-drowdel],[data-dadd],[data-agrsave]');if(!t)return;
  const d=t.dataset;
  if(d.dnew){abrirEditor(d.dnew);return}
- if(d.dver){const {d:x}=docDe(d.dver);if(x)abrirDoc(x,false);return}
- if(d.ddes){const {d:x}=docDe(d.ddes);if(x)abrirDoc(x,true);return}
+ if(d.dver){const {a:ac,d:x}=docDe(d.dver);if(x)abrirDoc(x,false,ac);return}
+ if(d.ddes){const {a:ac,d:x}=docDe(d.ddes);if(x)abrirDoc(x,true,ac);return}
  if(d.dedit){abrirEditor(null,d.dedit);return}
  if(d.ddel){borrarDoc(t,d.ddel);return}
  if(d.agr!==undefined){abrirAgr();return}
@@ -1590,8 +1595,8 @@ function abrirEditorPpto(pid){if(!puedeDocs())return;const r=pid&&S.presupuestos
 async function guardarPpto(btn){if(ed.rec.cliente)ed.rec.cliente=canonDe(clientesCanon(),ed.rec.cliente);btn.disabled=true;btn.textContent='Guardando…';
  try{const yo=$('#whoName').textContent||'',old=S.presupuestos.find(x=>x.id===ed.pid);let anio=ed.anio,n=ed.n;await cargarPdfmake();
   if(!ed.docId){anio=+String(ed.datos.fecha).slice(0,4);const {data,error}=await sb.rpc('siguiente_numero',{p_serie:'PPTO',p_anio:anio});if(error)throw error;n=data}
-  const numero=`${n}/${anio}`,nombre=nombreDoc('presupuesto',anio,n,ed.datos,{pueblo:ed.rec.pueblo}),path=ed.path||`presupuestos/${ed.pid}/ppto-${anio}-${p3(n)}.pdf`;
-  const {error:eu}=await sb.storage.from('documentos').upload(path,await pdfBlob('presupuesto',ed.datos,numero,false),{contentType:'application/pdf',upsert:true});if(eu)throw eu;
+  const numero=`${n}/${anio}`,nombre=nombreDoc('presupuesto',anio,n,ed.datos,{pueblo:ed.rec.pueblo,titulo:ed.rec.titulo}),path=ed.path||`presupuestos/${ed.pid}/${rutaSegura(nombre)}`;
+  const {error:eu}=await sb.storage.from('documentos').upload(path,await pdfBlob('presupuesto',ed.datos,numero,false,nombre),{contentType:'application/pdf',upsert:true});if(eu)throw eu;
   const entry={id:ed.docId||newId(),tipo:'presupuesto',num:numero,n,anio,nombre,path,fecha:TODAY,por:yo,datos:ed.datos};
   const docs=[...(old?.docs||[])];const i=docs.findIndex(x=>x.id===entry.id);if(i>=0)docs[i]=entry;else docs.push(entry);
   const rec={...(old||{estado:'Borrador',hist:[{est:'Borrador',por:yo,fecha:Date.now()}],actos:[],creado:TODAY,por:yo}),...ed.rec,docs,total:num(ed.datos.total)};delete rec.id;
@@ -1615,7 +1620,7 @@ function pCard(r){const d=pPpto(r),D=d?.datos||{},pe=puedeDocs(),h=r.hist||[],en
  const cto=actos.flatMap(a=>(a.docs||[]).filter(x=>x.tipo==='contrato').map(x=>({a,x})))[0],fir=cto&&actos.some(a=>(a.docs||[]).some(x=>x.tipo==='firmado'));
  const B=(attr,txt,cls='btn')=>`<button type="button" class="${cls}" ${attr}>${txt}</button>`;
  let acc='';
- if(d)acc+=B(`data-pver="${esc(r.id)}"`,'Ver PDF');
+ if(d)acc+=B(`data-pver="${esc(r.id)}"`,'Ver PDF')+B(`data-pdes="${esc(r.id)}"`,'Descargar PDF');
  if(pe&&(r.estado==='Borrador'||r.estado==='Enviado'))acc+=B(`data-pedit="${esc(r.id)}"`,'Editar');
  if(pe&&r.estado==='Borrador')acc+=B(`data-pest="${esc(r.id)}|Enviado"`,'Ya lo he enviado','btn pri');
  if(pe&&r.estado==='Enviado')acc+=B(`data-pacep="${esc(r.id)}"`,'✓ Aceptado','btn pri')+B(`data-pest="${esc(r.id)}|Rechazado"`,'✗ Rechazado');
@@ -1669,12 +1674,13 @@ async function borrarPpto(btn,pid){if(pArm!==pid){pArm=pid;btn.textContent='¿Se
   note(borrarActos?'Presupuesto y actos borrados.':'Presupuesto borrado.')}
  catch(e){btn.disabled=false;note('No se pudo borrar ('+(e?.message||'error')+').')}}
 document.addEventListener('input',e=>{const i=e.target.dataset?.ac;if(i==null||!pAc)return;pAc.items[+i][e.target.dataset.acf]=e.target.value});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pver],[data-pedit],[data-pest],[data-pacep],[data-pdel],[data-pcto],[data-pcver],[data-acok],[data-acno]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pver],[data-pdes],[data-pedit],[data-pest],[data-pacep],[data-pdel],[data-pcto],[data-pcver],[data-acok],[data-acno]');if(!t)return;const d=t.dataset;
  if(d.acno!==undefined){$('#dlgAcep').close();pAc=null;return}
  if(d.acok!==undefined){confirmarAceptar(t);return}
  if(!$('#v-presupuestos').contains(t))return;
- const r=S.presupuestos.find(x=>x.id===(d.pver||d.pedit||d.pacep||d.pdel||String(d.pest||'').split('|')[0]));
- if(d.pver){const x=pPpto(r||{});if(x)abrirDoc(x,false);return}
+ const r=S.presupuestos.find(x=>x.id===(d.pver||d.pdes||d.pedit||d.pacep||d.pdel||String(d.pest||'').split('|')[0]));
+ if(d.pver){const x=pPpto(r||{});if(x)abrirDoc(x,false,r);return}
+ if(d.pdes){const x=pPpto(r||{});if(x)abrirDoc(x,true,r);return}
  if(d.pedit){abrirEditorPpto(d.pedit);return}
  if(d.pest){if(r)pEstado(r,d.pest.split('|')[1]);return}
  if(d.pacep){abrirAceptar(d.pacep);return}
