@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-nombre-presupuestos-2">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-compartir-pdf">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -886,7 +886,7 @@ let ed=null,dArm=null;
 
 function docRow(d,a){const nm=esc(d.nombre||'');
  return `<div class="drow"><div style="min-width:0"><b>${esc(d.num?docNom(d,a?.pueblo):(DOC_T[d.tipo]||'Documento'))}</b><br><span class="small muted" style="word-break:break-word">${nm}${d.fecha?' · '+esc(d.fecha.split('-').reverse().join('/')):''}${d.por?' · '+esc(d.por):''}</span></div>
- <div class="dbtns"><button type="button" class="btn" data-dver="${esc(d.id)}">Ver</button><button type="button" class="btn" data-ddes="${esc(d.id)}">Descargar</button>${puedeDocs()&&(d.tipo==='presupuesto'||d.tipo==='contrato')?`<button type="button" class="btn" data-dedit="${esc(d.id)}">Editar</button>`:''}${puedeDocs()&&d.tipo!=='factura'?`<button type="button" class="btn ghost" data-ddel="${esc(d.id)}" style="color:var(--red)">Borrar</button>`:''}</div></div>`}
+ <div class="dbtns"><button type="button" class="btn" data-dver="${esc(d.id)}">Ver</button><button type="button" class="btn" data-ddes="${esc(d.id)}">${puedeCompartir?'Compartir':'Descargar'}</button>${puedeDocs()&&(d.tipo==='presupuesto'||d.tipo==='contrato')?`<button type="button" class="btn" data-dedit="${esc(d.id)}">Editar</button>`:''}${puedeDocs()&&d.tipo!=='factura'?`<button type="button" class="btn ghost" data-ddel="${esc(d.id)}" style="color:var(--red)">Borrar</button>`:''}</div></div>`}
 function rDocs(){const box=$('#docsBox');if(!box||!open||open.col!=='actos')return;
  const a=open.id&&S.actos.find(x=>x.id===open.id);
  if(!a){box.innerHTML='<h3>Presupuestos y contratos</h3><p class="muted">Guarda primero el acto para poder crear sus documentos.</p>';return}
@@ -912,6 +912,21 @@ async function rutaBuenaPpto(d,nom){const old=String(d.path||''),dir=old.slice(0
  try{for(const r of S.presupuestos.filter(r=>(r.docs||[]).some(x=>x.path===old))){const {id,...x}=r;await db.collection('presupuestos').doc(id).set({...x,docs:fix(r.docs)})}
   for(const a of S.actos.filter(a=>(a.docs||[]).some(x=>x.path===old)))await guardarDocs(a,fix(a.docs));
   await st.remove([old]).catch(()=>{});d.path=nueva;d.nombre=nom;return nueva}catch(e){return old}}
+// Compartir el PDF como archivo (sin enlace) con el menú del móvil (24/12/2026).
+// El iPhone solo deja abrir ese menú justo al pulsar: si la descarga tarda, el botón pide pulsar otra vez y ya va al instante.
+const puedeCompartir=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
+const pdfCache=new Map();
+async function compartirDoc(d,ctx,btn,lbl){
+ if(!puedeCompartir){abrirDoc(d,true,ctx);return}
+ const nom=d.tipo==='presupuesto'&&d.n&&d.anio&&ctx?nombreDoc('presupuesto',d.anio,d.n,d.datos||{},ctx):(d.nombre||'documento.pdf');
+ const clave=d.path+'|'+nom;let f=pdfCache.get(clave);
+ if(!f){btn.disabled=true;btn.textContent='Preparando…';
+  try{const {data,error}=await sb.storage.from('documentos').createSignedUrl(d.path,600);if(error)throw error;
+   const b=await (await fetch(data.signedUrl)).blob();f=new File([b],/\.pdf$/i.test(nom)?nom:nom+'.pdf',{type:'application/pdf'});pdfCache.set(clave,f)}
+  catch(e){note('No se pudo preparar el PDF ('+(e?.message||'error')+').');btn.disabled=false;btn.textContent=lbl;return}
+  finally{btn.disabled=false}}
+ try{await navigator.share({files:[f]});btn.textContent=lbl}
+ catch(e){if(e?.name==='AbortError'){btn.textContent=lbl;return}btn.textContent='Listo: pulsa otra vez para compartir'}}
 async function abrirDoc(d,descargar,ctx){const w=descargar?null:window.open('','_blank');
  const nom=d.tipo==='presupuesto'&&d.n&&d.anio&&ctx?nombreDoc('presupuesto',d.anio,d.n,d.datos||{},ctx):d.nombre;
  const ruta=d.tipo==='presupuesto'&&nom?await rutaBuenaPpto(d,nom):d.path;
@@ -1122,7 +1137,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dnew],[dat
  const d=t.dataset;
  if(d.dnew){abrirEditor(d.dnew);return}
  if(d.dver){const {a:ac,d:x}=docDe(d.dver);if(x)abrirDoc(x,false,ac);return}
- if(d.ddes){const {a:ac,d:x}=docDe(d.ddes);if(x)abrirDoc(x,true,ac);return}
+ if(d.ddes){const {a:ac,d:x}=docDe(d.ddes);if(x)compartirDoc(x,ac,t,puedeCompartir?'Compartir':'Descargar');return}
  if(d.dedit){abrirEditor(null,d.dedit);return}
  if(d.ddel){borrarDoc(t,d.ddel);return}
  if(d.agr!==undefined){abrirAgr();return}
@@ -1630,7 +1645,7 @@ function pCard(r){const d=pPpto(r),D=d?.datos||{},pe=puedeDocs(),h=r.hist||[],en
  const cto=actos.flatMap(a=>(a.docs||[]).filter(x=>x.tipo==='contrato').map(x=>({a,x})))[0],fir=cto&&actos.some(a=>(a.docs||[]).some(x=>x.tipo==='firmado'));
  const B=(attr,txt,cls='btn')=>`<button type="button" class="${cls}" ${attr}>${txt}</button>`;
  let acc='';
- if(d)acc+=B(`data-pver="${esc(r.id)}"`,'Ver PDF')+B(`data-pdes="${esc(r.id)}"`,'Descargar PDF');
+ if(d)acc+=B(`data-pver="${esc(r.id)}"`,'Ver PDF')+B(`data-pdes="${esc(r.id)}"`,puedeCompartir?'Compartir PDF':'Descargar PDF');
  if(pe&&(r.estado==='Borrador'||r.estado==='Enviado'))acc+=B(`data-pedit="${esc(r.id)}"`,'Editar');
  if(pe&&r.estado==='Borrador')acc+=B(`data-pest="${esc(r.id)}|Enviado"`,'Ya lo he enviado','btn pri');
  if(pe&&r.estado==='Enviado')acc+=B(`data-pacep="${esc(r.id)}"`,'✓ Aceptado','btn pri')+B(`data-pest="${esc(r.id)}|Rechazado"`,'✗ Rechazado');
@@ -1690,7 +1705,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pver],[dat
  if(!$('#v-presupuestos').contains(t))return;
  const r=S.presupuestos.find(x=>x.id===(d.pver||d.pdes||d.pedit||d.pacep||d.pdel||String(d.pest||'').split('|')[0]));
  if(d.pver){const x=pPpto(r||{});if(x)abrirDoc(x,false,r);return}
- if(d.pdes){const x=pPpto(r||{});if(x)abrirDoc(x,true,r);return}
+ if(d.pdes){const x=pPpto(r||{});if(x)compartirDoc(x,r,t,puedeCompartir?'Compartir PDF':'Descargar PDF');return}
  if(d.pedit){abrirEditorPpto(d.pedit);return}
  if(d.pest){if(r)pEstado(r,d.pest.split('|')[1]);return}
  if(d.pacep){abrirAceptar(d.pacep);return}
