@@ -59,3 +59,9 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
   - PDF del acta.
   - Tarjeta de tareas pendientes de todas las actas.
 - **Avisos:** el responsable de una tarea recibe aviso en la campanita y en el móvil (función `avisos`). Se le reconoce porque su nombre coincide con el que está escrito como responsable.
+
+## Repertorio (desde el 23 de diciembre de 2026)
+- **Campo:** cada acto tiene un campo «Repertorio» que sale en el WhatsApp.
+- **Zona «repertorio»:** es para el encargado del repertorio, Alejandro Abellán, que además lleva Inventario.
+  - Puede cambiar solo el repertorio de los actos, con el botón «Guardar repertorio». La base de datos lo vigila con `supabase/12-repertorio.sql`.
+  - También edita actas y maneja tareas, y recibe los avisos.

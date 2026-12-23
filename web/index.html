@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-23-repertorio-tareas">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-23-zona-repertorio">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -421,7 +421,7 @@ const SCHEMA={
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const S={actos:[],musicos:[],movs:[],inv:[],config:[],presupuestos:[],facturas:[],reuniones:[],disp:{}};let pptoOk=null,facOk=null;
 let showAllPm=false,db=null,user=null,uid=null,editor=false,canSelf=false,names={},loaded=0,sesion=false;
-const Z={cua:false,tes:false,inv:false,san:false,adm:false,dev:false};let eCua=false,eTes=false,eSan=false;
+const Z={cua:false,tes:false,inv:false,san:false,adm:false,dev:false,rep:false};let eCua=false,eTes=false,eSan=false;
 const TESF=new Set(['importe','cobro','gasolina','bote']);
 const gasDeA=(a,mid)=>(a.coches||[]).reduce((s,c)=>s+(c.cmid===mid?num(c.importe):0),0);
 const gasRestoA=a=>Math.max(0,num(a.gasolina)-(a.musicos||[]).reduce((s,m)=>s+gasDeA(a,m),0));
@@ -564,7 +564,7 @@ function openForm(col,id,preset,tab){tkQuitar=new Set();
  let h='';
  if(col!=='actos')h=sc.f.map(f=>DEVF.has(f[0])&&!Z.dev?field(f,o[f[0]]??(f[2]==='select'?f[4][0]:''),true):field(col==='movs'&&f[0]==='tipo'&&!Z.san&&o.tipo!=='Multa'?[f[0],f[1],f[2],f[3],TIPOS_MOV.filter(t=>t!=='Multa')]:f,o[f[0]]??(f[2]==='select'?f[4][0]:''),!editor)).join('');
  else{
-  const fro=k=>k==='estado'?!(eCua||eTes):TESF.has(k)?!eTes:!eCua;
+  const fro=k=>k==='estado'?!(eCua||eTes):k==='repertorio'?!(eCua||Z.rep):TESF.has(k)?!eTes:!eCua;
   const fh=k=>{const f=sc.f.find(x=>x[0]===k);return field(f,o[k]??(f[2]==='select'?f[4][0]:''),fro(k))};
   cc=(o.coches||[]).map(c=>({cmid:'',plazas:4,hora:'',lleva:'',...c,pax:[...(c.pax||[])],paradas:(c.paradas||[]).map(x=>({...x})),sube:{...(c.sube||{})}}));ccSel=new Set();alli=new Set(o.yaAlli||[]);mt=(o.material||[]).map(m=>({...m}));
   boteAuto=false;cq=[...(o.musicos||[]),...Object.keys(o.conv||{}).filter(m=>o.conv[m]?.est==='No puede'&&!(o.musicos||[]).includes(m))].map(mid=>{const sm=id?S.movs.filter(m=>m.tipo==='Multa'&&m.acto===id&&m.musico===mid):[],mu=sm.reduce((s,m)=>s+num(m.importe),0),ks=sm.map(tarjeta);const tj=ks.includes('ro')?'ro':ks.includes('am')?'am':sm.length?'ot':'';return {id:mid,inst:o.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'',cobra:o.pagos?.[mid]??'',multa:mu||'',tj,motivo:tj==='ot'?String(sm[0].concepto||'').split(' · ')[0]:'',est:estDe(o,mid),firma:o.firmas?.[mid]||null,cv:o.conv?.[mid]?.est||'Confirmado',hist:[...(o.conv?.[mid]?.hist||[])]}});
@@ -587,7 +587,9 @@ function openForm(col,id,preset,tab){tkQuitar=new Set();
   if(Z.adm)h+=`<div class="sub"><h3>Fusionar duplicado</h3><p class="small muted" style="margin:6px 0">Si esta persona aparece con otro nombre, elige el registro bueno: sus actos, pagos, multas y material pasan a ese nombre y este se borra.</p><div class="addm"><select id="mergeTo"><option value="">Elegir músico…</option>${S.musicos.filter(m=>m.id!==id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select><button type="button" class="btn" id="mergeBtn">Fusionar</button></div></div>`}
  $('#fb').innerHTML=h;if(col==='actos'){fcobInit(o);rMt();rCc();rCq();rDocs();rMapas();rFcob();showTab(open.tab||'datos')}
  const wa=col==='actos'?'<button type="button" class="btn" id="wa">Copiar para WhatsApp</button>':'';
- $('#df').innerHTML=editor?`${id&&(col!=='actos'||eCua)?'<button type="button" class="btn ghost del" id="del">Borrar</button>':''}${wa}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn pri" id="save">Guardar</button>`:wa+'<button type="button" class="btn" id="cancel">Cerrar</button>';
+ // quien lleva «Repertorio» (sin Cuadrantes) solo cambia el repertorio del acto: botón propio que guarda solo ese campo
+ const soloRep=!editor&&col==='actos'&&id&&Z.rep&&!sinRed;
+ $('#df').innerHTML=soloRep?`${wa}<button type="button" class="btn ghost" id="cancel">Cerrar</button><button type="button" class="btn pri" id="saveRep">Guardar repertorio</button>`:editor?`${id&&(col!=='actos'||eCua)?'<button type="button" class="btn ghost del" id="del">Borrar</button>':''}${wa}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn pri" id="save">Guardar</button>`:wa+'<button type="button" class="btn" id="cancel">Cerrar</button>';
  $('#dlg').showModal();devVis();
 }
 function closeForm(){$('#dlg').close();open=null}
@@ -815,6 +817,9 @@ document.addEventListener('click',e=>{
  if(t.classList.contains('day')&&editor&&!e.target.closest('.chip'))openForm('actos',null,{fecha:t.dataset.date,estado:'Pendiente'});
 });
 $('#frm').addEventListener('submit',e=>{e.preventDefault();if(editor)save()});
+document.addEventListener('click',async e=>{const b=e.target.closest('#saveRep');if(!b||!open||open.col!=='actos')return;const a=S.actos.find(x=>x.id===open.id);if(!a)return;
+ const {id,...rec}=a,ts=Date.now(),v=($('#frm').elements.repertorio?.value||'').trim();b.disabled=true;b.textContent='Guardando…';
+ try{await db.collection('actos').doc(id).set({...rec,repertorio:v,upd:ts,updT:ts,updPor:yoN()});closeForm();note('Repertorio guardado.')}catch(x){b.disabled=false;b.textContent='Guardar repertorio';note('No se pudo guardar ('+(x?.message||'error')+').')}});
 $('#frm').addEventListener('input',e=>{const d=e.target.dataset;if(d.cq){cq[+d.cq][d.f]=e.target.value;if(d.f==='multa'){cq[+d.cq].mDirty=true;if(!cq[+d.cq].tj&&num(e.target.value))cq[+d.cq].tj='ot'}if(d.f!=='inst')boteAuto=true;if(d.f==='est')e.target.className='ep ep-'+EST_PAGO.indexOf(e.target.value);cqTot()}else if(d.mt){mt[+d.mt][d.f]=e.target.value}else if(d.cc){const c=cc[+d.cc];c[d.f]=e.target.value;if(d.f==='cmid'){if(c.cmid==='__otro'){c.cmid='';c.otro=true}else{c.otro=false;if(c.cmid)c.conductor=''}ccSel.delete(c.cmid);rCc();rCq();return}if(d.f==='plazas'){rCc();return}if(d.f==='importe'){boteAuto=true;syncGas();cqTot();rCq()}}else if(['importe','gasolina'].includes(e.target.name)&&$('#cqTot')){boteAuto=true;cqTot()}});
 $('#frm').addEventListener('change',e=>{if(e.target.dataset.up)upTicket(e.target)});
 $('#frm').addEventListener('keydown',e=>{if(e.target.id==='addName'&&e.key==='Enter'){e.preventDefault();addMus()}});
@@ -1074,8 +1079,8 @@ let reuOk=null,ru=null,ruArm=null,ruDel=false;
 const R_TIPOS=['Ordinaria','Extraordinaria','Fin de año','Directiva'],A_EST=['Pendiente','En marcha','Hecho'],A_CLS={Pendiente:'st-Pendiente','En marcha':'st-Confirmado',Hecho:'st-Cobrado'};
 // Actas: las editan quienes llevan Cuadrantes, Contabilidad o Sanciones (y el admin); quien solo lleva Inventario las ve.
 // Tareas: las crea, cambia y marca todo el equipo (decidido por Alejandro el 22/12/2026).
-const puedeReu=()=>!sinRed&&(Z.cua||Z.tes||Z.san||Z.adm);
-const puedeTareas=()=>!sinRed&&(Z.cua||Z.tes||Z.inv||Z.san||Z.adm),puedeTarea=x=>puedeTareas();
+const puedeReu=()=>!sinRed&&(Z.cua||Z.tes||Z.san||Z.adm||Z.rep);
+const puedeTareas=()=>!sinRed&&(Z.cua||Z.tes||Z.inv||Z.san||Z.adm||Z.rep),puedeTarea=x=>puedeTareas();
 const fLargaR=f=>{if(!f)return 'Sin fecha';const d=pd(f);return `${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`};
 const mismaPersona=(a,b)=>!!String(a||'').trim()&&normTxt(a)===normTxt(b);
 // una tarea puede ser de varias personas: resps = [nombres]; resp = los nombres juntos (para leer y para lo antiguo)
@@ -1387,7 +1392,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ticket]');
 async function loadNames(){}
 
 /* ---- entrar y salir ---- */
-const ZN={cuadrantes:'Cuadrantes',tesoreria:'Contabilidad',inventario:'Inventario',sanciones:'Sanciones',devoluciones:'Devoluciones',admin:'Admin'};
+const ZN={cuadrantes:'Cuadrantes',tesoreria:'Contabilidad',inventario:'Inventario',sanciones:'Sanciones',devoluciones:'Devoluciones',repertorio:'Repertorio',admin:'Admin'};
 function verLogin(){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-login';$('#nav').hidden=true;$('#role').textContent='Sin entrar';
  const m=localStorage.getItem('pumasMail');if(m){$('#lgMail').value=m}}
 const lgMsg=(t,ok)=>{const el=$('#lgMsg');el.textContent=t||'';el.style.color=ok?'var(--ok)':'var(--red)'};
@@ -1748,7 +1753,7 @@ async function arrancar(){
  if(yo)yoGuardado={nombre:yo.nombre||'',zonas:yo.zonas||[]};
  if(ey||!yo){$('#role').textContent='Sin acceso';verLogin();$('#lgF1').hidden=true;$('#lgF2').hidden=true;$('#salir').hidden=false;
   $('#lgTxt').innerHTML=ey?'No se pudo comprobar tu acceso. Revisa la conexión y recarga la página.':`Has entrado como <b>${esc(session.user.email)}</b>, pero ese correo no está en la lista del equipo. Habla con Alejandro Gandía. Para probar con otro correo, pulsa «Salir» arriba.`;return}
- const zs=yo.zonas||[];Z.adm=zs.includes('admin');Z.cua=Z.adm||zs.includes('cuadrantes');Z.tes=Z.adm||zs.includes('tesoreria');Z.inv=Z.adm||zs.includes('inventario');Z.san=zs.includes('sanciones');Z.dev=Z.adm||zs.includes('devoluciones');
+ const zs=yo.zonas||[];Z.adm=zs.includes('admin');Z.cua=Z.adm||zs.includes('cuadrantes');Z.tes=Z.adm||zs.includes('tesoreria');Z.inv=Z.adm||zs.includes('inventario');Z.san=zs.includes('sanciones');Z.dev=Z.adm||zs.includes('devoluciones');Z.rep=Z.cua||zs.includes('repertorio');
  $('#whoName').textContent=yo.nombre||'';$('#role').textContent=zs.map(z=>ZN[z]||z).join(' · ')||'Consulta';
  sesion=true;$('#nav').hidden=false;$('#v-login').hidden=true;route();
  const timer=setTimeout(()=>{if(!loaded)note('No se pueden cargar los datos todavía. Comprueba la conexión; la app seguirá intentándolo.')},10000);

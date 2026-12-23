@@ -12,6 +12,7 @@ Tras cada cambio, todas deben acabar en «TODO OK».
 | `prueba_anios.py` | Filtro por año | `python3 tools/prueba_anios.py` |
 | `prueba_adelantos.py` | Compras adelantadas por alguien: «Por devolver», devolución y saldo | `python3 tools/prueba_adelantos.py` |
 | `prueba_ubicaciones.py` | «Más ubicaciones» del acto: quedada, aparcamiento y comienzo | `python3 tools/prueba_ubicaciones.py` |
+| `prueba_repertorio_sql.mjs` | Regla de la base de datos: quien lleva «repertorio» solo cambia el repertorio | `NODE_PATH=<carpeta con @electric-sql/pglite> node tools/prueba_repertorio_sql.mjs` |
 | `prueba_devoluciones_sql.mjs` | Regla de la base de datos: solo «devoluciones» marca una compra como devuelta | `NODE_PATH=<carpeta con @electric-sql/pglite> node tools/prueba_devoluciones_sql.mjs` (`npm i @electric-sql/pglite@0.2`) |
 | `prueba_borrar_presupuestos.py` | Borrar presupuestos (también aceptados, con o sin su acto) y contratos | `python3 tools/prueba_borrar_presupuestos.py` |
 | `prueba_sobres.py` | Tesorería › Sobres: importe de cada sobre, varios actos y desglose en billetes | `python3 tools/prueba_sobres.py` |
