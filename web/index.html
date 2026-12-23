@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-23-precio-por-acto">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-23-mensaje-preguntar">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -280,6 +280,11 @@ dialog::backdrop{background:rgba(20,6,8,.35);-webkit-backdrop-filter:blur(6px);b
 .fchip{gap:6px}
 /* si el móvil no sabe hacer cristal, se queda opaco y legible */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--card:light-dark(#fff,#221819);--card2:light-dark(#fff,#2a1f20)}dialog{background:light-dark(#fcf8f7,#1e1415)}}
+.preg{grid-column:1/-1;margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.preg summary{cursor:pointer;font-weight:600}
+.pregf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+#pgTxt{width:100%;font-family:inherit;line-height:1.35}
+#pgMus .ccchips{margin-top:6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -575,7 +580,13 @@ function openForm(col,id,preset,tab){tkQuitar=new Set();
   h+=`<div class="tabp" data-p="musicos" hidden><div class="money full" id="cqTot"></div>${fh('importe')}<div class="full fcob" id="fcobBox"></div><input type="hidden" name="cobro" value="${esc(o.cobro||'')}"><input type="hidden" name="gasolina" value="${esc(o.gasolina??'')}"><div id="boteWrap">${fh('bote')}</div>
    <div class="full"><div class="bar2"><h3>Cuadrante · <span id="cnt"></span></h3>${eTes?'<span class="bulk small">Marcar a todos: <button type="button" class="chip2" data-bulk="Sobre hecho">Sobre hecho</button> <button type="button" class="chip2" data-entregar>Entregar sobres ✍</button></span>':''}</div>
    <p class="small muted" style="margin:2px 0 8px">Toca el estado de cada músico para cambiarlo: <b class="ep ep-0">No pagado</b> → <b class="ep ep-1">Sobre hecho</b> → <b class="ep ep-2">Pagado</b></p><div id="cq"></div>${dl('dl-inst',LISTAS.instrumento())}<div class="small" style="margin-top:6px"><button type="button" class="lnk" data-hojafirmas>Hoja de firmas de los sobres (PDF)</button></div>
-   ${eCua?`<div class="addm"><input id="addName" placeholder="Añadir músico: escribe su nombre o su instrumento" autocomplete="off" aria-label="Añadir músico"><button type="button" class="btn" id="addMus">Añadir</button></div><div id="addSug" class="ccchips"></div>`:''}</div>${nx('ropa','Ropa y material')}</div>`;
+   ${eCua?`<div class="addm"><input id="addName" placeholder="Añadir músico: escribe su nombre o su instrumento" autocomplete="off" aria-label="Añadir músico"><button type="button" class="btn" id="addMus">Añadir</button></div><div id="addSug" class="ccchips"></div>`:''}</div>
+   <details class="full preg" id="pregBox"><summary>💬 Mensaje para preguntar a un músico si puede venir</summary>
+    <p class="small muted" style="margin:6px 0 8px">La app lo prepara con los datos del acto. Rellena lo que falte, retoca el texto si quieres y cópialo, o pulsa el nombre de un músico «Pendiente» para abrir su WhatsApp con el mensaje.</p>
+    <div class="pregf"><label>Detalle (formato del acto)<input id="pgDet" placeholder="Parado con Batería 🥁" autocomplete="off"></label><label>Duración<input id="pgDur" placeholder="1:30h" autocomplete="off"></label><label>Paga por músico (€)<input id="pgEur" inputmode="decimal" placeholder="45"></label></div>
+    <textarea id="pgTxt" rows="14" aria-label="Mensaje para preguntar"></textarea>
+    <div class="dacts" style="margin-top:8px"><button type="button" class="btn pri" id="pgCopy">Copiar mensaje</button><button type="button" class="btn ghost" id="pgRegen">Volver a generar</button></div>
+    <div id="pgMus"></div></details>${nx('ropa','Ropa y material')}</div>`;
   h+=`<div class="tabp" data-p="ropa" hidden>${['uniforme','indicaciones'].map(fh).join('')}<div class="full"><h3>Material y ropa del almacén · <span id="mtn"></span></h3><p class="small muted" style="margin:4px 0 0">Quién se lleva cada cosa en este acto. Si algo se daña, se sabe quién lo llevaba.</p><div id="mt"></div>${eCua?'<button type="button" class="btn" id="addMt" style="margin-top:10px">+ Añadir material o ropa</button>':''}</div>${nx('coches','Coches')}</div>`;
   h+=`<div class="tabp" data-p="coches" hidden><div class="full"><h3>Coches · <span id="ccn"></span></h3><div id="ccSum"></div>${eCua?'<p class="small muted" style="margin:6px 0 0">Toca los músicos (se marcan en granate) y elige en qué coche van. Para cambiar a alguien de coche, tócalo y elige el otro.</p>':''}<div class="ccbrd"><div class="ccsin" id="ccSin"></div><div><div id="cc"></div>${eCua?'<button type="button" class="btn" id="addCar" style="margin-top:10px">+ Añadir coche</button>':''}</div></div><datalist id="salidasL"></datalist></div></div>`;
   h+=`<div class="tabp" data-p="docs" hidden><div class="full" id="docsBox"></div></div>`;
@@ -698,7 +709,33 @@ function sanPanel(r,i){const k=prevCards(r.id),amA=k?5:0,a=num(String(r.multa).r
   <div class="sant">Otras sanciones</div><div class="sanb">${OTRAS.map(([m,v])=>b('ot',v,`${esc(m)} <small>${v} €</small>`,m)).join('')}</div>
   <div class="sanf"><label class="mini" style="flex-direction:row!important;align-items:center;gap:8px">Importe<input data-cq="${i}" data-f="multa" value="${esc(r.multa)}" inputmode="decimal" placeholder="0" style="width:80px"> €</label>${r.tj||a?`<button type="button" class="btn ghost" data-san="${i}|none|0|">Quitar sanción</button>`:''}<button type="button" class="btn pri" data-sanopen="${i}">Hecho</button></div></div>`}
 function rCq(){const ro=eCua?'':' disabled',rt=eTes?'':' disabled';$('#tc-musicos').textContent=cq.length?' '+cq.length:'';
- $('#cq').innerHTML=cq.length?cq.map((r,i)=>{const e=r.est||'No pagado',ei=EST_PAGO.indexOf(e);const no=r.cv==='No puede';return `<div class="cqr${no?' cqno':''}"><span class="nm">${esc(r.id?mname(r.id):r.newName+' (nuevo)')}<input data-cq="${i}" data-f="inst" value="${esc(r.inst)}" placeholder="Instrumento" list="dl-inst" autocomplete="off" aria-label="Instrumento"${ro}>${cvChip(r,i)}${gasCc(r.id)?`<small class="gasn">🚗 + ${eur(gasCc(r.id))} de gasolina en su sobre</small>`:''}</span>${no?'<span></span><span></span><span></span>':`<label class="mini">Cobra<input data-cq="${i}" data-f="cobra" value="${esc(r.cobra)}" inputmode="decimal" placeholder="€"${ro}></label>${sanChip(r,i)}<button type="button" class="ep chip ep-${ei}" data-cyc="${i}"${r.firma?'':rt} title="${r.firma?'Ver la firma':'Toca para cambiar'}">${e}${r.firma&&!r.firma.sin?' ✍':''}</button>`}${eCua?`<button type="button" class="x2" data-rm="${i}" aria-label="Quitar">×</button>`:'<span></span>'}</div>${r.sOpen&&eSan?sanPanel(r,i):''}`}).join(''):'<p class="muted small">Sin músicos todavía. Añádelos abajo.</p>';cqTot()}
+ $('#cq').innerHTML=cq.length?cq.map((r,i)=>{const e=r.est||'No pagado',ei=EST_PAGO.indexOf(e);const no=r.cv==='No puede';return `<div class="cqr${no?' cqno':''}"><span class="nm">${esc(r.id?mname(r.id):r.newName+' (nuevo)')}<input data-cq="${i}" data-f="inst" value="${esc(r.inst)}" placeholder="Instrumento" list="dl-inst" autocomplete="off" aria-label="Instrumento"${ro}>${cvChip(r,i)}${gasCc(r.id)?`<small class="gasn">🚗 + ${eur(gasCc(r.id))} de gasolina en su sobre</small>`:''}</span>${no?'<span></span><span></span><span></span>':`<label class="mini">Cobra<input data-cq="${i}" data-f="cobra" value="${esc(r.cobra)}" inputmode="decimal" placeholder="€"${ro}></label>${sanChip(r,i)}<button type="button" class="ep chip ep-${ei}" data-cyc="${i}"${r.firma?'':rt} title="${r.firma?'Ver la firma':'Toca para cambiar'}">${e}${r.firma&&!r.firma.sin?' ✍':''}</button>`}${eCua?`<button type="button" class="x2" data-rm="${i}" aria-label="Quitar">×</button>`:'<span></span>'}</div>${r.sOpen&&eSan?sanPanel(r,i):''}`}).join(''):'<p class="muted small">Sin músicos todavía. Añádelos abajo.</p>';cqTot();if($('#pregBox')?.open)pregMus()}
+/* ---- Mensaje para preguntar a un músico (pedido por Vicente el 23/12/2026) ---- */
+const franjaHora=h=>{const m=String(h||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return '';const x=+m[1]*60+ +m[2];return x<660?'Mañana':x<960?'Mediodía':x<1230?'Tarde':'Noche'};
+function pregTexto(){const f=$('#frm'),v=k=>(f?.elements[k]?.value||'').trim(),d=v('fecha')?pd(v('fecha')):null;
+ const dia=d?`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)}`:'';
+ const cab=[dia,franjaHora(v('hora'))].filter(Boolean).join(' ');
+ const det=($('#pgDet')?.value||'').trim(),dur=($('#pgDur')?.value||'').trim(),pr=($('#pgEur')?.value||'').trim().replace(/\s*€$/,''),hn=v('horaNota');
+ const hora=v('hora')?(hn?`empezamos a las ${v('hora')}h, ${hn}`:`empezamos a las ${v('hora')}h`):hn;
+ const L=['Buenas!🙋🏻‍♂️','','Acto con 🐆:',''];
+ if(cab)L.push(`*${cab}*`);if(v('titulo'))L.push(v('titulo'));if(det)L.push(det);
+ if(v('pueblo')||v('lugar')){L.push('');if(v('pueblo'))L.push(`${v('pueblo')}📍`);if(v('lugar'))L.push(v('lugar'))}
+ const dl=[dur,hora?`(${hora})`:''].filter(Boolean).join(' ');if(dl)L.push('',dl);
+ if(pr)L.push('',`${pr}€.`);
+ L.push('','Puedes?🫡');return L.join('\n')}
+function pregPrecio(){const c={};for(const r of cq){const x=String(r.cobra??'').trim();if(x&&r.cv!=='No puede')c[x]=(c[x]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}
+const telWa=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9)n='34'+n;return n.length>=11?n:''};
+function pregMus(){const box=$('#pgMus');if(!box)return;const pend=cq.filter(r=>r.id&&r.cv==='Pendiente');
+ if(!pend.length){box.innerHTML='<p class="small muted" style="margin:8px 0 0">Cuando añadas músicos al cuadrante como «Pendiente», aparecerán aquí para abrir su WhatsApp con el mensaje.</p>';return}
+ box.innerHTML=`<p class="small" style="margin:10px 0 0"><b>Enviar a</b> (abre su WhatsApp con el mensaje):</p><div class="ccchips">${pend.map(r=>{const m=S.musicos.find(x=>x.id===r.id)||{},tl=telWa(m.telefono);return tl?`<button type="button" class="chip2" data-pgwa="${esc(tl)}">${esc(m.nombre||'')} 📲</button>`:`<span class="chip2" style="opacity:.55" title="No tiene teléfono en su ficha">${esc(m.nombre||'')} · sin teléfono</span>`}).join('')}</div>`}
+function pregGen(){const t=$('#pgTxt');if(t)t.value=pregTexto();pregMus()}
+document.addEventListener('toggle',e=>{if(e.target.id==='pregBox'&&e.target.open){const p=$('#pgEur');if(p&&!p.value)p.value=pregPrecio();pregGen()}},true);
+document.addEventListener('input',e=>{if(['pgDet','pgDur','pgEur'].includes(e.target.id))pregGen()});
+document.addEventListener('click',e=>{const t=e.target.closest('#pgCopy,#pgRegen,[data-pgwa]');if(!t)return;
+ if(t.id==='pgRegen'){pregGen();return}
+ const txt=$('#pgTxt').value;
+ if(t.id==='pgCopy'){navigator.clipboard.writeText(txt).then(()=>{t.textContent='¡Copiado!';setTimeout(()=>{if(t.isConnected)t.textContent='Copiar mensaje'},2500)}).catch(()=>{const a=$('#pgTxt');a.focus();a.select();t.textContent='Selecciona y copia el texto'});return}
+ window.open('https://wa.me/'+t.dataset.pgwa+'?text='+encodeURIComponent(txt),'_blank')});
 function addMus(){const inp=$('#addName'),n=inp.value.trim();if(!n)return;
  const m=S.musicos.find(x=>String(x.nombre).toLowerCase()===n.toLowerCase());
  if(m&&cq.some(r=>r.id===m.id)){const r=cq.find(r=>r.id===m.id);if(r.cv==='No puede')cvSet(r,'Pendiente');inp.value='';rCq();return}
