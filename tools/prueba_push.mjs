@@ -67,6 +67,8 @@ ver(!enviados.some((e) => e.url.includes('vicente')), 'a Vicente (primera vez) n
   const L = F.novedades([], [], { t: 1, a: {} }, 'Roberto Sirvent', TODAY, reuniones);
   ver(L.length === 1 && /Tarea para ti: Llamar a Novelda \(antes del 01\/02\/2099\)/.test(L[0].txt) && L[0].por === 'Alejandro Gandía', 'avisa al responsable de una tarea nueva de una reunión (aunque su nombre esté escrito en minúsculas)');
   ver(F.novedades([], [], { t: 1, a: {} }, 'Vicente Calpena', TODAY, reuniones).length === 0, 'a los demás no les avisa');
+  const varios = [{ id: 'r2', acciones: [{ id: 'y1', texto: 'Comprar timbales', resps: ['Roberto Sirvent', 'Vicente Calpena'], resp: 'Roberto Sirvent, Vicente Calpena', estado: 'Pendiente', t: 9, por: 'Alejandro Gandía' }] }];
+  ver(['Roberto Sirvent', 'Vicente Calpena'].every((n) => F.novedades([], [], { t: 1, a: {} }, n, TODAY, varios).length === 1) && F.novedades([], [], { t: 1, a: {} }, 'Pascual Sellés', TODAY, varios).length === 0, 'una tarea de varias personas avisa a cada una de ellas');
 }
 ver(!!guardados['pushvisto-vicente-calpena'], 'y se guarda su punto de partida');
 ver(guardados['push-roberto-sirvent']?.subs.length === 1 && guardados['push-roberto-sirvent'].subs[0].endpoint.endsWith('vivo'), 'el móvil que ya no existe (410) se quita de la lista');

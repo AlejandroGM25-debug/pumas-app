@@ -52,6 +52,7 @@ with sync_playwright() as pw:
     m = [x for x in movs(p) if x['concepto'] == 'Cuerdas'][0]
     ver(m['pagadoPor'] == 'Alejandro Gandía' and m['devEstado'] == 'Pendiente', 'se guarda como pendiente de devolver a «Alejandro Gandía» (escrito como siempre)')
     ver(saldos(p)['Efectivo'] == 100, 'todavía no resta nada de las cuentas')
+    p.wait_for_selector('#devCard:not([hidden])', timeout=5000)
     ver(p.locator('#devCard').is_visible() and 'Cuerdas' in p.inner_text('#porDevolver') and 'Alejandro Gandía: 40' in p.inner_text('#devTot'), '«Por devolver» enseña la compra y cuánto se le debe')
     ver(p.inner_text('#tcPend') == '1', 'cuenta en el número de «Pendiente»')
 
@@ -87,6 +88,7 @@ with sync_playwright() as pw:
     print('Tesorería sin «Devoluciones» (por ejemplo, Antonio)')
     seed = dict(SEED); seed['movs'] = [
         {'id': 'p1', 'fecha': '2026-12-20', 'tipo': 'Gasto', 'concepto': 'Pendiente', 'importe': 30, 'cuenta': 'Efectivo', 'pagadoPor': 'Vicente Calpena', 'devEstado': 'Pendiente'},
+        {'id': 't1', 'fecha': '2026-12-18', 'tipo': 'Gasto', 'concepto': 'Con ticket equivocado', 'importe': 12, 'cuenta': 'Efectivo', 'ticket': 'tk/2026-12-18-mal.jpg'},
         {'id': 'd1', 'fecha': '2026-12-19', 'tipo': 'Gasto', 'concepto': 'Devuelta', 'importe': 20, 'cuenta': 'Efectivo', 'pagadoPor': 'Vicente Calpena', 'devEstado': 'Devuelto', 'devCuenta': 'Cajamar', 'devFecha': '2026-12-20'}]
     b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(service_workers='block', viewport={'width': 1200, 'height': 900})
@@ -106,6 +108,13 @@ with sync_playwright() as pw:
     p.fill('#fb textarea[name=notas]', 'nota nueva'); p.click('#save'); p.wait_for_selector('#dlg', state='hidden'); p.wait_for_timeout(200)
     d = [x for x in movs(p) if x['id'] == 'd1'][0]
     ver(d['notas'] == 'nota nueva' and d['devEstado'] == 'Devuelto' and d['devCuenta'] == 'Cajamar', 'en una compra ya devuelta puede cambiar la nota, y la devolución se queda como estaba')
+    print('Quitar un ticket subido por error')
+    p.click('[data-tseg="movs"]'); p.click('#mBody [data-open="movs:t1"]'); p.wait_for_selector('#dlg[open]')
+    p.click('#fb [data-tkdel="ticket"]')
+    ver('Ticket quitado' in p.inner_text('#tk-ticket'), 'en la compra se puede quitar el ticket')
+    p.click('#save'); p.wait_for_selector('#dlg', state='hidden'); p.wait_for_timeout(2000)
+    ver(not [x for x in movs(p) if x['id'] == 't1'][0].get('ticket'), 'al guardar, la compra se queda sin ticket')
+    ver(p.evaluate("window.__BORRADOS||[]") == ['tickets/tk/2026-12-18-mal.jpg'], 'y el archivo del ticket se borra')
     ver(not errores, 'sin errores en la página' + (': ' + ' | '.join(errores) if errores else ''))
     b.close()
 srv.shutdown()

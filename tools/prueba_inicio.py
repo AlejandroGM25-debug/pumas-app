@@ -65,11 +65,11 @@ with sync_playwright() as pw:
     ver('Restaurar el bombo' in mis and '¡se pasó!' in mis and 'Hacer el reel' not in mis, '«Mis tareas»: solo las mías, avisando si se pasó la fecha')
     ver('Tareas del grupo' in t and 'Hacer el reel' in t and 'Ana' in t, '«Tareas del grupo»: las de los demás, por persona')
     p.click('#inicio [data-tsnew]'); p.wait_for_selector('#dlgTarea[open]')
-    ver(p.input_value('#tsResp') == 'Prueba', 'una tarea nueva viene a mi nombre')
-    p.fill('#tsTxt', 'Llamar a la comparsa'); p.fill('#tsResp', 'Berto'); p.fill('#tsFecha', F(5)); p.click('#dlgTarea [data-tssave]'); p.wait_for_timeout(300)
+    ver(p.get_attribute('#dlgTarea [data-tsresp="Prueba"]', 'aria-pressed') == 'true', 'una tarea nueva viene a mi nombre')
+    p.fill('#tsTxt', 'Llamar a la comparsa'); p.click('#dlgTarea [data-tsresp="Prueba"]'); p.click('#dlgTarea [data-tsresp="Pascual Sellés"]'); p.click('#dlgTarea [data-tsresp="Roberto Sirvent"]'); p.fill('#tsFecha', F(5)); p.click('#dlgTarea [data-tssave]'); p.wait_for_timeout(300)
     s = [r for r in rs() if r['id'] == 'tareas'][0]
     x = s['acciones'][0]
-    ver(s.get('suelta') and x['texto'] == 'Llamar a la comparsa' and x['resp'] == 'Berto' and x['por'] == 'Prueba' and x['t'] > 0, 'la tarea suelta se guarda con quién la puso (para avisar a Berto)')
+    ver(s.get('suelta') and x['texto'] == 'Llamar a la comparsa' and x['resps'] == ['Pascual Sellés', 'Roberto Sirvent'] and x['por'] == 'Prueba' and x['t'] > 0, 'la tarea suelta se guarda con quién la puso (para avisar a Berto)')
     ver('Llamar a la comparsa' in p.inner_text('#inicio') , 'sale en las tareas del grupo')
     p.click(f'#inicio [data-tsedit="{x["id"]}"]'); p.wait_for_selector('#dlgTarea[open]'); p.select_option('#tsEst', 'Hecho'); p.click('#dlgTarea [data-tssave]'); p.wait_for_timeout(300)
     ver('Llamar a la comparsa' not in p.inner_text('#inicio'), 'al marcarla hecha desaparece')

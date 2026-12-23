@@ -42,7 +42,7 @@ function novedades(actos, presupuestos, visto, yo, TODAY, reuniones = []) {
   const ids = new Set(actos.map((a) => a.id));
   for (const [id, h] of Object.entries(snap)) { if (ids.has(id)) continue; const [f, , , tit, pue] = h.split('|'); if (f >= TODAY) L.push({ txt: `Acto borrado: ${fdmy(f)} · ${tit || 'Acto'}${pue ? ' · ' + pue : ''}` }); }
   for (const r of presupuestos) for (const x of r.hist || []) if (x.fecha > t && x.por !== yo) L.push({ txt: `Presupuesto «${r.titulo || 'sin nombre'}»${r.pueblo ? ' (' + r.pueblo + ')' : ''}: ${P_TXT[x.est] || x.est}`, por: x.por });
-  for (const r of reuniones) for (const x of r.acciones || []) if (yo && normTxt(x.resp) === normTxt(yo) && (x.t || 0) > t && x.por !== yo && x.estado !== 'Hecho') L.push({ txt: `Tarea para ti: ${x.texto}${x.fecha ? ' (antes del ' + fdmy(x.fecha) + ')' : ''}`, por: x.por });
+  for (const r of reuniones) for (const x of r.acciones || []) if (yo && (Array.isArray(x.resps) && x.resps.length ? x.resps : String(x.resp || '').split(/\s*,\s*/)).some((n) => normTxt(n) === normTxt(yo)) && (x.t || 0) > t && x.por !== yo && x.estado !== 'Hecho') L.push({ txt: `Tarea para ti: ${x.texto}${x.fecha ? ' (antes del ' + fdmy(x.fecha) + ')' : ''}`, por: x.por });
   return L;
 }
 

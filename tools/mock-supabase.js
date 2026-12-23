@@ -26,7 +26,7 @@
     rpc: (n) => n === 'yo' ? ok({ nombre: 'Prueba', zonas: window.__ZONAS || ['tesoreria', 'cuadrantes', 'inventario', 'admin'] }) : n === 'siguiente_numero' ? ok(1) : ok(true),
     from: query,
     channel: () => { const c = { on: () => c, subscribe: (cb) => { cb && cb('SUBSCRIBED'); return c; } }; return c; },
-    storage: { from: () => ({ upload: () => ok({}), createSignedUrl: () => ok({ signedUrl: 'about:blank' }), remove: () => ok(null) }) },
+    storage: { from: (b) => ({ upload: () => ok({}), createSignedUrl: () => ok({ signedUrl: 'about:blank' }), remove: (L) => { (window.__BORRADOS ??= []).push(...L.map((x) => b + '/' + x)); return ok(null); } }) },
     functions: { invoke: () => ok({ mensaje: 'ok' }) }
   };
   window.supabase = { createClient: () => client };

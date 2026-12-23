@@ -52,13 +52,13 @@ Deno.serve(async (req) => {
 
     // ---- 1 · Actos y cuadrantes
     const UBIC = [['quedada', 'Quedada'], ['aparcamiento', 'Aparcamiento'], ['comienzo', 'Comienzo']];
-    const hActos = [['Fecha', 'Hora del acto', 'Especificaciones de la hora', 'Hora de quedada', 'Acto', 'Pueblo', 'Lugar del acto', 'Mapa', 'Más ubicaciones', 'Tipo', 'Estado', 'Cobrado en', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
+    const hActos = [['Fecha', 'Hora del acto', 'Especificaciones de la hora', 'Hora de quedada', 'Repertorio', 'Acto', 'Pueblo', 'Lugar del acto', 'Mapa', 'Más ubicaciones', 'Tipo', 'Estado', 'Cobrado en', 'Cliente', 'Contacto', 'Uniforme', 'Indicaciones de ropa', 'Nº músicos', 'Coches', 'Material', 'Notas']];
     const hMus = [['Fecha', 'Acto', 'Pueblo', 'Músico', 'Instrumento', 'Cobra (€)', 'Multa (€)', 'Gasolina (€)', 'Sobre (€)', 'Estado del pago', 'Firma']];
     for (const a of ord) {
       const coches = (a.coches || []).filter((c) => c.cmid || c.conductor || c.salida || c.lleva || (c.pax || []).length).map((c) => `${c.cmid ? quien(c.cmid) : quien(c.conductor) || '?'}${c.salida ? ' (sale de ' + c.salida + (c.hora ? ' a las ' + c.hora : '') + (c.horaNota ? ', ' + c.horaNota : '') + ')' : ''}${(c.pax || []).filter((m) => !(c.sube?.[m] > 0)).length ? ': ' + c.pax.filter((m) => !(c.sube?.[m] > 0)).map(quien).join(', ') : ''}${(c.paradas || []).map((x, j) => { const ps = (c.pax || []).filter((m) => c.sube?.[m] === j + 1).map(quien); return ` → parada en ${x.lugar || '?'}${x.hora ? ' a las ' + x.hora : ''}${ps.length ? ': ' + ps.join(', ') : ''}`; }).join('')}${c.lleva ? ' lleva a ' + c.lleva : ''}`).join(' | ') + ((a.yaAlli || []).length ? `${(a.coches || []).length ? ' | ' : ''}Ya en ${a.pueblo || 'el pueblo'}: ${a.yaAlli.map(quien).join(', ')}` : '');
       const mat = (a.material || []).map((m) => `${I[m.inv] || m.inv}${m.quien ? ' → ' + quien(m.quien) : ''}`).join(' | ');
       const ub = UBIC.filter(([k]) => a.ubic?.[k]?.lugar || a.ubic?.[k]?.mapa).map(([k, t]) => `${t}: ${a.ubic[k].lugar || ''}${a.ubic[k].mapa ? ' ' + a.ubic[k].mapa : ''}`).join(' | ');
-      hActos.push([a.fecha || '', a.hora || '', a.horaNota || '', a.llegada || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.mapa || '', ub, a.tipo || '', a.estado || '', a.estado === 'Cobrado' ? Object.entries(repCobro(a)).map(([k, v]) => Object.keys(repCobro(a)).length > 1 ? `${k} ${v} €` : k).join(' + ') : '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
+      hActos.push([a.fecha || '', a.hora || '', a.horaNota || '', a.llegada || '', a.repertorio || '', a.titulo || '', a.pueblo || '', a.lugar || '', a.mapa || '', ub, a.tipo || '', a.estado || '', a.estado === 'Cobrado' ? Object.entries(repCobro(a)).map(([k, v]) => Object.keys(repCobro(a)).length > 1 ? `${k} ${v} €` : k).join(' + ') : '', a.cliente || '', a.contacto || '', a.uniforme || '', a.indicaciones || '', (a.musicos || []).length, coches, mat, a.notas || '']);
       for (const mid of a.musicos || []) {
         const cobra = num(a.pagos?.[mid]), mu = multaDe(a.id, mid), f = a.firmas?.[mid];
         const ga = gasDeA(a, mid);
@@ -118,12 +118,12 @@ Deno.serve(async (req) => {
     // ---- 5 · Reuniones (actas y tareas)
     const actas = reuniones.filter((r) => r.id !== 'tareas').sort((a, b) => String(b.fecha || '').localeCompare(a.fecha || ''));
     const activos = musicos.filter((m) => m.activo !== 'Baja');
-    const hAct = [['Fecha', 'Hora', 'Tipo', 'Lugar', 'Estado', 'Asistentes', 'No asistieron', 'Invitados', 'Próxima reunión']];
+    const hAct = [['Fecha', 'Hora', 'Tipo', 'Lugar', 'Estado', 'Asistentes', 'No asistieron', 'Invitados', 'Próxima reunión', 'Puntos pendientes']];
     const hPun = [['Fecha de la reunión', 'Nº', 'Punto', 'Lo que se habló', 'Lo que se decidió', 'A favor', 'En contra', 'Abstenciones']];
     const hTar = [['Tarea', 'Responsable', 'Fecha límite', 'Estado', 'De dónde sale', 'Puesta por']];
     for (const r of actas) {
       const as = new Set(r.asistentes || []);
-      hAct.push([r.fecha || '', r.hora || '', r.tipo || '', r.lugar || '', r.estado || 'Borrador', (r.asistentesNom || (r.asistentes || []).map(quien)).join(', '), (r.miembros ? r.miembros.filter((n) => !(r.asistentesNom || []).includes(n)) : activos.filter((m) => !as.has(m.id)).map((m) => m.nombre)).join(', '), r.invitados || '', r.proxima?.fecha ? r.proxima.fecha + (r.proxima.hora ? ' ' + r.proxima.hora : '') : '']);
+      hAct.push([r.fecha || '', r.hora || '', r.tipo || '', r.lugar || '', r.estado || 'Borrador', (r.asistentesNom || (r.asistentes || []).map(quien)).join(', '), (r.miembros ? r.miembros.filter((n) => !(r.asistentesNom || []).includes(n)) : activos.filter((m) => !as.has(m.id)).map((m) => m.nombre)).join(', '), r.invitados || '', r.proxima?.fecha ? r.proxima.fecha + (r.proxima.hora ? ' ' + r.proxima.hora : '') : '', (r.pendientes || []).join(' | ')]);
       (r.puntos || []).forEach((p, i) => hPun.push([r.fecha || '', i + 1, p.titulo || '', p.notas || '', p.acuerdo || '', p.voto ? num(p.voto.si) : '', p.voto ? num(p.voto.no) : '', p.voto ? num(p.voto.abs) : '']));
     }
     for (const r of reuniones) for (const x of r.acciones || []) hTar.push([x.texto || '', x.resp || '', x.fecha || '', x.estado || 'Pendiente', r.id === 'tareas' ? 'Tarea suelta' : 'Reunión del ' + (r.fecha || '') + ((r.puntos || []).find((p) => p.id && p.id === x.pid)?.titulo ? ' · ' + r.puntos.find((p) => p.id === x.pid).titulo : ''), x.por || '']);

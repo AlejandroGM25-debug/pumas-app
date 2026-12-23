@@ -10,7 +10,7 @@ SEED = {
   'musicos': [{'id': k, 'nombre': v, 'instrumento': 'Trompeta', 'activo': 'Activo'} for k, v in NOM.items()] + [{'id': 'mb', 'nombre': 'Baja', 'activo': 'Baja'}],
   'config': [{'id': 'visto-prueba', 't': 5, 'a': {}, 'nombre': 'Prueba'}],
   'reuniones': [
-    {'id': 'r25', 'fecha': '2025-12-28', 'tipo': 'Fin de año', 'estado': 'Cerrada', 'lugar': 'Casa de la Música', 'asistentes': ['m1', 'm2'],
+    {'id': 'r25', 'fecha': '2025-12-28', 'tipo': 'Fin de año', 'estado': 'Cerrada', 'pendientes': ['Seguro de responsabilidad civil', 'Registrarnos en Novelda'], 'lugar': 'Casa de la Música', 'asistentes': ['m1', 'm2'],
      'puntos': [{'titulo': 'Estrategia 2026', 'notas': 'Crecer', 'acuerdo': 'Subir precios', 'voto': {'si': 8, 'no': 1, 'abs': 0}}],
      'acciones': [{'id': 'x1', 'texto': 'Registrarnos en el Ayto. de Novelda', 'resp': 'prueba', 'fecha': '2026-01-15', 'estado': 'Pendiente', 't': 99, 'por': 'Ana'},
                   {'id': 'x2', 'texto': 'Hecha', 'resp': 'Ana', 'estado': 'Hecho', 't': 99, 'por': 'Ana'}]},
@@ -69,19 +69,30 @@ with sync_playwright() as pw:
     ver(p.input_value('#dlgReu [data-rf="p.0.titulo"]') == 'Comprar bombo', 'los puntos se pueden reordenar')
     ver(p.locator('#dlgReu .rsec h3', has_text='Plan de acción').count() == 0 and p.locator('#dlgReu .rpunto [data-rxadd]').count() == 2, 'ya no hay plan de acción aparte: cada punto tiene «+ Añadir tarea»')
     p.locator('#dlgReu .rpunto').first.locator('[data-rxadd]').click()
-    opts = p.eval_on_selector_all('#dlgReu [data-rf="x.0.resp"] option', 'o=>o.map(x=>x.textContent)')
-    ver(len(opts) == 10 and 'Pascual Sellés' in opts and 'Berto' not in opts, 'la tarea se asigna eligiendo a uno de los 9 de la directiva')
-    p.fill('#dlgReu [data-rf="x.0.texto"]', 'Pedir presupuesto del bombo'); p.select_option('#dlgReu [data-rf="x.0.resp"]', 'Roberto Sirvent'); p.fill('#dlgReu [data-rf="x.0.fecha"]', '2027-01-10')
+    opts = p.eval_on_selector_all('#dlgReu [data-rxresp="0"]', 'o=>o.map(x=>x.dataset.n)')
+    ver(len(opts) == 9 and 'Pascual Sellés' in opts and 'Berto' not in opts, 'la tarea se asigna tocando a los de la directiva')
+    p.fill('#dlgReu [data-rf="x.0.texto"]', 'Pedir presupuesto del bombo'); p.click('#dlgReu [data-rxresp="0"][data-n="Roberto Sirvent"]'); p.click('#dlgReu [data-rxresp="0"][data-n="Pascual Sellés"]'); p.fill('#dlgReu [data-rf="x.0.fecha"]', '2027-01-10')
+    rec = p.inner_text('#dlgReu .rrec')
+    ver('Pendiente de la reunión del 28/12/2025' in rec and 'Seguro de responsabilidad civil' in rec and 'Registrarnos en Novelda' in rec, 'al hacer la siguiente acta, recuerda los puntos pendientes de la anterior')
+    p.click('#dlgReu [data-rtraer="Seguro de responsabilidad civil"]')
+    ver(p.input_value('#dlgReu [data-rf="p.2.titulo"]') == 'Seguro de responsabilidad civil' and 'Seguro' not in p.inner_text('#dlgReu .rrec'), '«Añadir al orden del día» lo pone como punto y deja de recordarlo')
+    p.click('#dlgReu [data-rpdel="2"]')
+    p.click('#dlgReu [data-rpenadd]'); p.fill('#dlgReu [data-rf="pendientes.0"]', 'Comprar papeles')
+    p.click('#dlgReu [data-rpenpunto="1"]')
+    ver(p.input_value('#dlgReu [data-rf="pendientes.1"]') == 'Calendario de enero', '«Dejar pendiente para la próxima reunión» copia el punto a pendientes')
+    p.click('#dlgReu [data-rpendel="1"]')
     p.click('#dlgReu [data-rwa]'); txt = p.evaluate('navigator.clipboard.readText()')
     ver('*REUNIÓN PUMA\'S BAND*' in txt and '🕒 20:30' in txt and '📍 Casa de la Música https://maps.app.goo.gl/' in txt and '1. Comprar bombo\n2. Calendario de enero' in txt, 'copia el orden del día para WhatsApp, con el mapa de la Casa de la Música')
     p.click('#dlgReu [data-rsave]'); p.wait_for_selector('#dlgReu', state='hidden'); p.wait_for_timeout(200)
     n = [r for r in rs() if r['id'] != 'r25'][0]
+    ver(n.get('pendientes') == ['Comprar papeles'], 'se guardan los puntos pendientes')
     ver(n['fecha'] == '2026-12-29' and n['asistentes'] == ['m1', 'n:Pascual Sellés'] and n['asistentesNom'] == ['Alejandro Gandia', 'Pascual Sellés'] and len(n['miembros']) == 9 and n['estado'] == 'Borrador' and n['creadoPor'] == 'Prueba', 'se guarda como borrador con fecha y asistentes')
     pid = n['puntos'][0].pop('id', None); n['puntos'][1].pop('id', None)
     ver(pid and n['acciones'][0]['pid'] == pid, 'la tarea queda dentro de su punto')
     ver(n['puntos'][0] == {'titulo': 'Comprar bombo', 'notas': '', 'acuerdo': 'Se compra', 'voto': {'si': 7, 'no': 2, 'abs': 0}}, 'el punto guarda el acuerdo y la votación')
     x = n['acciones'][0]
-    ver(x['texto'] == 'Pedir presupuesto del bombo' and x['resp'] == 'Roberto Sirvent' and x['estado'] == 'Pendiente' and x['por'] == 'Prueba' and x['t'] > 0, 'la tarea guarda responsable, quién la puso y cuándo (para avisar)')
+    ver(x['resps'] == ['Roberto Sirvent', 'Pascual Sellés'] and x['resp'] == 'Roberto Sirvent, Pascual Sellés', 'una tarea puede ser de varias personas')
+    ver(x['texto'] == 'Pedir presupuesto del bombo' and x['resps'][0] == 'Roberto Sirvent' and x['estado'] == 'Pendiente' and x['por'] == 'Prueba' and x['t'] > 0, 'la tarea guarda responsable, quién la puso y cuándo (para avisar)')
     t = p.inner_text('#rList')
     ver(t.index('29') < t.index('28'), 'la lista va de la más reciente a la más antigua')
     print('Cerrar el acta, PDF y filtros')
@@ -89,12 +100,14 @@ with sync_playwright() as pw:
     p.click('#dlgReu [data-rcerrar]'); p.wait_for_timeout(300)
     ver([r for r in rs() if r['id'] == n['id']][0]['estado'] == 'Cerrada', '«Cerrar acta» la deja cerrada')
     ver('Reabrir' in p.inner_text('#dlgReu [data-rcerrar]'), 'y se puede reabrir')
-    with p.expect_popup() as pop: p.click('#dlgReu [data-rpdf]')
+    with p.expect_download() as dl: p.click('#dlgReu [data-rpdf]')
+    ver(dl.value.suggested_filename == 'Acta de la reunión del 29-12-2026.pdf', 'el PDF se llama «Acta de la reunión del 29-12-2026.pdf»')
     p.wait_for_timeout(500)
     d = json.dumps(p.evaluate("window.__pdf.content"), ensure_ascii=False)
     if __import__('os').environ.get('PDF_OUT'): open(__import__('os').environ['PDF_OUT'], 'w').write(json.dumps(p.evaluate("({...window.__pdf,footer:null})"), ensure_ascii=False))
-    ver('ACTA DE REUNIÓN' in d and 'Asistentes (2)' in d and 'No asistieron: ' in d and 'Roberto Sirvent' in d and 'Pascual Sellés' in d and 'Votación: 7 a favor · 2 en contra · 0 abstenciones' in d and 'Pedir presupuesto del bombo → Roberto Sirvent' in d and 'BORRADOR' not in d, 'el PDF lleva asistentes, quién faltó, votación y plan de acción')
+    ver('ACTA DE REUNIÓN' in d and 'Asistentes (2)' in d and 'No asistieron: ' in d and 'Roberto Sirvent' in d and 'Pascual Sellés' in d and 'Votación: 7 a favor · 2 en contra · 0 abstenciones' in d and 'Pedir presupuesto del bombo → Roberto Sirvent, Pascual Sellés' in d and 'Puntos pendientes para la próxima reunión' in d and 'Comprar papeles' in d and 'BORRADOR' not in d, 'el PDF lleva asistentes, quién faltó, votación y plan de acción')
     p.click('#dlgReu [data-ruclose]')
+    ver('Para la próxima reunión' in p.inner_text('#rTareas') and 'Comprar papeles' in p.inner_text('#rTareas'), 'en Reuniones sale lo pendiente para la próxima')
     p.select_option('#rY', '2025'); ver(p.locator('#rList .rcard').count() == 1, 'filtro por año')
     p.select_option('#rY', ''); p.fill('#rq', 'bombo'); ver(p.locator('#rList .rcard').count() == 1, 'el buscador busca dentro de las actas')
     p.fill('#rq', '')
