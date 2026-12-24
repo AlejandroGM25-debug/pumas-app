@@ -97,7 +97,7 @@ console.log('Avisos de dinero: cobros atrasados y resumen del mes');
   ver(F.resumenMes(nov, mv, [], {}, '2026-12-01', 10).mes === '2026-12' && !F.resumenMes(nov, mv, [], {}, '2026-12-01', 10).datos, 'la primera vez solo apunta el mes, no manda nada');
   ver(!F.resumenMes(nov, mv, [], { mes: '2026-11' }, '2026-12-01', 8).datos, 'el día 1 espera a las 9:00');
   const m = F.resumenMes(nov, mv, [], { mes: '2026-11' }, '2026-12-01', 9);
-  ver(m.datos?.title === "Puma's Band · Resumen de noviembre" && /2 actos · contratado 1\.500 €/.test(m.datos.body) && /Cobrado 1\.000 € · falta por cobrar 500 €/.test(m.datos.body) && /Queda para el grupo: 355 €/.test(m.datos.body) && /Compras y gastos: 40 €/.test(m.datos.body), 'el día 1 manda el resumen del mes anterior: ' + JSON.stringify(m.datos?.body));
+  ver(m.datos?.title === "Puma's Band · Resumen de noviembre" && /2 actos · contratado 1\.500 €/.test(m.datos.body) && /Cobrado 1\.000 € · falta por cobrar 500 €/.test(m.datos.body) && /Queda para el grupo: 355 €/.test(m.datos.body) && /Compras y gastos: 40 €/.test(m.datos.body) && /Pagado a músicos: 600 €/.test(m.datos.body) && m.datos.url === '/#resumen', 'el día 1 manda el resumen del mes anterior: ' + JSON.stringify(m.datos?.body));
   ver(!F.resumenMes(nov, mv, [], { mes: '2026-12' }, '2026-12-01', 12).datos, 'y solo una vez');
   // en la pasada: solo Contabilidad/admin reciben los cobros
   const cfg = [{ id: 'push-ana', nombre: 'Ana', subs: [sub('https://push.prueba/ana')] }, { id: 'pushvisto-ana', t: Date.now(), a: {}, mes: '2026-12' },

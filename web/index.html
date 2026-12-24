@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-falta-instrumento-2">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-resumen-mes">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -361,7 +361,7 @@ button.anr{cursor:pointer}
    <button type="button" class="qb" data-new="movs" data-tipo="Traspaso">⇄ Traspaso<small>entre caja y cuentas</small></button>
    <button type="button" class="qb" data-saldos>Ajustar saldos<small>si no cuadra</small></button>
   </div>
-  <div class="seg" id="tSeg"><button type="button" data-tseg="pend" aria-pressed="true">Pendiente <span class="tc" id="tcPend"></span></button><button type="button" data-tseg="cob" aria-pressed="false">Cobrados</button><button type="button" data-tseg="movs" aria-pressed="false">Compras y gastos</button><button type="button" data-tseg="sob" aria-pressed="false">Sobres</button><button type="button" data-tseg="mus" aria-pressed="false">Por músico</button><button type="button" data-tseg="fac" aria-pressed="false">Facturas <span class="tc" id="tcFac"></span></button><button type="button" data-tseg="res" aria-pressed="false">Resumen del año</button></div>
+  <div class="seg" id="tSeg"><button type="button" data-tseg="pend" aria-pressed="true">Pendiente <span class="tc" id="tcPend"></span></button><button type="button" data-tseg="cob" aria-pressed="false">Cobrados</button><button type="button" data-tseg="movs" aria-pressed="false">Compras y gastos</button><button type="button" data-tseg="sob" aria-pressed="false">Sobres</button><button type="button" data-tseg="mus" aria-pressed="false">Por músico</button><button type="button" data-tseg="fac" aria-pressed="false">Facturas <span class="tc" id="tcFac"></span></button><button type="button" data-tseg="mes" aria-pressed="false">Resumen del mes</button><button type="button" data-tseg="res" aria-pressed="false">Resumen del año</button></div>
   <div class="tp" data-tp="pend">
    <div class="two"><div class="card"><h3>Por cobrar</h3><p class="small muted" style="margin:2px 0 0">Cuando os paguen, toca dónde ha entrado el dinero.</p><div id="porCobrar" style="margin-top:6px"></div></div>
     <div class="card"><h3>Por pagar a músicos</h3><p class="small muted" style="margin:2px 0 0">Toca un acto para marcar sobres y pagos.</p><div id="porPagar" style="margin-top:6px"></div></div></div>
@@ -389,6 +389,10 @@ button.anr{cursor:pointer}
   <div class="tp" data-tp="fac" hidden>
    <div class="bar"><h3 style="margin-right:auto">Facturas</h3><select id="fYear" style="width:auto" aria-label="Año"></select><button type="button" class="btn pri" id="fNew" hidden>+ Nueva factura</button></div>
    <div id="fList"></div>
+  </div>
+  <div class="tp" data-tp="mes" hidden>
+   <div class="bar"><h3 style="margin-right:auto">Resumen del mes</h3><select id="mSel" style="width:auto" aria-label="Mes"></select><button type="button" class="btn" id="mCopy">Copiar para WhatsApp</button></div>
+   <div id="mRes"></div>
   </div>
   <div class="tp" data-tp="res" hidden>
    <div class="bar"><h3 style="margin-right:auto">Temporada</h3><select id="tYear" style="width:auto" aria-label="Temporada"></select></div>
@@ -553,7 +557,55 @@ function rAnalisis(y){const M=$('#anMargen'),C=$('#anComp');if(!M||!C)return;
   ${hasta!=='12-31'?`<p class="small muted" style="margin:0">A estas alturas de ${esc(y0)} (hasta el ${esc(fdmy(y0+'-'+hasta).slice(0,5))}) llevabais ${pa2.length} acto${pa2.length===1?'':'s'} y ${eur(vol(pa2))}.</p>`:''}
   <h4>Por pueblo</h4>${tabla('pueblo')}
   <h4>Por tipo de acto</h4>${tabla('tipo')}</div>`}
-function rTes(){rFac();rCob();rDev();rSob();const y=$('#tYear').value;rAnalisis(y);
+/* ---- Resumen del mes: todo lo que ha pasado en un mes (pedido por Alejandro el 24/12/2026) ---- */
+const MESES_C=MESES.map(m=>m[0].toUpperCase()+m.slice(1));
+const ymDe=ms=>ms?iso(new Date(ms)).slice(0,7):'';
+const mesTxt=ym=>`${MESES_C[+ym.slice(5)-1]} ${ym.slice(0,4)}`;
+const mesMas=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return iso(d).slice(0,7)};
+function datosMes(ym){const en=f=>String(f||'').startsWith(ym);
+ const todos=S.actos.filter(a=>en(a.fecha)),ac=todos.filter(a=>a.estado!=='Cancelado'&&esActuacion(a)).sort((p,q)=>String(p.fecha).localeCompare(q.fecha));
+ const otros=todos.filter(a=>a.estado!=='Cancelado'&&!esActuacion(a)),canc=todos.filter(a=>a.estado==='Cancelado');
+ const sum=(xs,f)=>xs.reduce((t,x)=>t+num(f(x)),0),con=sum(ac,a=>a.importe),cob=sum(ac.filter(a=>a.estado==='Cobrado'),a=>a.importe),cc=ac.filter(conCuadrante);
+ const pag=sum(ac,a=>pagosActo(a)-multasActo(a)),gasol=sum(ac,a=>a.gasolina),queda=sum(cc,quedaActo);
+ const mv=S.movs.filter(m=>en(m.fecha)),gastos=mv.filter(m=>m.tipo==='Gasto'),ing=mv.filter(m=>m.tipo==='Ingreso extra'),multas=mv.filter(m=>m.tipo==='Multa');
+ const cats={};for(const g of gastos)cats[g.categoria||'Otros']=(cats[g.categoria||'Otros']||0)+num(g.importe);
+ const ppNuevos=S.presupuestos.filter(r=>en(r.creado)),hEn=est=>S.presupuestos.filter(r=>(r.hist||[]).some(x=>x.est===est&&ymDe(x.fecha)===ym));
+ const env=hEn('Enviado'),acep=hEn('Aceptado'),rech=hEn('Rechazado');
+ const ctos=S.actos.flatMap(a=>(a.docs||[]).filter(d=>d.tipo==='contrato'&&en(d.fecha)).map(d=>({a,d})));
+ const facs=S.facturas.filter(f=>en(f.fecha)),facCob=S.facturas.filter(f=>en(f.cobrada?.fecha));
+ const veces={};for(const a of ac)for(const mid of a.musicos||[])if((a.conv?.[mid]?.est||'Confirmado')!=='No puede')veces[mid]=(veces[mid]||0)+1;
+ const reus=S.reuniones.filter(r=>!esSuelta(r)&&en(r.fecha));
+ const y0=mesMas(ym,-12),ac0=S.actos.filter(a=>String(a.fecha||'').startsWith(y0)&&a.estado!=='Cancelado'&&esActuacion(a));
+ const sig=mesMas(ym,1),acS=S.actos.filter(a=>String(a.fecha||'').startsWith(sig)&&a.estado!=='Cancelado'&&esActuacion(a));
+ return {ym,ac,otros,canc,con,cob,cc,pag,gasol,queda,gastos,ing,multas,cats,ppNuevos,env,acep,rech,ctos,facs,facCob,veces,reus,y0,ac0,sig,acS,sum}}
+function rMes(){const sel=$('#mSel');if(!sel)return;
+ if(!sel.options.length){const hoy=TODAY.slice(0,7),ms=[];for(let i=1;i>=-24;i--)ms.push(mesMas(hoy,i));sel.innerHTML=ms.map(m=>`<option value="${m}">${mesTxt(m)}</option>`).join('');sel.value=mesMas(hoy,-1)}
+ const D=datosMes(sel.value),{ac,sum}=D,kv=(l,v,cls='')=>`<div class="anr"><span>${l}</span><span class="num ${cls}"><b>${v}</b></span></div>`;
+ const porTipo=Object.entries(agrupa(ac,'tipo')).sort((p,q)=>q[1].length-p[1].length).map(([k,xs])=>`${esc(k)} ${xs.length}`).join(' · ');
+ const top=Object.entries(D.veces).sort((p,q)=>q[1]-p[1]).slice(0,5);
+ let h=`<div class="ansum"><div><span class="small muted">Actos</span><b>${ac.length}${D.ac0.length?flecha(ac.length,D.ac0.length):''}</b><span class="small muted">${D.ac0.length} en ${esc(mesTxt(D.y0))}</span></div><div><span class="small muted">Contratado</span><b>${eur(D.con)}${D.ac0.length?flecha(D.con,sum(D.ac0,a=>a.importe)):''}</b></div><div><span class="small muted">Queda para el grupo</span><b class="${D.queda<0?'an-neg':''}">${D.cc.length?eur(D.queda):'—'}</b></div></div>`;
+ h+=`<div class="card ancard"><h3>Actos · ${ac.length}</h3>${porTipo?`<p class="small muted" style="margin:2px 0 6px">${porTipo}</p>`:''}${ac.length?ac.map(a=>`<button type="button" class="anr" data-open="actos:${esc(a.id)}:musicos"><span><b>${esc(a.titulo||'')}</b><br><span class="small muted">${esc(fdmy(a.fecha))} · ${esc(a.pueblo||'')} · ${esc(a.estado||'Pendiente')}</span></span><span class="num"><b>${eur(a.importe)}</b>${conCuadrante(a)?`<br><span class="small muted">queda ${eur(quedaActo(a))}</span>`:''}</span></button>`).join(''):'<p class="muted small">No hubo actos este mes.</p>'}
+  ${D.otros.length?`<p class="small muted" style="margin:8px 0 0">Otros eventos (no son actuación): ${D.otros.map(a=>esc(a.titulo||'')).join(', ')}.</p>`:''}${D.canc.length?`<p class="small muted" style="margin:4px 0 0">Cancelados: ${D.canc.map(a=>esc(a.titulo||'')).join(', ')}.</p>`:''}</div>`;
+ h+=`<div class="card ancard"><h3>Dinero</h3>${kv('Contratado',eur(D.con))}${kv('Cobrado',eur(D.cob))}${kv('Falta por cobrar',eur(D.con-D.cob),D.con-D.cob>0?'warn':'')}${kv('Pagado a músicos',eur(D.pag))}${kv('Gasolina',eur(D.gasol))}${kv('Queda para el grupo',D.cc.length?eur(D.queda):'—',D.queda<0?'an-neg':'')}${kv(`Compras y gastos${D.gastos.length?' ('+D.gastos.length+')':''}`,eur(sum(D.gastos,m=>m.importe)))}${Object.keys(D.cats).length?`<p class="small muted" style="margin:4px 0 0">${Object.entries(D.cats).sort((p,q)=>q[1]-p[1]).map(([c,v])=>`${esc(c)} ${eur(v)}`).join(' · ')}</p>`:''}${D.ing.length?kv('Ingresos extra',eur(sum(D.ing,m=>m.importe))):''}${D.multas.length?kv(`Sanciones (${D.multas.length})`,eur(sum(D.multas,m=>m.importe))):''}</div>`;
+ h+=`<div class="card ancard"><h3>Contratación</h3>${kv('Presupuestos nuevos',D.ppNuevos.length)}${kv('Enviados',D.env.length)}${kv('Aceptados',D.acep.length+(D.acep.length?' · '+eur(sum(D.acep,r=>r.total)):''))}${kv('Rechazados',D.rech.length)}${kv('Contratos hechos',D.ctos.length)}${kv('Facturas hechas',D.facs.length+(D.facs.length?' · '+eur(sum(D.facs,f=>f.total)):''))}${kv('Facturas cobradas',D.facCob.length+(D.facCob.length?' · '+eur(sum(D.facCob,f=>f.total)):''))}</div>`;
+ h+=`<div class="card ancard"><h3>Músicos</h3>${kv('Músicos distintos',Object.keys(D.veces).length)}${kv('Plazas cubiertas (músico × acto)',Object.values(D.veces).reduce((t,v)=>t+v,0))}${top.length?`<p class="small muted" style="margin:6px 0 0">Los que más actos hicieron: ${top.map(([m,v])=>`${esc(mname(m)||'¿?')} ${v}`).join(' · ')}</p>`:''}</div>`;
+ h+=`<div class="card ancard"><h3>Reuniones</h3>${D.reus.length?D.reus.map(r=>`<div class="anr"><span>${esc(fdmy(r.fecha))} · ${esc(r.tipo||'Reunión')}</span><span class="num small muted">${(r.puntos||[]).length} punto${(r.puntos||[]).length===1?'':'s'}</span></div>`).join(''):'<p class="muted small">No hubo reuniones este mes.</p>'}</div>`;
+ h+=`<div class="card ancard"><h3>${esc(mesTxt(D.sig))}</h3><p class="small" style="margin:4px 0 0">Ya hay ${D.acS.length} acto${D.acS.length===1?'':'s'} apuntado${D.acS.length===1?'':'s'}${D.acS.length?` por ${eur(sum(D.acS,a=>a.importe))}`:''}.</p></div>`;
+ $('#mRes').innerHTML=h}
+function textoMes(ym){const D=datosMes(ym),{sum}=D,L=[`*PUMA'S BAND · Resumen de ${mesTxt(ym).toLowerCase()}*`,''];
+ L.push(`🎺 *${D.ac.length} acto${D.ac.length===1?'':'s'}*${D.ac0.length?` (${D.ac0.length} en ${mesTxt(D.y0).toLowerCase()})`:''}`);for(const a of D.ac)L.push(`• ${fdmy(a.fecha).slice(0,5)} ${a.titulo||''}${a.pueblo?' ('+a.pueblo+')':''} · ${eur(a.importe)}`);
+ L.push('',`💶 *Dinero*`,`Contratado: ${eur(D.con)}`,`Cobrado: ${eur(D.cob)}`,`Falta por cobrar: ${eur(D.con-D.cob)}`,`Pagado a músicos: ${eur(D.pag)}`,`Gasolina: ${eur(D.gasol)}`);
+ if(D.cc.length)L.push(`Queda para el grupo: ${eur(D.queda)}`);L.push(`Compras y gastos: ${eur(sum(D.gastos,m=>m.importe))}`);if(D.ing.length)L.push(`Ingresos extra: ${eur(sum(D.ing,m=>m.importe))}`);if(D.multas.length)L.push(`Sanciones: ${D.multas.length} (${eur(sum(D.multas,m=>m.importe))})`);
+ L.push('',`📄 *Contratación*`,`Presupuestos: ${D.ppNuevos.length} nuevos · ${D.env.length} enviados · ${D.acep.length} aceptados · ${D.rech.length} rechazados`,`Contratos: ${D.ctos.length} · Facturas: ${D.facs.length} hechas, ${D.facCob.length} cobradas`);
+ const top=Object.entries(D.veces).sort((p,q)=>q[1]-p[1]).slice(0,5);L.push('',`👥 *Músicos*: ${Object.keys(D.veces).length} distintos${top.length?' · más actos: '+top.map(([m,v])=>`${mname(m)} ${v}`).join(', '):''}`);
+ if(D.reus.length)L.push(`🗓️ *Reuniones*: ${D.reus.map(r=>fdmy(r.fecha).slice(0,5)).join(', ')}`);
+ L.push('',`➡️ ${mesTxt(D.sig)}: ${D.acS.length} acto${D.acS.length===1?'':'s'} apuntado${D.acS.length===1?'':'s'}${D.acS.length?` (${eur(sum(D.acS,a=>a.importe))})`:''}`);return L.join('\n')}
+document.addEventListener('change',e=>{if(e.target.id==='mSel')rMes()});
+document.addEventListener('click',e=>{const t=e.target.closest('#mCopy');if(!t)return;navigator.clipboard.writeText(textoMes($('#mSel').value)).then(()=>{t.textContent='¡Copiado!';setTimeout(()=>{if(t.isConnected)t.textContent='Copiar para WhatsApp'},2500)}).catch(()=>note('No se pudo copiar.'))});
+// al tocar el aviso del resumen se abre aquí, con el mes anterior
+function irResumen(){if(location.hash!=='#resumen'||!loaded||!sesion)return;history.replaceState(null,'','#tesoreria');route();const s=$('#mSel');if(s&&s.options.length){s.value=mesMas(TODAY.slice(0,7),-1);rMes()}document.querySelector('[data-tseg="mes"]')?.click()}
+addEventListener('hashchange',irResumen);
+function rTes(){rFac();rCob();rDev();rSob();rMes();const y=$('#tYear').value;rAnalisis(y);
  const ac=S.actos.filter(a=>yr(a.fecha)===y&&a.estado!=='Cancelado'&&esActuacion(a)),mv=S.movs.filter(m=>yr(m.fecha)===y);
  const sum=(arr,f)=>arr.reduce((s,x)=>s+num(f(x)),0);
  const vol=sum(ac,a=>a.importe),cob=sum(ac.filter(a=>a.estado==='Cobrado'),a=>a.importe),bote=sum(ac,a=>a.bote);
@@ -2177,7 +2229,7 @@ document.addEventListener('change',e=>{if(['tipo','devEstado'].includes(e.target
 
 LISTAS.pagadoPor=()=>ordenados(listaCanon([yoN(),...S.musicos.map(m=>m.nombre),...S.movs.map(m=>m.pagadoPor)]));
 
-function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso);irNovedades()}
+function gStart(){$('#gcalBtn').hidden=!Z.cua;gInfo();const c=S.config.find(x=>x.id==='gcal');if(c?.aviso&&Z.cua&&Date.now()-(c.last||0)<864e5)note(c.aviso);irNovedades();irResumen()}
 
 }
 </script>

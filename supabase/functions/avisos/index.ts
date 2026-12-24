@@ -70,7 +70,7 @@ function cobrosAtrasados(actos, tipos, visto, TODAY) {
   return { atr: nuevo, datos: { title: toca.length === 1 ? "Puma's Band · Cobro atrasado" : `Puma's Band · ${toca.length} cobros atrasados`, body, n: toca.length, tag: 'cobros', url: '/#tesoreria' } };
 }
 // Resumen del mes: el día 1, desde las 9:00 (hora de España), a toda la directiva con avisos. Una vez al mes (visto.mes = 'AAAA-MM').
-function resumenMes(actos, movs, tipos, visto, TODAY, hora) {
+function resumenMes(actos, movs, tipos, visto, TODAY, hora, presupuestos = [], facturas = []) {
   const mesHoy = TODAY.slice(0, 7);
   if (visto.mes === mesHoy) return {};
   if (!visto.mes) return { mes: mesHoy }; // la primera vez solo se apunta el mes
@@ -79,14 +79,23 @@ function resumenMes(actos, movs, tipos, visto, TODAY, hora) {
   const [y, m] = mesHoy.split('-').map(Number), ant = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
   const esAct = esActuacionCon(tipos), ac = actos.filter((a) => String(a.fecha || '').startsWith(ant) && a.estado !== 'Cancelado' && esAct(a));
   const nombreMes = MESES_L[+ant.slice(5) - 1];
-  if (!ac.length) return { mes: mesHoy, datos: { title: `Puma's Band · Resumen de ${nombreMes}`, body: `En ${nombreMes} no hubo actos.`, n: 0, tag: 'resumen', url: '/#tesoreria' } };
+  if (!ac.length) return { mes: mesHoy, datos: { title: `Puma's Band · Resumen de ${nombreMes}`, body: `En ${nombreMes} no hubo actos.\nToca para ver el resumen completo.`, n: 0, tag: 'resumen', url: '/#resumen' } };
   const con = ac.reduce((t, a) => t + num(a.importe), 0), cob = ac.filter((a) => a.estado === 'Cobrado').reduce((t, a) => t + num(a.importe), 0);
   const conC = ac.filter((a) => (a.musicos || []).length && num(a.importe) > 0), q = conC.reduce((t, a) => t + quedaActo(a, movs), 0);
   const gas = movs.filter((x) => x.tipo === 'Gasto' && String(x.fecha || '').startsWith(ant)).reduce((t, x) => t + num(x.importe), 0);
-  const L = [`${ac.length} acto${ac.length === 1 ? '' : 's'} · contratado ${eur(con)}`, `Cobrado ${eur(cob)}${con - cob > 0 ? ' · falta por cobrar ' + eur(con - cob) : ' · todo cobrado'}`];
+  const y0 = `${+ant.slice(0, 4) - 1}${ant.slice(4)}`, n0 = actos.filter((a) => String(a.fecha || '').startsWith(y0) && a.estado !== 'Cancelado' && esAct(a)).length;
+  const ymDe = (ms) => (ms ? new Date(ms).toISOString().slice(0, 7) : '');
+  const hEn = (est) => presupuestos.filter((r) => (r.hist || []).some((x) => x.est === est && ymDe(x.fecha) === ant)).length;
+  const facs = facturas.filter((f) => String(f.fecha || '').startsWith(ant)).length;
+  const pag = ac.reduce((t, a) => t + (a.musicos || []).filter((m) => (a.conv?.[m]?.est || 'Confirmado') !== 'No puede').reduce((s, m) => s + num(a.pagos?.[m]), 0), 0);
+  const L = [`${ac.length} acto${ac.length === 1 ? '' : 's'}${n0 ? ` (${n0} hace un año)` : ''} · contratado ${eur(con)}`, `Cobrado ${eur(cob)}${con - cob > 0 ? ' · falta por cobrar ' + eur(con - cob) : ' · todo cobrado'}`];
+  if (pag) L.push(`Pagado a músicos: ${eur(pag)}`);
   if (conC.length) L.push(`Queda para el grupo: ${eur(q)}`);
   if (gas) L.push(`Compras y gastos: ${eur(gas)}`);
-  return { mes: mesHoy, datos: { title: `Puma's Band · Resumen de ${nombreMes}`, body: L.join('\n'), n: 0, tag: 'resumen', url: '/#tesoreria' } };
+  const env = hEn('Enviado'), acep = hEn('Aceptado');
+  if (env || acep || facs) L.push(`Presupuestos: ${env} enviados, ${acep} aceptados · Facturas: ${facs}`);
+  L.push('Toca para ver el resumen completo.');
+  return { mes: mesHoy, datos: { title: `Puma's Band · Resumen de ${nombreMes}`, body: L.join('\n'), n: 0, tag: 'resumen', url: '/#resumen' } };
 }
 
 function mensaje(L) {
@@ -136,7 +145,7 @@ async function enviar(s, datos, jwk, fetchFn = fetch) {
 }
 
 // Una pasada: a quién avisar, qué mandar y qué guardar. «db» es un objeto con leer/guardar para poder probarlo sin Supabase.
-async function pasada({ actos, presupuestos, reuniones = [], config, TODAY, jwk, fetchFn, guardar, ahora = Date.now(), movs = [], equipo = [], hora = 12 }) {
+async function pasada({ actos, presupuestos, reuniones = [], config, TODAY, jwk, fetchFn, guardar, ahora = Date.now(), movs = [], equipo = [], hora = 12, facturas = [] }) {
   const tipos = config.find((x) => x.id === 'tipos')?.lista || [];
   const resumen = [];
   for (const c of config.filter((x) => String(x.id).startsWith('push-'))) {
@@ -150,7 +159,7 @@ async function pasada({ actos, presupuestos, reuniones = [], config, TODAY, jwk,
     const zs = equipo.find((e) => normTxt(e.nombre) === normTxt(nombre))?.zonas || [], conta = zs.includes('tesoreria') || zs.includes('admin');
     const extra = [], cambios = {};
     if (conta) { const r = cobrosAtrasados(actos, tipos, visto, TODAY); if (JSON.stringify(r.atr) !== JSON.stringify(visto.atr || {})) cambios.atr = r.atr; if (r.datos) extra.push(r.datos); }
-    const rm = resumenMes(actos, movs, tipos, visto, TODAY, hora); if (rm.mes && rm.mes !== visto.mes) cambios.mes = rm.mes; if (rm.datos) extra.push(rm.datos);
+    const rm = resumenMes(actos, movs, tipos, visto, TODAY, hora, presupuestos, facturas); if (rm.mes && rm.mes !== visto.mes) cambios.mes = rm.mes; if (rm.datos) extra.push(rm.datos);
     Object.assign(nuevaFoto, { atr: visto.atr, mes: visto.mes }, cambios);
     if (!L.length && !extra.length && !Object.keys(cambios).length && JSON.stringify(nuevaFoto.a) === JSON.stringify(visto.a || {})) continue; // nada nuevo: no se escribe (así no se mueve la app cada minuto)
     let enviados = 0; const muertas = new Set();
@@ -209,12 +218,12 @@ Deno.serve(async (req) => {
     }
     const config = await todo(db, 'config');
     if (!config.some((x) => String(x.id).startsWith('push-'))) return json({ resumen: [] }); // nadie ha activado avisos
-    const [actos, presupuestos, reuniones, movs, eq] = await Promise.all([todo(db, 'actos'), todo(db, 'presupuestos').catch(() => []), todo(db, 'reuniones').catch(() => []), todo(db, 'movs').catch(() => []), db.from('equipo').select('nombre,zonas')]);
+    const [actos, presupuestos, reuniones, movs, eq, facturas] = await Promise.all([todo(db, 'actos'), todo(db, 'presupuestos').catch(() => []), todo(db, 'reuniones').catch(() => []), todo(db, 'movs').catch(() => []), db.from('equipo').select('nombre,zonas'), todo(db, 'facturas').catch(() => [])]);
     const equipo = eq?.data || [];
     const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
     const hora = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' }).format(new Date());
     const guardar = async (id, data) => { const { id: _, ...d } = data; const { error } = await db.from('config').upsert({ id, data: d, upd: new Date().toISOString() }); if (error) throw error; };
-    const resumen = await pasada({ actos, presupuestos, reuniones, config, TODAY, jwk, guardar, movs, equipo, hora });
+    const resumen = await pasada({ actos, presupuestos, reuniones, config, TODAY, jwk, guardar, movs, equipo, hora, facturas });
     if (resumen.some((r) => r.novedades || r.primera || r.extra?.length)) console.log('avisos', JSON.stringify(resumen));
     return json({ resumen });
   } catch (e) {

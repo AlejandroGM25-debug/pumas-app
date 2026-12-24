@@ -74,3 +74,11 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 - **Cobros atrasados:** quien lleva Contabilidad (o es admin) y tiene los avisos activados recibe un aviso en el móvil cuando un acto lleva 15 días o más hecho sin cobrar. Mientras siga sin cobrar, se le vuelve a avisar cada 7 días. Lo hace la función `avisos`.
 - **Resumen del mes:** el día 1, a partir de las 9:00, toda la directiva con avisos recibe un resumen del mes anterior: actos, lo contratado, lo cobrado, lo que falta por cobrar, lo que ha quedado para el grupo y las compras.
 - **Instrumentos imprescindibles:** clarinete, saxofón tenor, saxofón alto, trompeta, trombón y percusión (la percusión vale también si pone bombo, caja, batería o timbal). Si a un acto que todavía no se ha hecho le falta alguno, sale «Falta: …» en su tarjeta, en Inicio y debajo del cuadrante. Se mira el instrumento que tiene cada músico en ese acto, así que en las fichas hay que poner «Saxofón alto» o «Saxofón tenor», no solo «Saxofón».
+- **Resumen del mes en la app (desde el 24 de diciembre de 2026):** está en Contabilidad › «Resumen del mes». Se elige el mes y salen:
+  - Los actos, con su tipo y lo que dejó cada uno; también los otros eventos y los cancelados.
+  - El dinero: contratado, cobrado, lo que falta por cobrar, lo pagado a músicos, la gasolina, lo que queda para el grupo, las compras por categoría, los ingresos extra y las sanciones.
+  - La contratación: presupuestos nuevos, enviados, aceptados y rechazados; contratos; facturas hechas y cobradas.
+  - Los músicos: cuántos distintos tocaron, las plazas cubiertas y los que más actos hicieron.
+  - Las reuniones del mes, los actos ya apuntados para el mes siguiente y la comparación con el mismo mes del año anterior.
+  - Hay un botón «Copiar para WhatsApp».
+  - El aviso del día 1 trae un resumen corto; al tocarlo se abre esta página (`#resumen`) con el mes anterior.
