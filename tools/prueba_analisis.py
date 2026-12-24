@@ -10,7 +10,7 @@ def acto(i, fecha, titulo, pueblo, tipo, importe, gas, pagos, conv=None):
     return {'id': i, 'titulo': titulo, 'fecha': fecha, 'pueblo': pueblo, 'tipo': tipo, 'estado': 'Cobrado', 'importe': importe, 'gasolina': gas,
             'musicos': list(pagos), 'pagos': pagos, 'conv': conv or {k: {'est': 'Confirmado', 'hist': []} for k in pagos}}
 SEED = {
-  'musicos': [{'id': k, 'nombre': v, 'instrumento': 'Trompeta', 'activo': 'Activo', 'telefono': '600000000'} for k, v in NOM.items()],
+  'musicos': [{'id': k, 'nombre': v, 'instrumento': {'m1': 'Clarinete', 'm2': 'Saxofón alto', 'm3': 'Trompeta'}[k], 'activo': 'Activo', 'telefono': '600000000'} for k, v in NOM.items()],
   'actos': [
     acto('a1', '2026-05-01', 'Desfile', 'Elda', 'Desfile', 1000, 50, {'m1': 300, 'm2': 300, 'm3': 300}),        # queda 50 (5%)
     acto('a2', '2026-06-01', 'Ofrenda', 'Novelda', 'Ofrenda', 800, 20, {'m1': 200, 'm2': 200}),                  # queda 380 (+5 multa = 385)
@@ -50,6 +50,7 @@ with sync_playwright() as pw:
     print('Inicio: músicos sin contestar')
     t = p.inner_text('#inicio')
     ver('Músicos sin contestar · 2' in t and 'Sin preguntar' in t, 'Inicio avisa de los músicos «Pendiente» de los próximos actos: ' + t[t.find('Músicos'):t.find('Músicos')+120].replace('\n', ' | '))
+    ver('Falta: saxofón tenor' in t and 'clarinete' not in t.split('Falta: saxofón tenor')[0][-40:], 'Inicio avisa de que en la Mañana Navideña falta el saxofón tenor')
     print('Preguntar apunta la fecha')
     p.click('#inicio [data-open="actos:a3:musicos"]'); p.wait_for_selector('#dlg[open]')
     p.click('#pregBox summary'); p.wait_for_timeout(200)
@@ -59,6 +60,9 @@ with sync_playwright() as pw:
     c = p.evaluate("window.__DB.actos.find(r=>r.id==='a3').data.conv.m1")
     ver(c.get('preg') and c['est'] == 'Pendiente', 'al abrir su WhatsApp queda apuntado cuándo se le preguntó, sin tener que guardar')
     ver('Preguntado ahora mismo' in p.inner_text('#cq'), 'en el cuadrante sale «Preguntado ahora mismo»')
+    ver(p.is_visible('#faltaInst') and 'saxofón tenor' in p.inner_text('#faltaInst'), 'debajo del cuadrante avisa: «Falta en el cuadrante: saxofón tenor»')
+    p.fill('#cq [data-cq="2"][data-f="inst"]', 'Saxofón tenor'); p.wait_for_timeout(200)
+    ver(not p.is_visible('#faltaInst'), 'al poner a Carla de saxofón tenor, el aviso desaparece')
     p.click('#save'); p.wait_for_selector('#dlg', state='hidden'); p.wait_for_timeout(300)
     ver(p.evaluate("!!window.__DB.actos.find(r=>r.id==='a3').data.conv.m1.preg"), 'y se conserva al guardar el acto')
     p.goto(URL + '#calendario'); p.wait_for_timeout(800)

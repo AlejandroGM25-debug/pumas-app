@@ -6,7 +6,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const req = createRequire(path.join(process.env.NODE_PATH || RAIZ, 'x.js'));
 const ece = req('http_ece');
 const src = fs.readFileSync(path.join(RAIZ, 'supabase/functions/avisos/index.ts'), 'utf8').split('// ===== Servidor')[0].replace(/^import .*$/m, '');
-const F = new Function(src + '\nreturn { cifrar, vapid, pasada, novedades, mensaje, slug };')();
+const F = new Function(src + '\nreturn { cifrar, vapid, pasada, novedades, mensaje, slug, cobrosAtrasados, resumenMes };')();
 
 let fallos = 0; const ver = (c, t) => { console.log((c ? '  OK   ' : '  FALLO ') + t); if (!c) fallos++; };
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -80,6 +80,32 @@ await F.pasada({ actos, presupuestos: [{ id: 'p1', titulo: 'Ppto', pueblo: 'Elda
 const d2 = enviados.filter((e) => e.url.includes('vicente')).map((e) => JSON.parse(descifra(e.cuerpo)));
 ver(d2.length === 1 && /Antonio: 1 abr 2099 · Boda: ahora está Cancelado/.test(d2[0].body) && /Presupuesto «Ppto» \(Elda\): esperando respuesta/.test(d2[0].body), 'a Vicente le avisan de la cancelación y del presupuesto de Antonio');
 ver(F.mensaje([{ txt: 'Uno' }]).title === "Puma's Band · Novedad", 'con una sola novedad, el título es «Novedad»');
+console.log('Avisos de dinero: cobros atrasados y resumen del mes');
+{ const T = '2026-12-24';
+  const ac = [{ id: 'c1', titulo: 'Desfile', pueblo: 'Elda', fecha: '2026-12-01', estado: 'Confirmado', importe: 1000 },
+    { id: 'c2', titulo: 'Reciente', fecha: '2026-12-20', estado: 'Confirmado', importe: 500 },
+    { id: 'c3', titulo: 'Cobrado', fecha: '2026-11-01', estado: 'Cobrado', importe: 700 },
+    { id: 'c4', titulo: 'Cena', fecha: '2026-11-01', estado: 'Confirmado', importe: 300, tipo: 'Cena' }];
+  const tipos = [{ nombre: 'Cena', actuacion: false }];
+  let r = F.cobrosAtrasados(ac, tipos, {}, T);
+  ver(r.datos && /Desfile \(Elda\) · 1 dic 2026 · 23 días · 1\.000 €/.test(r.datos.body) && !/Reciente|Cobrado|Cena/.test(r.datos.body) && r.datos.url === '/#tesoreria', 'avisa de los actos hechos hace 15 días o más sin cobrar (no de los recientes, cobrados ni de lo que no es actuación)');
+  ver(!F.cobrosAtrasados(ac, tipos, { atr: r.atr }, '2026-12-27').datos, 'no repite el aviso a los pocos días');
+  ver(!!F.cobrosAtrasados(ac, tipos, { atr: r.atr }, '2026-12-31').datos, 'pero lo recuerda a la semana si sigue sin cobrar');
+  const mv = [{ tipo: 'Multa', acto: 'n1', importe: 5 }, { tipo: 'Gasto', fecha: '2026-11-10', importe: 40 }];
+  const nov = [{ id: 'n1', titulo: 'A', fecha: '2026-11-05', estado: 'Cobrado', importe: 1000, gasolina: 50, musicos: ['m1', 'm2'], pagos: { m1: 300, m2: 300 } },
+    { id: 'n2', titulo: 'B', fecha: '2026-11-20', estado: 'Confirmado', importe: 500 }];
+  ver(F.resumenMes(nov, mv, [], {}, '2026-12-01', 10).mes === '2026-12' && !F.resumenMes(nov, mv, [], {}, '2026-12-01', 10).datos, 'la primera vez solo apunta el mes, no manda nada');
+  ver(!F.resumenMes(nov, mv, [], { mes: '2026-11' }, '2026-12-01', 8).datos, 'el día 1 espera a las 9:00');
+  const m = F.resumenMes(nov, mv, [], { mes: '2026-11' }, '2026-12-01', 9);
+  ver(m.datos?.title === "Puma's Band · Resumen de noviembre" && /2 actos · contratado 1\.500 €/.test(m.datos.body) && /Cobrado 1\.000 € · falta por cobrar 500 €/.test(m.datos.body) && /Queda para el grupo: 355 €/.test(m.datos.body) && /Compras y gastos: 40 €/.test(m.datos.body), 'el día 1 manda el resumen del mes anterior: ' + JSON.stringify(m.datos?.body));
+  ver(!F.resumenMes(nov, mv, [], { mes: '2026-12' }, '2026-12-01', 12).datos, 'y solo una vez');
+  // en la pasada: solo Contabilidad/admin reciben los cobros
+  const cfg = [{ id: 'push-ana', nombre: 'Ana', subs: [sub('https://push.prueba/ana')] }, { id: 'pushvisto-ana', t: Date.now(), a: {}, mes: '2026-12' },
+    { id: 'push-pepe', nombre: 'Pepe', subs: [sub('https://push.prueba/pepe')] }, { id: 'pushvisto-pepe', t: Date.now(), a: {}, mes: '2026-12' }];
+  const env = []; const ff = async (url, o) => { env.push({ url, cuerpo: o.body }); return { status: 201 }; };
+  await F.pasada({ actos: ac, presupuestos: [], config: cfg, TODAY: T, jwk, fetchFn: ff, guardar: async () => {}, equipo: [{ nombre: 'Ana', zonas: ['tesoreria'] }, { nombre: 'Pepe', zonas: ['inventario'] }] });
+  ver(env.some((e) => e.url.endsWith('ana') && /cobros? atrasados?/i.test(JSON.parse(descifra(e.cuerpo)).title)) && !env.some((e) => e.url.endsWith('pepe') && /atrasado/i.test(JSON.parse(descifra(e.cuerpo)).title)), 'el aviso de cobros solo llega a quien lleva Contabilidad');
+}
 console.log('Lo que hace el móvil al recibir el aviso (web/sw.js)');
 { const vm = await import('node:vm'); const oy = {}; const notis = []; let abierta = null, badge = null;
   const self = { addEventListener: (t, f) => (oy[t] = f), location: { origin: 'https://app.pumasband.com' }, navigator: { setAppBadge: async (n) => { badge = n; } },

@@ -16,7 +16,7 @@ SEED = {
     {'id': 'a1', 'titulo': 'Hecho', 'fecha': F(-5), 'pueblo': 'Agost', 'estado': 'Confirmado', 'importe': 500, 'musicos': ['m1', 'm2'], 'pagos': {'m1': 50, 'm2': 40}, 'estPago': {'m1': 'Sobre hecho', 'm2': 'No pagado'}},
     {'id': 'a2', 'titulo': 'Cobrado', 'fecha': F(-9), 'pueblo': 'Elda', 'estado': 'Cobrado', 'importe': 300, 'musicos': ['m1'], 'pagos': {'m1': 30}, 'estPago': {'m1': 'Pagado'}},
     {'id': 'a3', 'titulo': 'Boda sin nada', 'fecha': F(3), 'pueblo': 'Petrer', 'estado': 'Confirmado', 'importe': 400},
-    {'id': 'a4', 'titulo': 'Completo', 'fecha': F(4), 'pueblo': 'Aspe', 'estado': 'Confirmado', 'musicos': ['m1'], 'uniforme': 'Libre', 'coches': [{'cmid': 'm1'}]},
+    {'id': 'a4', 'titulo': 'Completo', 'fecha': F(4), 'pueblo': 'Aspe', 'estado': 'Confirmado', 'musicos': ['m1', 'm2', 'm3'], 'inst': {'m1': 'Clarinete', 'm2': 'Saxofón alto', 'm3': 'Saxofón tenor'}, 'uniforme': 'Libre', 'coches': [{'cmid': 'm1', 'pax': ['m2', 'm3']}]},
     {'id': 'a5', 'titulo': 'Lejano', 'fecha': F(40), 'pueblo': 'Aspe', 'estado': 'Confirmado'},
   ],
   'presupuestos': [

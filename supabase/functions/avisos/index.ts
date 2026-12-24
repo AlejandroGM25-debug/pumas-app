@@ -46,6 +46,49 @@ function novedades(actos, presupuestos, visto, yo, TODAY, reuniones = []) {
   return L;
 }
 
+// ---- Avisos de dinero (24/12/2026, pedidos por Alejandro) ----
+const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const num = (v) => Number(v) || 0;
+const eur = (n) => String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; // 1.000 € (con punto también en 4 cifras)
+const esActuacionCon = (tipos) => (a) => !(tipos || []).some((t) => t.actuacion === false && normTxt(t.nombre) === normTxt(a?.tipo));
+const diasEntre = (a, b) => Math.round((Date.UTC(...b.split('-').map((x, i) => i === 1 ? x - 1 : +x)) - Date.UTC(...a.split('-').map((x, i) => i === 1 ? x - 1 : +x))) / 864e5);
+const quedaActo = (a, movs) => num(a.importe) - ((a.musicos || []).filter((m) => (a.conv?.[m]?.est || 'Confirmado') !== 'No puede').reduce((t, m) => t + num(a.pagos?.[m]), 0) - movs.filter((m) => m.tipo === 'Multa' && m.acto === a.id).reduce((t, m) => t + num(m.importe), 0)) - num(a.gasolina);
+// Cobros atrasados: actos hechos hace 15 días o más sin cobrar. Solo a Contabilidad y admin.
+// Cada acto avisa una vez al pasar los 15 días y luego cada 7 días mientras siga sin cobrar (visto.atr = {id: fecha del último aviso}).
+function cobrosAtrasados(actos, tipos, visto, TODAY) {
+  const esAct = esActuacionCon(tipos), atr = visto.atr || {}, nuevo = {}, toca = [];
+  for (const a of actos) {
+    if (!a.fecha || !esAct(a) || ['Cobrado', 'Cancelado'].includes(a.estado) || !(num(a.importe) > 0)) continue;
+    const d = diasEntre(a.fecha, TODAY); if (d < 15) continue;
+    nuevo[a.id] = atr[a.id] || '';
+    if (!atr[a.id] || diasEntre(atr[a.id], TODAY) >= 7) { toca.push({ a, d }); nuevo[a.id] = TODAY; }
+  }
+  if (!toca.length) return { atr: nuevo };
+  const todos = actos.filter((a) => nuevo[a.id] !== undefined), tot = todos.reduce((t, a) => t + num(a.importe), 0);
+  toca.sort((p, q) => q.d - p.d);
+  const body = toca.slice(0, 4).map(({ a, d }) => `${a.titulo || 'Acto'}${a.pueblo ? ' (' + a.pueblo + ')' : ''} · ${fCorta(a.fecha)} · ${d} días · ${eur(a.importe)}`).join('\n') + (toca.length > 4 ? `\n…y ${toca.length - 4} más` : '') + (todos.length > 1 ? `\nEn total, ${todos.length} actos sin cobrar: ${eur(tot)}` : '');
+  return { atr: nuevo, datos: { title: toca.length === 1 ? "Puma's Band · Cobro atrasado" : `Puma's Band · ${toca.length} cobros atrasados`, body, n: toca.length, tag: 'cobros', url: '/#tesoreria' } };
+}
+// Resumen del mes: el día 1, desde las 9:00 (hora de España), a toda la directiva con avisos. Una vez al mes (visto.mes = 'AAAA-MM').
+function resumenMes(actos, movs, tipos, visto, TODAY, hora) {
+  const mesHoy = TODAY.slice(0, 7);
+  if (visto.mes === mesHoy) return {};
+  if (!visto.mes) return { mes: mesHoy }; // la primera vez solo se apunta el mes
+  if (TODAY.slice(8) !== '01') return { mes: mesHoy }; // si un día 1 no se pudo, no se manda tarde
+  if (hora < 9) return {};
+  const [y, m] = mesHoy.split('-').map(Number), ant = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+  const esAct = esActuacionCon(tipos), ac = actos.filter((a) => String(a.fecha || '').startsWith(ant) && a.estado !== 'Cancelado' && esAct(a));
+  const nombreMes = MESES_L[+ant.slice(5) - 1];
+  if (!ac.length) return { mes: mesHoy, datos: { title: `Puma's Band · Resumen de ${nombreMes}`, body: `En ${nombreMes} no hubo actos.`, n: 0, tag: 'resumen', url: '/#tesoreria' } };
+  const con = ac.reduce((t, a) => t + num(a.importe), 0), cob = ac.filter((a) => a.estado === 'Cobrado').reduce((t, a) => t + num(a.importe), 0);
+  const conC = ac.filter((a) => (a.musicos || []).length && num(a.importe) > 0), q = conC.reduce((t, a) => t + quedaActo(a, movs), 0);
+  const gas = movs.filter((x) => x.tipo === 'Gasto' && String(x.fecha || '').startsWith(ant)).reduce((t, x) => t + num(x.importe), 0);
+  const L = [`${ac.length} acto${ac.length === 1 ? '' : 's'} · contratado ${eur(con)}`, `Cobrado ${eur(cob)}${con - cob > 0 ? ' · falta por cobrar ' + eur(con - cob) : ' · todo cobrado'}`];
+  if (conC.length) L.push(`Queda para el grupo: ${eur(q)}`);
+  if (gas) L.push(`Compras y gastos: ${eur(gas)}`);
+  return { mes: mesHoy, datos: { title: `Puma's Band · Resumen de ${nombreMes}`, body: L.join('\n'), n: 0, tag: 'resumen', url: '/#tesoreria' } };
+}
+
 function mensaje(L) {
   const linea = (x) => (x.por === 'Google Calendar' ? 'Google Calendar: ' : x.por ? pila(x.por) + ': ' : '') + x.txt;
   if (L.length === 1) return { title: "Puma's Band · Novedad", body: linea(L[0]), n: 1, tag: 'novedades', url: '/#novedades' };
@@ -93,7 +136,8 @@ async function enviar(s, datos, jwk, fetchFn = fetch) {
 }
 
 // Una pasada: a quién avisar, qué mandar y qué guardar. «db» es un objeto con leer/guardar para poder probarlo sin Supabase.
-async function pasada({ actos, presupuestos, reuniones = [], config, TODAY, jwk, fetchFn, guardar, ahora = Date.now() }) {
+async function pasada({ actos, presupuestos, reuniones = [], config, TODAY, jwk, fetchFn, guardar, ahora = Date.now(), movs = [], equipo = [], hora = 12 }) {
+  const tipos = config.find((x) => x.id === 'tipos')?.lista || [];
   const resumen = [];
   for (const c of config.filter((x) => String(x.id).startsWith('push-'))) {
     const nombre = c.nombre || '', subs = (c.subs || []).filter((s) => s?.endpoint && s.keys?.p256dh && s.keys?.auth);
@@ -102,18 +146,23 @@ async function pasada({ actos, presupuestos, reuniones = [], config, TODAY, jwk,
     const nuevaFoto = { t: ahora, a: foto(actos, TODAY), nombre };
     if (!visto) { await guardar(vid, nuevaFoto); resumen.push({ nombre, enviados: 0, primera: true }); continue; }
     const L = novedades(actos, presupuestos, visto, nombre, TODAY, reuniones);
-    if (!L.length && JSON.stringify(nuevaFoto.a) === JSON.stringify(visto.a || {})) continue; // nada nuevo: no se escribe (así no se mueve la app cada minuto)
+    // avisos de dinero
+    const zs = equipo.find((e) => normTxt(e.nombre) === normTxt(nombre))?.zonas || [], conta = zs.includes('tesoreria') || zs.includes('admin');
+    const extra = [], cambios = {};
+    if (conta) { const r = cobrosAtrasados(actos, tipos, visto, TODAY); if (JSON.stringify(r.atr) !== JSON.stringify(visto.atr || {})) cambios.atr = r.atr; if (r.datos) extra.push(r.datos); }
+    const rm = resumenMes(actos, movs, tipos, visto, TODAY, hora); if (rm.mes && rm.mes !== visto.mes) cambios.mes = rm.mes; if (rm.datos) extra.push(rm.datos);
+    Object.assign(nuevaFoto, { atr: visto.atr, mes: visto.mes }, cambios);
+    if (!L.length && !extra.length && !Object.keys(cambios).length && JSON.stringify(nuevaFoto.a) === JSON.stringify(visto.a || {})) continue; // nada nuevo: no se escribe (así no se mueve la app cada minuto)
     let enviados = 0; const muertas = new Set();
-    if (L.length) {
-      const datos = mensaje(L);
+    for (const datos of [...(L.length ? [mensaje(L)] : []), ...extra]) {
       for (const s of subs) {
         try { const { status: st, txt } = await enviar(s, datos, jwk, fetchFn); if (st === 404 || st === 410) muertas.add(s.endpoint); else if (st < 300) enviados++; else console.log('aviso rechazado', nombre, new URL(s.endpoint).host, st, txt); }
         catch (e) { console.log('aviso no enviado', nombre, String(e?.message || e)); }
       }
-      if (muertas.size) await guardar(c.id, { ...c, id: undefined, subs: (c.subs || []).filter((s) => !muertas.has(s.endpoint)) });
     }
+    if (muertas.size) await guardar(c.id, { ...c, id: undefined, subs: (c.subs || []).filter((s) => !muertas.has(s.endpoint)) });
     await guardar(vid, nuevaFoto);
-    resumen.push({ nombre, novedades: L.length, enviados, quitadas: muertas.size });
+    resumen.push({ nombre, novedades: L.length, extra: extra.map((x) => x.tag), enviados, quitadas: muertas.size });
   }
   return resumen;
 }
@@ -160,11 +209,13 @@ Deno.serve(async (req) => {
     }
     const config = await todo(db, 'config');
     if (!config.some((x) => String(x.id).startsWith('push-'))) return json({ resumen: [] }); // nadie ha activado avisos
-    const [actos, presupuestos, reuniones] = await Promise.all([todo(db, 'actos'), todo(db, 'presupuestos').catch(() => []), todo(db, 'reuniones').catch(() => [])]);
+    const [actos, presupuestos, reuniones, movs, eq] = await Promise.all([todo(db, 'actos'), todo(db, 'presupuestos').catch(() => []), todo(db, 'reuniones').catch(() => []), todo(db, 'movs').catch(() => []), db.from('equipo').select('nombre,zonas')]);
+    const equipo = eq?.data || [];
     const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+    const hora = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' }).format(new Date());
     const guardar = async (id, data) => { const { id: _, ...d } = data; const { error } = await db.from('config').upsert({ id, data: d, upd: new Date().toISOString() }); if (error) throw error; };
-    const resumen = await pasada({ actos, presupuestos, reuniones, config, TODAY, jwk, guardar });
-    if (resumen.some((r) => r.novedades || r.primera)) console.log('avisos', JSON.stringify(resumen));
+    const resumen = await pasada({ actos, presupuestos, reuniones, config, TODAY, jwk, guardar, movs, equipo, hora });
+    if (resumen.some((r) => r.novedades || r.primera || r.extra?.length)) console.log('avisos', JSON.stringify(resumen));
     return json({ resumen });
   } catch (e) {
     return json({ error: String(e?.message || e) }, 500);

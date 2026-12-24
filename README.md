@@ -69,3 +69,8 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 ## Zona «reuniones» (desde el 24 de diciembre de 2026)
 - **Para quién:** Rubén Gandía (decidido por Alejandro), que además lleva Inventario. Correo byneux@gmail.com; alta en `supabase/13-alta-ruben.sql`.
 - **Qué puede hacer:** crear y editar actas. Borrarlas sigue siendo solo del admin. Las tareas las maneja todo el equipo, y recibe los avisos de las suyas.
+
+## Avisos de dinero e instrumentos (desde el 24 de diciembre de 2026, decididos por Alejandro)
+- **Cobros atrasados:** quien lleva Contabilidad (o es admin) y tiene los avisos activados recibe un aviso en el móvil cuando un acto lleva 15 días o más hecho sin cobrar. Mientras siga sin cobrar, se le vuelve a avisar cada 7 días. Lo hace la función `avisos`.
+- **Resumen del mes:** el día 1, a partir de las 9:00, toda la directiva con avisos recibe un resumen del mes anterior: actos, lo contratado, lo cobrado, lo que falta por cobrar, lo que ha quedado para el grupo y las compras.
+- **Instrumentos imprescindibles:** clarinete, saxofón tenor y saxofón alto. Si a un acto que todavía no se ha hecho le falta alguno, sale «Falta: …» en su tarjeta, en Inicio y debajo del cuadrante. Se mira el instrumento que tiene cada músico en ese acto, así que en las fichas hay que poner «Saxofón alto» o «Saxofón tenor», no solo «Saxofón».
