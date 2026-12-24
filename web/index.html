@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-falta-instrumento">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-falta-instrumento-2">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -1349,7 +1349,7 @@ $('#rq').oninput=rReu;$('#rY').onchange=rReu;$('#dlgReu').addEventListener('clos
 const TAREAS_ID='tareas',esSuelta=r=>r?.id===TAREAS_ID;
 let tsEd=null,tsDel=false;
 // Instrumentos que tienen que ir siempre (decidido por Alejandro el 24/12/2026). Se busca en el instrumento de cada músico en ese acto.
-const IMPRESCINDIBLES=[['clarinete',/clarinet/i],['saxofón tenor',/tenor/i],['saxofón alto',/\balto\b/i]];
+const IMPRESCINDIBLES=[['clarinete',/clarinet/i],['saxofón tenor',/tenor/i],['saxofón alto',/\balto\b/i],['trompeta',/trompet/i],['trombón',/tromb[oó]n/i],['percusión',/percus|bombo|caja|bater[ií]a|timbal/i]];
 const instDe=(a,mid)=>String(a.inst?.[mid]||S.musicos.find(m=>m.id===mid)?.instrumento||'');
 const faltanInst=a=>{const va=(a.musicos||[]).filter(mid=>(a.conv?.[mid]?.est||'Confirmado')!=='No puede');if(!va.length)return [];const is=va.map(mid=>instDe(a,mid));return IMPRESCINDIBLES.filter(([,re])=>!is.some(i=>re.test(i))).map(([n])=>n)};
 const faltaEnActo=a=>{if(!esActuacion(a))return [];const f=[];if(!(a.musicos||[]).length)f.push('músicos');else f.push(...faltanInst(a));if(!a.uniforme)f.push('uniforme');if(!(a.coches||[]).some(c=>c.cmid||c.conductor))f.push('coches');return f};

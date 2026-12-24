@@ -10,13 +10,13 @@ HOY = datetime.date.today()
 F = lambda d: (HOY + datetime.timedelta(days=d)).isoformat()
 NOM = {'m1': 'Ana', 'm2': 'Berto', 'm3': 'Prueba'}
 SEED = {
-  'musicos': [{'id': k, 'nombre': v, 'instrumento': 'Trompeta', 'activo': 'Activo'} for k, v in NOM.items()],
+  'musicos': [{'id': k, 'nombre': v, 'instrumento': 'Trompeta', 'activo': 'Activo'} for k, v in NOM.items()] + [{'id': k, 'nombre': k, 'instrumento': i, 'activo': 'Activo'} for k, i in [('m4', 'Trombón'), ('m5', 'Percusión')]],
   'config': [{'id': 'visto-prueba', 't': 5, 'a': {}, 'nombre': 'Prueba'}],
   'actos': [
     {'id': 'a1', 'titulo': 'Hecho', 'fecha': F(-5), 'pueblo': 'Agost', 'estado': 'Confirmado', 'importe': 500, 'musicos': ['m1', 'm2'], 'pagos': {'m1': 50, 'm2': 40}, 'estPago': {'m1': 'Sobre hecho', 'm2': 'No pagado'}},
     {'id': 'a2', 'titulo': 'Cobrado', 'fecha': F(-9), 'pueblo': 'Elda', 'estado': 'Cobrado', 'importe': 300, 'musicos': ['m1'], 'pagos': {'m1': 30}, 'estPago': {'m1': 'Pagado'}},
     {'id': 'a3', 'titulo': 'Boda sin nada', 'fecha': F(3), 'pueblo': 'Petrer', 'estado': 'Confirmado', 'importe': 400},
-    {'id': 'a4', 'titulo': 'Completo', 'fecha': F(4), 'pueblo': 'Aspe', 'estado': 'Confirmado', 'musicos': ['m1', 'm2', 'm3'], 'inst': {'m1': 'Clarinete', 'm2': 'Saxofón alto', 'm3': 'Saxofón tenor'}, 'uniforme': 'Libre', 'coches': [{'cmid': 'm1', 'pax': ['m2', 'm3']}]},
+    {'id': 'a4', 'titulo': 'Completo', 'fecha': F(4), 'pueblo': 'Aspe', 'estado': 'Confirmado', 'musicos': ['m1', 'm2', 'm3', 'm4', 'm5', 'x6'], 'inst': {'m1': 'Clarinete', 'm2': 'Saxofón alto', 'm3': 'Saxofón tenor', 'x6': 'Trompeta'}, 'uniforme': 'Libre', 'coches': [{'cmid': 'm1', 'pax': ['m2', 'm3', 'm4', 'm5', 'x6']}]},
     {'id': 'a5', 'titulo': 'Lejano', 'fecha': F(40), 'pueblo': 'Aspe', 'estado': 'Confirmado'},
   ],
   'presupuestos': [
