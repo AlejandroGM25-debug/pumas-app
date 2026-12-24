@@ -65,3 +65,7 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 - **Zona «repertorio»:** es para el encargado del repertorio, Alejandro Abellán, que además lleva Inventario.
   - Puede cambiar solo el repertorio de los actos, con el botón «Guardar repertorio». La base de datos lo vigila con `supabase/12-repertorio.sql`.
   - También edita actas y maneja tareas, y recibe los avisos.
+
+## Zona «reuniones» (desde el 24 de diciembre de 2026)
+- **Para quién:** Rubén Gandía (decidido por Alejandro), que además lleva Inventario. Correo byneux@gmail.com; alta en `supabase/13-alta-ruben.sql`.
+- **Qué puede hacer:** crear y editar actas. Borrarlas sigue siendo solo del admin. Las tareas las maneja todo el equipo, y recibe los avisos de las suyas.
