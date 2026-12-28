@@ -82,3 +82,9 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
   - Las reuniones del mes, los actos ya apuntados para el mes siguiente y la comparación con el mismo mes del año anterior.
   - Hay un botón «Copiar para WhatsApp».
   - El aviso del día 1 trae un resumen corto; al tocarlo se abre esta página (`#resumen`) con el mes anterior.
+
+## Cuadrantes por municipio (desde el 28 de diciembre de 2026, pedido por Alejandro)
+- Junto al año hay un desplegable para elegir entre **«Por fecha»**, como siempre, y **«Por municipio»**.
+- **Por municipio** hay una carpeta por pueblo, en orden alfabético, con todos sus actos; arriba sale la lista de municipios para saltar a cada uno.
+- Las carpetas se forman solas según el campo «Pueblo» del acto, sin tener en cuenta mayúsculas, tildes ni espacios.
+- Cada uno lo elige en su móvil y la app lo recuerda.

@@ -21,6 +21,7 @@ Tras cada cambio, todas deben acabar en «TODO OK».
 | `prueba_presupuesto_precios.py` | Presupuesto: negrita en «Músicos» y precio por acto con varias actuaciones | `python3 tools/prueba_presupuesto_precios.py` |
 | `prueba_mensaje_preguntar.py` | Ficha del acto: mensaje de WhatsApp para preguntar a un músico si puede venir | `python3 tools/prueba_mensaje_preguntar.py` |
 | `prueba_analisis.py` | Contabilidad › Temporada: lo que deja cada acto y comparación con el año anterior; músicos sin contestar; nombres de facturas | `python3 tools/prueba_analisis.py` |
+| `prueba_carpetas.py` | Cuadrantes: carpetas por municipio | `python3 tools/prueba_carpetas.py` |
 | `prueba_avisos.py` | Campanita, número en el icono y activar avisos en el móvil | `python3 tools/prueba_avisos.py` |
 | `prueba_calendario.mjs` | Ida y vuelta con Google Calendar (script + función + sincronización) | `TZ=Europe/Madrid node tools/prueba_calendario.mjs` |
 | `prueba_copia.mjs` | Función «copia» del Drive: hojas, sobres con gasolina, saldos como en la app y libro «5 Reuniones» | `node tools/prueba_copia.mjs` |

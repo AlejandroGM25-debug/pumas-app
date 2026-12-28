@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-24-resumen-mes">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-28-carpetas-municipio">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -330,7 +330,7 @@ button.anr{cursor:pointer}
  </section>
  <section id="v-cuadrantes" hidden>
   <div class="seg"><a href="#cuadrantes" aria-current>Actos y cuadrantes</a><a href="#plantilla">Músicos</a></div>
-  <div class="bar"><h2>Cuadrantes</h2><input id="cuq" type="search" placeholder="Buscar acto, pueblo o cliente" style="max-width:240px"><select id="cuF" style="width:auto" aria-label="Qué actos ver"><option value="prox">Próximos</option><option value="pas">Ya pasados</option><option value="all">Todos</option></select><select id="cuY" style="width:auto" aria-label="Año"></select><button class="btn pri ed" data-new="actos">+ Nuevo cuadrante</button></div>
+  <div class="bar"><h2>Cuadrantes</h2><input id="cuq" type="search" placeholder="Buscar acto, pueblo o cliente" style="max-width:240px"><select id="cuF" style="width:auto" aria-label="Qué actos ver"><option value="prox">Próximos</option><option value="pas">Ya pasados</option><option value="all">Todos</option></select><select id="cuY" style="width:auto" aria-label="Año"></select><select id="cuV" style="width:auto" aria-label="Cómo agrupar"><option value="fecha">Por fecha</option><option value="pueblo">Por municipio</option></select><button class="btn pri ed" data-new="actos">+ Nuevo cuadrante</button></div>
   <p class="muted small" id="cuInfo" style="margin-top:-8px"></p>
   <div class="fchips" id="cuFolds"></div>
   <div class="cqlist" id="cuList"></div>
@@ -498,17 +498,25 @@ function cuaGroups(L){const by={};for(const a of L){const k=pueKey(a.pueblo);if(
  for(const g of items){g.d1=g.acts[0].fecha;g.d2=g.acts[g.acts.length-1].fecha;g.id=g.k+'|'+g.d1;const c={};for(const a of g.acts)c[a.pueblo]=(c[a.pueblo]||0)+1;g.name=Object.entries(c).sort((x,y)=>y[1]-x[1])[0][0]||'Sin pueblo'}
  return items}
 const rango=(d1,d2)=>{const a=pd(d1),b=pd(d2),m=x=>MESES[x.getMonth()].slice(0,3);return d1===d2?`${a.getDate()} ${m(a)} ${a.getFullYear()}`:a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${m(b)} ${b.getFullYear()}`:`${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)} ${b.getFullYear()}`};
+// Carpetas por municipio (pedido por Alejandro el 28/12/2026): todos los actos de cada pueblo en su carpeta, por orden alfabético.
+function cuaGroupsPueblo(L,f){const by={};for(const a of L){const k=pueKey(a.pueblo)||'_sin';(by[k]??=[]).push(a)}
+ return Object.entries(by).map(([k,acts])=>{acts.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));if(f!=='prox')acts.reverse();
+  const c={};for(const a of acts)if(a.pueblo)c[a.pueblo]=(c[a.pueblo]||0)+1;const fs=acts.map(a=>a.fecha).sort();
+  return {k,acts,id:'P|'+k,d1:fs[0],d2:fs[fs.length-1],name:Object.entries(c).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Sin pueblo',porPueblo:true}})
+ .sort((a,b)=>a.k==='_sin'?1:b.k==='_sin'?-1:a.name.localeCompare(b.name,'es'))}
 function rCua(){const f=$('#cuF').value,q=$('#cuq').value.trim().toLowerCase();
+ const cv=$('#cuV');if(cv&&!cv.dataset.ini){cv.dataset.ini=1;try{const v=localStorage.getItem('cuVista');if(v)cv.value=v}catch(e){}}
+ const porPueblo=cv?.value==='pueblo';
  const yv=yrSel('#cuY',S.actos.map(a=>yr(a.fecha))),L=S.actos.filter(a=>(!yv||yr(a.fecha)===yv)&&(a.estado!=='Cancelado'||f==='all')).filter(a=>f==='all'||(f==='prox'?a.fecha>=TODAY:a.fecha<TODAY)).filter(a=>!q||normTxt([a.titulo,a.pueblo,a.lugar,a.cliente].join(' ')).includes(normTxt(q)));
- let items=cuaGroups(L).sort((a,b)=>a.d1.localeCompare(b.d1));if(f!=='prox')items.reverse();const tot=items.length;items=items.slice(0,50);
+ let items=porPueblo?cuaGroupsPueblo(L,f):cuaGroups(L).sort((a,b)=>a.d1.localeCompare(b.d1));if(!porPueblo&&f!=='prox')items.reverse();const tot=items.length;if(!porPueblo)items=items.slice(0,50);
  const nf=items.filter(g=>g.acts.length>1).length;
- $('#cuInfo').textContent=loaded?`${L.length} acto${L.length===1?'':'s'}${nf?` · los de un mismo pueblo en pocos días van juntos en una carpeta`:''}${tot>50?' · usa el buscador para ver más':''}`:'';
- const nY=new Set(items.map(x=>yr(x.d1))).size;$('#cuList').innerHTML=items.length?items.map((g,i)=>{const sep=!yv&&nY>1&&(i===0||yr(items[i-1].d1)!==yr(g.d1))?`<h3 class="yrh">${yr(g.d1)}</h3>`:'';if(g.acts.length===1)return sep+cuaCard(g.acts[0]);
+ $('#cuInfo').textContent=loaded?(porPueblo?`${L.length} acto${L.length===1?'':'s'} en ${items.length} municipio${items.length===1?'':'s'} · toca uno para abrir su carpeta`:`${L.length} acto${L.length===1?'':'s'}${nf?` · los de un mismo pueblo en pocos días van juntos en una carpeta`:''}${tot>50?' · usa el buscador para ver más':''}`):'';
+ const nY=new Set(items.map(x=>yr(x.d1))).size;$('#cuList').innerHTML=items.length?items.map((g,i)=>{const sep=!porPueblo&&!yv&&nY>1&&(i===0||yr(items[i-1].d1)!==yr(g.d1))?`<h3 class="yrh">${yr(g.d1)}</h3>`:'';if(g.acts.length===1&&!porPueblo)return sep+cuaCard(g.acts[0]);
   const op=openFolds.has(g.id)||!!q,fut=g.d2>=TODAY,pend=g.acts.filter(a=>esActuacion(a)&&(!(a.musicos||[]).length||!a.uniforme||!(a.coches||[]).some(c=>c.conductor))).length,last=g.acts[g.acts.length-1];
-  return sep+`<section class="fold${op?' open':''}" data-fid="${esc(g.id)}"><div class="fh"><button type="button" class="fbtn" data-fold="${esc(g.id)}" aria-expanded="${op}"><span class="fic" aria-hidden="true"></span><span><span class="t">${esc(g.name)}</span><br><span class="small muted">${g.acts.length} actos · ${rango(g.d1,g.d2)}</span>${fut&&pend?`<br><span class="small warn">${pend} acto${pend>1?'s':''} sin terminar</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>
-   <div class="facts"><button type="button" class="btn" data-wafold="${esc(g.id)}">Copiar todos WhatsApp</button>${editor?`<button type="button" class="btn" data-new="actos" data-pueblo="${esc(last.pueblo)}" data-fecha="${esc(last.fecha)}">+ Acto aquí</button>`:''}</div></div>
+  return sep+`<section class="fold${op?' open':''}" data-fid="${esc(g.id)}"><div class="fh"><button type="button" class="fbtn" data-fold="${esc(g.id)}" aria-expanded="${op}"><span class="fic" aria-hidden="true"></span><span><span class="t">${esc(g.name)}</span><br><span class="small muted">${g.acts.length} acto${g.acts.length===1?'':'s'} · ${rango(g.d1,g.d2)}</span>${fut&&pend?`<br><span class="small warn">${pend} acto${pend>1?'s':''} sin terminar</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>
+   <div class="facts"><button type="button" class="btn" data-wafold="${esc(g.id)}">Copiar todos WhatsApp</button>${editor?`<button type="button" class="btn" data-new="actos" data-pueblo="${esc(last.pueblo)}"${g.porPueblo?'':` data-fecha="${esc(last.fecha)}"`}>+ Acto aquí</button>`:''}</div></div>
    ${op?`<div class="cqlist fin">${g.acts.map(cuaCard).join('')}</div>`:`<div class="fmini">${g.acts.map(a=>{const d=pd(a.fecha);return `<button type="button" class="fm" data-open="actos:${esc(a.id)}:musicos"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}</b> ${esc(a.titulo||'Acto')}</button>`}).join('')}</div>`}</section>`}).join(''):`<p class="muted">${loaded?(f==='prox'?'No hay actos próximos. '+(editor?'Crea uno con «+ Nuevo cuadrante».':''):'Nada que mostrar.'):'Cargando…'}</p>`;
- const fs=items.filter(g=>g.acts.length>1);$('#cuFolds').innerHTML=fs.length?`<span class="small muted">Carpetas:</span>${fs.map(g=>`<button type="button" class="fchip" data-goto="${esc(g.id)}"><span class="fic s" aria-hidden="true"></span>${esc(g.name)} <small>${rango(g.d1,g.d2)}</small></button>`).join('')}`:'';
+ const fs=items.filter(g=>g.acts.length>1||porPueblo);$('#cuFolds').innerHTML=fs.length?`<span class="small muted">${porPueblo?'Municipios:':'Carpetas:'}</span>${fs.map(g=>`<button type="button" class="fchip" data-goto="${esc(g.id)}"><span class="fic s" aria-hidden="true"></span>${esc(g.name)} <small>${porPueblo?g.acts.length:rango(g.d1,g.d2)}</small></button>`).join('')}`:'';
  window.__cuaItems=items}
 let tSeg='pend';
 function musStats(y){const st={};for(const m of S.musicos)st[m.id]={n:0,p:0,mu:0,mc:0,am:0,ro:0};
@@ -969,7 +977,7 @@ $('#dlg').addEventListener('close',()=>{open=null;render()});
 $('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);rCal()};
 $('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);rCal()};
 $('#hoy').onclick=()=>{const d=new Date();cur=new Date(d.getFullYear(),d.getMonth(),1);rCal()};
-$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#dq').oninput=rDocsTodos;$('#pq').oninput=rPpto;$('#pE').onchange=rPpto;$('#pNew').onclick=()=>abrirEditorPpto(null);$('#fNew').onclick=()=>abrirFactura(null);$('#fYear').onchange=rFac;$('#dTipo').onchange=rDocsTodos;$('#dE').onchange=rDocsTodos;$('#dY').onchange=rDocsTodos;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
+$('#tYear').onchange=()=>{showAllPm=false;rTes()};$('#plYear').onchange=rPl;$('#plq').oninput=rPl;$('#dq').oninput=rDocsTodos;$('#pq').oninput=rPpto;$('#pE').onchange=rPpto;$('#pNew').onclick=()=>abrirEditorPpto(null);$('#fNew').onclick=()=>abrirFactura(null);$('#fYear').onchange=rFac;$('#dTipo').onchange=rDocsTodos;$('#dE').onchange=rDocsTodos;$('#dY').onchange=rDocsTodos;$('#mFilt').onchange=rTes;$('#cuF').onchange=rCua;$('#cuV').onchange=()=>{try{localStorage.setItem('cuVista',$('#cuV').value)}catch(e){}rCua()};$('#cuq').oninput=rCua;$('#iq').oninput=rInv;$('#icat').onchange=rInv;$('#iest').onchange=rInv;
 $('#mFilt').innerHTML+=TIPOS_MOV.map(t=>`<option>${t}</option>`).join('');$('#icat').innerHTML+=CATS_INV.map(t=>`<option>${t}</option>`).join('');
 addEventListener('hashchange',route);
 route();
