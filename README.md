@@ -88,3 +88,8 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
 - **Por municipio** hay una carpeta por pueblo, en orden alfabético, con todos sus actos; arriba sale la lista de municipios para saltar a cada uno.
 - Las carpetas se forman solas según el campo «Pueblo» del acto, sin tener en cuenta mayúsculas, tildes ni espacios.
 - Cada uno lo elige en su móvil y la app lo recuerda.
+- **Nuestras carpetas (desde el 28 de diciembre de 2026, pedido por Vicente):** es la tercera opción del desplegable. Quien lleva Cuadrantes crea carpetas a mano con «+ Carpeta»: les pone un nombre y marca los actos que van dentro, que pueden ser de cualquier pueblo o fecha.
+  - Un acto solo puede estar en una carpeta. Si se marca en otra, se mueve.
+  - Con «Editar carpeta» se cambia el nombre o los actos, o se borra la carpeta; al borrarla, los actos no se borran.
+  - Debajo de las carpetas salen los actos que no están en ninguna.
+  - Se guardan en `config/carpetas`.

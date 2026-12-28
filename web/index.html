@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-28-carpetas-municipio">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-28-carpetas-a-mano">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -296,6 +296,11 @@ dialog::backdrop{background:rgba(20,6,8,.35);-webkit-backdrop-filter:blur(6px);b
 .anr:last-child{border-bottom:0}
 button.anr{cursor:pointer}
 .anr .num{white-space:nowrap;text-align:right}
+.cplist{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 8px;margin-top:8px}
+.cpit{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.cpit:last-child{border-bottom:0}
+.cpit input{width:20px;height:20px;flex:none}
+.cpit .otra{margin-left:auto;white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -330,7 +335,7 @@ button.anr{cursor:pointer}
  </section>
  <section id="v-cuadrantes" hidden>
   <div class="seg"><a href="#cuadrantes" aria-current>Actos y cuadrantes</a><a href="#plantilla">Músicos</a></div>
-  <div class="bar"><h2>Cuadrantes</h2><input id="cuq" type="search" placeholder="Buscar acto, pueblo o cliente" style="max-width:240px"><select id="cuF" style="width:auto" aria-label="Qué actos ver"><option value="prox">Próximos</option><option value="pas">Ya pasados</option><option value="all">Todos</option></select><select id="cuY" style="width:auto" aria-label="Año"></select><select id="cuV" style="width:auto" aria-label="Cómo agrupar"><option value="fecha">Por fecha</option><option value="pueblo">Por municipio</option></select><button class="btn pri ed" data-new="actos">+ Nuevo cuadrante</button></div>
+  <div class="bar"><h2>Cuadrantes</h2><input id="cuq" type="search" placeholder="Buscar acto, pueblo o cliente" style="max-width:240px"><select id="cuF" style="width:auto" aria-label="Qué actos ver"><option value="prox">Próximos</option><option value="pas">Ya pasados</option><option value="all">Todos</option></select><select id="cuY" style="width:auto" aria-label="Año"></select><select id="cuV" style="width:auto" aria-label="Cómo agrupar"><option value="fecha">Por fecha</option><option value="pueblo">Por municipio</option><option value="manual">Nuestras carpetas</option></select><button type="button" class="btn ed" id="carpNew" hidden>+ Carpeta</button><button class="btn pri ed" data-new="actos">+ Nuevo cuadrante</button></div>
   <p class="muted small" id="cuInfo" style="margin-top:-8px"></p>
   <div class="fchips" id="cuFolds"></div>
   <div class="cqlist" id="cuList"></div>
@@ -415,6 +420,7 @@ button.anr{cursor:pointer}
  </section>
 </main>
 <dialog id="dlgNov" aria-labelledby="novT"><div class="dh"><h3 id="novT">Novedades</h3><button type="button" class="x" data-novclose aria-label="Cerrar">×</button></div><div style="padding:14px 20px" id="novB"></div><div class="pushbox" id="pushBox"></div><div class="df"><button type="button" class="btn pri" data-novclose>Entendido</button></div></dialog>
+<dialog id="dlgCarp" aria-labelledby="cpT"><div class="dh"><h3 id="cpT"></h3><button type="button" class="x" data-cpclose aria-label="Cerrar">×</button></div><div class="fb" id="cpB"></div><div class="df" id="cpF"></div></dialog>
 <dialog id="dlgTarea" aria-labelledby="tsT"><div class="dh"><h3 id="tsT"></h3><button type="button" class="x" data-tsclose aria-label="Cerrar">×</button></div><div class="fb" id="tsB"></div><div class="df" id="tsF"></div></dialog>
 <dialog id="dlgReu" aria-labelledby="ruT"><div class="dh"><h3 id="ruT"></h3><button type="button" class="x" data-ruclose aria-label="Cerrar">×</button></div><div class="fb" id="ruB"></div><div class="df" id="ruF"></div></dialog>
 <dialog id="dlgFac" aria-labelledby="fcT"><div class="dh"><h3 id="fcT"></h3><button type="button" class="x" data-fcclose aria-label="Cerrar">×</button></div><div class="fb" id="fcB"></div><div class="df" id="fcF"></div></dialog>
@@ -499,6 +505,46 @@ function cuaGroups(L){const by={};for(const a of L){const k=pueKey(a.pueblo);if(
  return items}
 const rango=(d1,d2)=>{const a=pd(d1),b=pd(d2),m=x=>MESES[x.getMonth()].slice(0,3);return d1===d2?`${a.getDate()} ${m(a)} ${a.getFullYear()}`:a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${m(b)} ${b.getFullYear()}`:`${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)} ${b.getFullYear()}`};
 // Carpetas por municipio (pedido por Alejandro el 28/12/2026): todos los actos de cada pueblo en su carpeta, por orden alfabético.
+/* ---- Carpetas hechas a mano (pedido por Vicente el 28/12/2026): nombre + los actos que elija. Se guardan en config/carpetas. ---- */
+const carpetas=()=>S.config.find(x=>x.id==='carpetas')?.lista||[];
+const carpetaDe=aid=>carpetas().find(c=>(c.actos||[]).includes(aid));
+async function guardarCarpetas(lista){await db.doc('config/carpetas').set({lista,upd:Date.now(),updPor:yoN()})}
+let cpEd=null,cpDel=false;
+function abrirCarpeta(cid){if(!Z.cua)return;const c=cid?carpetas().find(x=>x.id===cid):null;if(cid&&!c)return;
+ cpEd={id:c?.id||newId(),nombre:c?.nombre||'',actos:new Set(c?.actos||[]),nueva:!c};cpDel=false;
+ $('#cpT').textContent=c?'Carpeta':'Nueva carpeta';
+ $('#cpB').innerHTML=`<label class="rlbl">Nombre de la carpeta<input id="cpNom" value="${esc(cpEd.nombre)}" placeholder="Ej.: Hogueras 2027, Moros y Cristianos Agost"></label>
+  <div class="rlbl" style="margin-top:10px">Actos que van en esta carpeta <span class="small muted" id="cpN"></span></div>
+  <input id="cpQ" type="search" placeholder="Buscar acto o pueblo" style="margin-top:6px">
+  <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="cpPas" style="width:18px;height:18px"> Ver también los actos ya pasados</label>
+  <div class="cplist" id="cpL"></div>`;
+ $('#cpF').innerHTML=`${c?'<button type="button" class="btn ghost" data-cpdel style="color:var(--red);margin-right:auto">Borrar carpeta</button>':''}<button type="button" class="btn ghost" data-cpclose>Cancelar</button><button type="button" class="btn pri" data-cpsave>Guardar</button>`;
+ if(c&&(c.actos||[]).some(id=>(S.actos.find(a=>a.id===id)?.fecha||'')<TODAY))$('#cpPas').checked=true;
+ cpLista();$('#dlgCarp').showModal();if(!c)$('#cpNom').focus()}
+function cpLista(){const q=normTxt($('#cpQ')?.value||''),pas=$('#cpPas')?.checked;
+ const L=S.actos.filter(a=>a.estado!=='Cancelado'||cpEd.actos.has(a.id)).filter(a=>cpEd.actos.has(a.id)||pas||a.fecha>=TODAY).filter(a=>!q||normTxt([a.titulo,a.pueblo,a.cliente].join(' ')).includes(q))
+  .sort((a,b)=>(cpEd.actos.has(b.id)-cpEd.actos.has(a.id))||String(a.fecha).localeCompare(String(b.fecha)));
+ $('#cpL').innerHTML=L.length?L.map(a=>{const o=carpetaDe(a.id),otra=o&&o.id!==cpEd.id?o.nombre:'';return `<label class="cpit"><input type="checkbox" data-cpa="${esc(a.id)}"${cpEd.actos.has(a.id)?' checked':''}><span><b>${esc(a.titulo||'Acto')}</b><br><span class="small muted">${esc(fdmy(a.fecha))} · ${esc(a.pueblo||'')}</span></span>${otra?`<span class="small muted otra">en «${esc(otra)}»</span>`:''}</label>`}).join(''):'<p class="muted small">No hay actos.</p>';
+ $('#cpN').textContent=`· ${cpEd.actos.size} elegido${cpEd.actos.size===1?'':'s'}`}
+document.addEventListener('input',e=>{if(e.target.id==='cpQ')cpLista()});
+document.addEventListener('change',e=>{if(e.target.id==='cpPas')cpLista();const a=e.target.dataset?.cpa;if(a){e.target.checked?cpEd.actos.add(a):cpEd.actos.delete(a);$('#cpN').textContent=`· ${cpEd.actos.size} elegido${cpEd.actos.size===1?'':'s'}`}});
+document.addEventListener('click',async e=>{const t=e.target.closest('#carpNew,[data-cpedit],[data-cpclose],[data-cpsave],[data-cpdel]');if(!t)return;const d=t.dataset;
+ if(t.id==='carpNew'){abrirCarpeta(null);return}
+ if(d.cpedit){abrirCarpeta(d.cpedit);return}
+ if(d.cpclose!==undefined){$('#dlgCarp').close();return}
+ if(d.cpdel!==undefined){if(!cpDel){cpDel=true;t.textContent='Pulsa otra vez para borrarla';return}
+  t.disabled=true;try{await guardarCarpetas(carpetas().filter(c=>c.id!==cpEd.id));$('#dlgCarp').close();note('Carpeta borrada. Los actos siguen igual.')}catch(err){t.disabled=false;note('No se pudo borrar: '+(err.message||err))}return}
+ if(d.cpsave!==undefined){const nombre=$('#cpNom').value.trim();if(!nombre){note('Ponle un nombre a la carpeta.');$('#cpNom').focus();return}
+  if(carpetas().some(c=>c.id!==cpEd.id&&normTxt(c.nombre)===normTxt(nombre))){note('Ya hay una carpeta con ese nombre.');return}
+  const ids=[...cpEd.actos],lista=carpetas().filter(c=>c.id!==cpEd.id).map(c=>({...c,actos:(c.actos||[]).filter(x=>!cpEd.actos.has(x))}));
+  const prev=carpetas().find(c=>c.id===cpEd.id);lista.push({id:cpEd.id,nombre,actos:ids,creado:prev?.creado||TODAY,por:prev?.por||yoN()});
+  t.disabled=true;try{await guardarCarpetas(lista);$('#dlgCarp').close();openFolds.add('C|'+cpEd.id);const v=$('#cuV');if(v&&v.value!=='manual'){v.value='manual';try{localStorage.setItem('cuVista','manual')}catch(e){}}rCua()}catch(err){t.disabled=false;note('No se pudo guardar: '+(err.message||err))}}});
+function cuaGroupsManual(L,f,q){const out=[];for(const c of [...carpetas()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))){
+  let acts=(c.actos||[]).map(id=>S.actos.find(a=>a.id===id)).filter(Boolean);if(q)acts=acts.filter(a=>normTxt([a.titulo,a.pueblo,a.lugar,a.cliente].join(' ')).includes(normTxt(q)));if(q&&!acts.length&&!normTxt(c.nombre).includes(normTxt(q)))continue;
+  acts.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));const fs=acts.map(a=>a.fecha).sort();
+  out.push({k:c.id,acts,id:'C|'+c.id,cid:c.id,d1:fs[0]||'',d2:fs[fs.length-1]||'',name:c.nombre,porPueblo:true,manual:true})}
+ const en=new Set(carpetas().flatMap(c=>c.actos||[])),sueltos=L.filter(a=>!en.has(a.id));
+ return {items:out,sueltos}}
 function cuaGroupsPueblo(L,f){const by={};for(const a of L){const k=pueKey(a.pueblo)||'_sin';(by[k]??=[]).push(a)}
  return Object.entries(by).map(([k,acts])=>{acts.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));if(f!=='prox')acts.reverse();
   const c={};for(const a of acts)if(a.pueblo)c[a.pueblo]=(c[a.pueblo]||0)+1;const fs=acts.map(a=>a.fecha).sort();
@@ -506,17 +552,20 @@ function cuaGroupsPueblo(L,f){const by={};for(const a of L){const k=pueKey(a.pue
  .sort((a,b)=>a.k==='_sin'?1:b.k==='_sin'?-1:a.name.localeCompare(b.name,'es'))}
 function rCua(){const f=$('#cuF').value,q=$('#cuq').value.trim().toLowerCase();
  const cv=$('#cuV');if(cv&&!cv.dataset.ini){cv.dataset.ini=1;try{const v=localStorage.getItem('cuVista');if(v)cv.value=v}catch(e){}}
- const porPueblo=cv?.value==='pueblo';
+ const manual=cv?.value==='manual',porPueblo=cv?.value==='pueblo'||manual;const cb=$('#carpNew');if(cb)cb.hidden=!(manual&&Z.cua);
  const yv=yrSel('#cuY',S.actos.map(a=>yr(a.fecha))),L=S.actos.filter(a=>(!yv||yr(a.fecha)===yv)&&(a.estado!=='Cancelado'||f==='all')).filter(a=>f==='all'||(f==='prox'?a.fecha>=TODAY:a.fecha<TODAY)).filter(a=>!q||normTxt([a.titulo,a.pueblo,a.lugar,a.cliente].join(' ')).includes(normTxt(q)));
- let items=porPueblo?cuaGroupsPueblo(L,f):cuaGroups(L).sort((a,b)=>a.d1.localeCompare(b.d1));if(!porPueblo&&f!=='prox')items.reverse();const tot=items.length;if(!porPueblo)items=items.slice(0,50);
+ const MG=manual?cuaGroupsManual(L,f,q):null;
+ let items=manual?MG.items:porPueblo?cuaGroupsPueblo(L,f):cuaGroups(L).sort((a,b)=>a.d1.localeCompare(b.d1));if(!porPueblo&&f!=='prox')items.reverse();const tot=items.length;if(!porPueblo)items=items.slice(0,50);
  const nf=items.filter(g=>g.acts.length>1).length;
- $('#cuInfo').textContent=loaded?(porPueblo?`${L.length} acto${L.length===1?'':'s'} en ${items.length} municipio${items.length===1?'':'s'} · toca uno para abrir su carpeta`:`${L.length} acto${L.length===1?'':'s'}${nf?` · los de un mismo pueblo en pocos días van juntos en una carpeta`:''}${tot>50?' · usa el buscador para ver más':''}`):'';
+ $('#cuInfo').textContent=loaded?(manual?(items.length?`${items.length} carpeta${items.length===1?'':'s'} · ${MG.sueltos.length} acto${MG.sueltos.length===1?'':'s'} sin carpeta`:(Z.cua?'Todavía no hay carpetas. Crea una con «+ Carpeta».':'Todavía no hay carpetas.')):porPueblo?`${L.length} acto${L.length===1?'':'s'} en ${items.length} municipio${items.length===1?'':'s'} · toca uno para abrir su carpeta`:`${L.length} acto${L.length===1?'':'s'}${nf?` · los de un mismo pueblo en pocos días van juntos en una carpeta`:''}${tot>50?' · usa el buscador para ver más':''}`):'';
  const nY=new Set(items.map(x=>yr(x.d1))).size;$('#cuList').innerHTML=items.length?items.map((g,i)=>{const sep=!porPueblo&&!yv&&nY>1&&(i===0||yr(items[i-1].d1)!==yr(g.d1))?`<h3 class="yrh">${yr(g.d1)}</h3>`:'';if(g.acts.length===1&&!porPueblo)return sep+cuaCard(g.acts[0]);
   const op=openFolds.has(g.id)||!!q,fut=g.d2>=TODAY,pend=g.acts.filter(a=>esActuacion(a)&&(!(a.musicos||[]).length||!a.uniforme||!(a.coches||[]).some(c=>c.conductor))).length,last=g.acts[g.acts.length-1];
-  return sep+`<section class="fold${op?' open':''}" data-fid="${esc(g.id)}"><div class="fh"><button type="button" class="fbtn" data-fold="${esc(g.id)}" aria-expanded="${op}"><span class="fic" aria-hidden="true"></span><span><span class="t">${esc(g.name)}</span><br><span class="small muted">${g.acts.length} acto${g.acts.length===1?'':'s'} · ${rango(g.d1,g.d2)}</span>${fut&&pend?`<br><span class="small warn">${pend} acto${pend>1?'s':''} sin terminar</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>
-   <div class="facts"><button type="button" class="btn" data-wafold="${esc(g.id)}">Copiar todos WhatsApp</button>${editor?`<button type="button" class="btn" data-new="actos" data-pueblo="${esc(last.pueblo)}"${g.porPueblo?'':` data-fecha="${esc(last.fecha)}"`}>+ Acto aquí</button>`:''}</div></div>
-   ${op?`<div class="cqlist fin">${g.acts.map(cuaCard).join('')}</div>`:`<div class="fmini">${g.acts.map(a=>{const d=pd(a.fecha);return `<button type="button" class="fm" data-open="actos:${esc(a.id)}:musicos"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}</b> ${esc(a.titulo||'Acto')}</button>`}).join('')}</div>`}</section>`}).join(''):`<p class="muted">${loaded?(f==='prox'?'No hay actos próximos. '+(editor?'Crea uno con «+ Nuevo cuadrante».':''):'Nada que mostrar.'):'Cargando…'}</p>`;
- const fs=items.filter(g=>g.acts.length>1||porPueblo);$('#cuFolds').innerHTML=fs.length?`<span class="small muted">${porPueblo?'Municipios:':'Carpetas:'}</span>${fs.map(g=>`<button type="button" class="fchip" data-goto="${esc(g.id)}"><span class="fic s" aria-hidden="true"></span>${esc(g.name)} <small>${porPueblo?g.acts.length:rango(g.d1,g.d2)}</small></button>`).join('')}`:'';
+  return sep+`<section class="fold${op?' open':''}" data-fid="${esc(g.id)}"><div class="fh"><button type="button" class="fbtn" data-fold="${esc(g.id)}" aria-expanded="${op}"><span class="fic" aria-hidden="true"></span><span><span class="t">${esc(g.name)}</span><br><span class="small muted">${g.acts.length} acto${g.acts.length===1?'':'s'}${g.d1?' · '+rango(g.d1,g.d2):''}</span>${fut&&pend?`<br><span class="small warn">${pend} acto${pend>1?'s':''} sin terminar</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>
+   <div class="facts">${g.acts.length?`<button type="button" class="btn" data-wafold="${esc(g.id)}">Copiar todos WhatsApp</button>`:''}${g.manual?(Z.cua?`<button type="button" class="btn" data-cpedit="${esc(g.cid)}">Editar carpeta</button>`:''):editor?`<button type="button" class="btn" data-new="actos" data-pueblo="${esc(last.pueblo)}"${g.porPueblo?'':` data-fecha="${esc(last.fecha)}"`}>+ Acto aquí</button>`:''}</div></div>
+   ${op?`<div class="cqlist fin">${g.acts.map(cuaCard).join('')}</div>`:`<div class="fmini">${g.acts.length?'':'<span class="small muted">Carpeta vacía. Toca «Editar carpeta» para elegir sus actos.</span>'}${g.acts.map(a=>{const d=pd(a.fecha);return `<button type="button" class="fm" data-open="actos:${esc(a.id)}:musicos"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}</b> ${esc(a.titulo||'Acto')}</button>`}).join('')}</div>`}</section>`}).join(''):`<p class="muted">${loaded?(f==='prox'?'No hay actos próximos. '+(editor?'Crea uno con «+ Nuevo cuadrante».':''):'Nada que mostrar.'):'Cargando…'}</p>`;
+ if(manual){const so=[...MG.sueltos].sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));if(f!=='prox')so.reverse();
+  $('#cuList').innerHTML=(items.length?$('#cuList').innerHTML:'')+(so.length?`<h3 class="yrh">Sin carpeta · ${so.length}</h3>${so.slice(0,50).map(cuaCard).join('')}`:'')}
+ const fs=items.filter(g=>g.acts.length>1||porPueblo);$('#cuFolds').innerHTML=fs.length?`<span class="small muted">${manual?'Carpetas:':porPueblo?'Municipios:':'Carpetas:'}</span>${fs.map(g=>`<button type="button" class="fchip" data-goto="${esc(g.id)}"><span class="fic s" aria-hidden="true"></span>${esc(g.name)} <small>${porPueblo?g.acts.length:rango(g.d1,g.d2)}</small></button>`).join('')}`:'';
  window.__cuaItems=items}
 let tSeg='pend';
 function musStats(y){const st={};for(const m of S.musicos)st[m.id]={n:0,p:0,mu:0,mc:0,am:0,ro:0};
