@@ -70,6 +70,8 @@ with sync_playwright() as pw:
     ver('Preguntado ahora mismo' in p.inner_text('#inicio'), 'Inicio enseña que ya se le preguntó')
     print('Contabilidad › Temporada')
     p.goto(URL + '#tesoreria'); p.wait_for_selector('[data-tseg="res"]'); p.click('[data-tseg="res"]'); p.select_option('#tYear', '2026'); p.wait_for_timeout(300)
+    k = p.inner_text('#kpis')
+    ver(k.split('Margen del grupo')[0].replace('\xa0', ' ').strip().endswith('800 €'), 'el «Margen del grupo» ya no cuenta dos veces: 800 € (' + k.split('Margen')[0].strip() + ')')
     m = p.inner_text('#anMargen')
     # a1: 1000-900-50=50 · a2: 800-(400-5)-20=385 · a3: 500-135-0=365 (Pendientes cuentan) → total 800
     ver('800' in m and '3' in m, 'suma lo que queda de cada acto (50 + 385 + 365 = 800 €)')

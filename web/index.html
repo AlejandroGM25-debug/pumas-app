@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-28-carpetas-a-mano">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-28-margen">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -667,8 +667,10 @@ function rTes(){rFac();rCob();rDev();rSob();rMes();const y=$('#tYear').value;rAn
  const sum=(arr,f)=>arr.reduce((s,x)=>s+num(f(x)),0);
  const vol=sum(ac,a=>a.importe),cob=sum(ac.filter(a=>a.estado==='Cobrado'),a=>a.importe),bote=sum(ac,a=>a.bote);
  const gas=sum(mv.filter(m=>m.tipo==='Gasto'),m=>m.importe),ing=sum(mv.filter(m=>m.tipo==='Ingreso extra'),m=>m.importe),mul=sum(mv.filter(m=>m.tipo==='Multa'),m=>m.importe);
- const pag=sum(mv.filter(m=>m.tipo==='Pago a músico'),m=>m.importe)+sum(ac,a=>Object.values(a.pagos||{}).reduce((s,v)=>s+num(v),0)),gasol=sum(ac,a=>a.gasolina);
- const caja=vol+bote+ing-gas-pag-gasol;
+ const pagAp=sum(mv.filter(m=>m.tipo==='Pago a músico'),m=>m.importe),pag=pagAp+sum(ac,a=>pagosActo(a)-multasActo(a)),gasol=sum(ac,a=>a.gasolina);
+ // Margen (corregido el 28/12/2026): lo que deja cada acto (contrato − músicos − gasolina, como en su ficha) + ingresos extra − gastos − pagos sueltos.
+ // Los actos sin músicos apuntados (los importados de 2024-2025) cuentan con su «bote» guardado.
+ const caja=sum(ac,a=>conCuadrante(a)?quedaActo(a):num(a.bote))+ing-gas-pagAp;
  $('#kpis').innerHTML=[['Margen del grupo',caja,1],['Volumen contratado',vol],['Cobrado',cob],['Pendiente de cobro',vol-cob],['Bote',bote],['Pagado a músicos',pag],['Gasolina',gasol],['Gastos',gas],['Multas',mul]].map(([l,v,main])=>`<div class="kpi${main?' main':''}"><div class="v">${eur(v)}</div><div class="l">${l} · ${esc(y)}</div></div>`).join('');
  const cats={};for(const m of mv)if(m.tipo==='Gasto')cats[m.categoria||'Otros']=(cats[m.categoria||'Otros']||0)+num(m.importe);
  const cmax=Math.max(1,...Object.values(cats));

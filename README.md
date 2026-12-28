@@ -93,3 +93,9 @@ Las funciones y el SQL de Supabase no se publican solos: se pegan a mano en el p
   - Con «Editar carpeta» se cambia el nombre o los actos, o se borra la carpeta; al borrarla, los actos no se borran.
   - Debajo de las carpetas salen los actos que no están en ninguna.
   - Se guardan en `config/carpetas`.
+
+## «Margen del grupo» (corregido el 28 de diciembre de 2026)
+- **Cálculo:** lo que deja cada acto (contrato − músicos con sus multas restadas − gasolina, igual que en su ficha) + ingresos extra − gastos − pagos a músicos apuntados aparte.
+- **Actos sin músicos apuntados** (los importados de 2024 y 2025): cuentan con su «bote» guardado.
+- **Antes** se contaba dos veces lo que dejaba cada acto.
+- **Por qué no hubo que aclararlo:** Alejandro decidió dejar de lado el «bote» del Excel antiguo, porque desde el 1 de enero de 2027 todo va en la app.
