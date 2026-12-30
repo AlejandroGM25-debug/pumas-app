@@ -8,7 +8,7 @@ WEB, MOCK = RAIZ / 'web', (RAIZ / 'tools' / 'mock-supabase.js').read_text(encodi
 NOM = {'m1': 'Ana', 'm2': 'Berto', 'm3': 'Carla', 'm4': 'Dani', 'm5': 'Eva'}
 SEED = {
   'musicos': [{'id': k, 'nombre': v, 'instrumento': 'Trompeta', 'activo': 'Activo', 'telefono': '643 05 79 00' if k == 'm1' else ''} for k, v in NOM.items()],
-  'actos': [{'id': 'a1', 'titulo': 'Mañana Navideña 🎄🎅🏽', 'fecha': '2026-12-24', 'hora': '11:30', 'horaNota': 'sobre las 11:30/12h', 'pueblo': 'Monforte del Cid', 'lugar': 'B. San Ramón', 'estado': 'Confirmado', 'importe': 1000,
+  'actos': [{'id': 'a1', 'titulo': 'Mañana Navideña 🎄🎅🏽', 'fecha': '2027-12-24', 'hora': '11:30', 'horaNota': 'sobre las 11:30/12h', 'pueblo': 'Monforte del Cid', 'lugar': 'B. San Ramón', 'estado': 'Confirmado', 'importe': 1000,
              'musicos': ['m1', 'm2', 'm3'], 'pagos': {'m1': 45, 'm2': 45, 'm3': 50},
              'conv': {'m1': {'est': 'Pendiente', 'hist': []}, 'm2': {'est': 'Pendiente', 'hist': []}, 'm3': {'est': 'Confirmado', 'hist': []}}}],
 }
@@ -41,7 +41,8 @@ with sync_playwright() as pw:
     ver(p.input_value('#pgEur') == '45', 'la paga sale sola con lo que cobran la mayoría (45 €)')
     p.fill('#pgDet', 'Parado con Batería 🥁'); p.fill('#pgDur', '1:30h')
     t = p.input_value('#pgTxt')
-    esperado = 'Buenas!🙋🏻‍♂️\n\nActo con 🐆:\n\n*24/12 Jueves Mediodía*\nMañana Navideña 🎄🎅🏽\nParado con Batería 🥁\n\nMonforte del Cid📍\nB. San Ramón\n\n1:30h (empezamos a las 11:30h, sobre las 11:30/12h)\n\n45€.\n\nPuedes?🫡'
+    esperado = 'Buenas!🙋🏻‍♂️\n\nActo con 🐆:\n\n*24/12 Viernes Mediodía*\nMañana Navideña 🎄🎅🏽\nParado con Batería 🥁\n\n📍Monforte del Cid\n1:30h (11:30h Aprox)\n\n45€.\n\nPuedes?🫡'
+    ver('B. San Ramón' not in t and 'sobre las' not in t, 'sin la dirección ni más datos')
     ver(t == esperado, 'el mensaje sale como el de Vicente' + ('' if t == esperado else ':\n' + t))
     p.click('#pgCopy'); ver(p.evaluate('navigator.clipboard.readText()') == t, '«Copiar mensaje» lo copia')
     ver(p.locator('#pgMus [data-pgwa]').count() == 1 and 'Berto · sin teléfono' in p.inner_text('#pgMus') and 'Carla' not in p.inner_text('#pgMus'), 'salen los «Pendiente»: con teléfono se puede pulsar, sin teléfono se avisa; los confirmados no salen')

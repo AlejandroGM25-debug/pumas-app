@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Puma's Band">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-28-margen">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a1518"><meta name="version" content="2026-12-30-mensaje-corto">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700-normal.woff2) format('woff2')}
@@ -873,14 +873,15 @@ function rCq(){const ro=eCua?'':' disabled',rt=eTes?'':' disabled';$('#tc-musico
 /* ---- Mensaje para preguntar a un músico (pedido por Vicente el 23/12/2026) ---- */
 const franjaHora=h=>{const m=String(h||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return '';const x=+m[1]*60+ +m[2];return x<660?'Mañana':x<960?'Mediodía':x<1230?'Tarde':'Noche'};
 function pregTexto(){const f=$('#frm'),v=k=>(f?.elements[k]?.value||'').trim(),d=v('fecha')?pd(v('fecha')):null;
+ // Formato de Vicente (30/12/2026): corto, sin dirección ni código postal. Pueblo con 📍 y la hora como «(17h Aprox)».
  const dia=d?`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${DIAS_L[d.getDay()][0].toUpperCase()+DIAS_L[d.getDay()].slice(1)}`:'';
  const cab=[dia,franjaHora(v('hora'))].filter(Boolean).join(' ');
- const det=($('#pgDet')?.value||'').trim(),dur=($('#pgDur')?.value||'').trim(),pr=($('#pgEur')?.value||'').trim().replace(/\s*€$/,''),hn=v('horaNota');
- const hora=v('hora')?(hn?`empezamos a las ${v('hora')}h, ${hn}`:`empezamos a las ${v('hora')}h`):hn;
+ const det=($('#pgDet')?.value||'').trim(),dur=($('#pgDur')?.value||'').trim(),pr=($('#pgEur')?.value||'').trim().replace(/\s*€$/,'');
+ const hm=v('hora').match(/^(\d{1,2}):(\d{2})/),hh=hm?(hm[2]==='00'?`${+hm[1]}h`:`${+hm[1]}:${hm[2]}h`):'';
  const L=['Buenas!🙋🏻‍♂️','','Acto con 🐆:',''];
  if(cab)L.push(`*${cab}*`);if(v('titulo'))L.push(v('titulo'));if(det)L.push(det);
- if(v('pueblo')||v('lugar')){L.push('');if(v('pueblo'))L.push(`${v('pueblo')}📍`);if(v('lugar'))L.push(v('lugar'))}
- const dl=[dur,hora?`(${hora})`:''].filter(Boolean).join(' ');if(dl)L.push('',dl);
+ const hl=[dur,hh?`(${hh} Aprox)`:''].filter(Boolean).join(' ');
+ if(v('pueblo')||hl){L.push('');if(v('pueblo'))L.push(`📍${v('pueblo')}`);if(hl)L.push(hl)}
  if(pr)L.push('',`${pr}€.`);
  L.push('','Puedes?🫡');return L.join('\n')}
 function pregPrecio(){const c={};for(const r of cq){const x=String(r.cobra??'').trim();if(x&&r.cv!=='No puede')c[x]=(c[x]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}

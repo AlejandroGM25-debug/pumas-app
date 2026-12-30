@@ -37,6 +37,9 @@ acto = lambda p: p.evaluate("window.__DB.actos.find(r=>r.id==='a1').data")
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(service_workers='block', viewport={'width': 1200, 'height': 900})
+    # el reloj de la página queda fijo en el 24/12/2026 para que las fechas de la prueba no caduquen
+    import datetime as _dt
+    ctx.clock.install(time=_dt.datetime(2026, 12, 24, 12, 0, 0))
     ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=URL[:-1])
     ctx.add_init_script(f'window.__SEED={json.dumps(SEED)};window.__ZONAS=["cuadrantes","tesoreria"];try{{localStorage.clear()}}catch(e){{}}')
     ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
